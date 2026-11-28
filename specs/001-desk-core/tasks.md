@@ -1,6 +1,6 @@
 # spec-001 — Tasks
 
-**Spec:** [spec.md](spec.html) · **Brief:** [brief.html](brief.html) · **Status:** In Progress: approved 2026-11-28; W1 and W2 done 2026-11-28
+**Spec:** [spec.md](spec.html) · **Brief:** [brief.html](brief.html) · **Status:** In Progress: approved 2026-11-28; W1-W2 done, W3 built 2026-11-28 (Telegram real check pending)
 
 Rough size (estimate, not measured): thin version W1-W3 about 4 days; W4-W7 about 3-4 more. Each W merges on its own.
 
@@ -33,13 +33,13 @@ Rough size (estimate, not measured): thin version W1-W3 about 4 days; W4-W7 abou
 
 ### W3 — Chat, approvals, stop (~1.5 days)
 - [x] T3.1 Install `claude-agent-sdk`; confirm sign-in works on this PC: subscription login, `ANTHROPIC_API_KEY` removed from the agent's environment (2026-11-28) — R7 R11
-- [ ] T3.2 `AgentSession` in `product_desk/agent_session.py`: `cwd` = project, `setting_sources` user + project + local, `include_partial_messages`, turn summary (cost, estimated context fill) — R7 R8
-- [ ] T3.3 `PermissionBroker` in `product_desk/permissions.py`: `can_use_tool` waits for the page, 10 min timeout denies, `bypassPermissions` refused — R9; `AskUserQuestion` options and `ExitPlanMode` plan shown and answered on the page
-- [ ] T3.4 Interrupt with drain; plain failure messages with Retry — R10 R11
-- [ ] T3.5 `product_desk/static/desk.js`: chat stream, tool rows, Approve / Deny card, Stop — R8 R9 R10
-- [ ] T3.6 Tests `tests/test_agent_session.py` (fake client), `tests/test_permissions.py`, failure cases in `tests/test_app.py` — R7-R11
-- [ ] T3.7 `MessageChannel`, `ApprovalRequest`, `ChannelReply`, `pump` in `product_desk/channels/base.py`; `make_channel` in `channels/__init__.py`; tests `tests/test_channels.py` (fake channel) — R9
-- [ ] T3.8 `TelegramChannel` in `product_desk/channels/telegram.py`: approval message with buttons, turn-done note, `/ask` `/status` `/stop`; token + chat id from prefs; tests `tests/test_telegram.py` (fake Bot API) — R9
+- [x] T3.2 `AgentSession` in `product_desk/agent_session.py`: `cwd` = project, `setting_sources` user + project + local, `include_partial_messages`, turn summary (cost, estimated context fill) — R7 R8
+- [x] T3.3 `PermissionBroker` in `product_desk/permissions.py`: `can_use_tool` waits for the page, 10 min timeout denies, `bypassPermissions` refused — R9; `AskUserQuestion` options and `ExitPlanMode` plan shown and answered on the page
+- [x] T3.4 Interrupt with drain; plain failure messages with Retry — R10 R11
+- [x] T3.5 `product_desk/static/desk.js`: chat stream, tool rows, Approve / Deny card, Stop — R8 R9 R10
+- [x] T3.6 Tests `tests/test_agent_session.py` (fake client), `tests/test_permissions.py`, failure cases in `tests/test_app.py` — R7-R11
+- [x] T3.7 `MessageChannel`, `ApprovalRequest`, `ChannelReply`, `pump` in `product_desk/channels/base.py`; `make_channel` in `channels/__init__.py`; tests `tests/test_channels.py` (fake channel) — R9
+- [x] T3.8 `TelegramChannel` in `product_desk/channels/telegram.py`: approval message with buttons, turn-done note, `/ask` `/status` `/stop`; token + chat id from prefs; tests `tests/test_telegram.py` (fake Bot API) — R9
 
 **Checkpoint:** real: in sim-bench, ask a question about its CLAUDE.md, approve one file edit on the page and one from Telegram, stop one turn.
 

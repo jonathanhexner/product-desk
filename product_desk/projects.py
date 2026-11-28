@@ -13,7 +13,7 @@ from product_desk.prefs import Prefs
 
 logger = logging.getLogger(__name__)
 
-# W3 plugs in the real AgentSession; until then any object with an optional `pending_count()` works.
+# The app plugs in AgentSession; tests may use any object with an optional `pending_count()`.
 SessionFactory = Callable[["Project"], Any]
 
 
@@ -95,6 +95,15 @@ class ProjectRegistry:
         if self.prefs.selected in self._projects:
             return self._projects[self.prefs.selected]
         return next(iter(self._projects.values()), None)
+
+    def set_session_factory(self, factory: SessionFactory) -> None:
+        self._session_factory = factory
+
+    def existing_session(self, pid: str) -> Any:
+        return self._sessions.get(pid)
+
+    def sessions(self) -> List[Any]:
+        return list(self._sessions.values())
 
     def session_for(self, pid: str) -> Any:
         """One session per project, created on first use and never shared."""

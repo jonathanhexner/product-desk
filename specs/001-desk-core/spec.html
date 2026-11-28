@@ -356,12 +356,13 @@ id="toc-decisions-risks-non-goals">Decisions, risks, non-goals</a></li>
 id="spec-001--desk-core-product-development-for-any-project-from-a-local-web-page">spec-001
 — Desk core: product development for any project from a local web
 page</h1>
-<p><strong>Status:</strong> In Progress (approved 2026-11-28; W1-W2
-done) · <strong>Created:</strong> 2026-11-27 · <strong>Roadmap:</strong>
-Stage 1 (thin desk, W1-W3) then Stage 2 (full desk, W4-W7) ·
-<strong>Brief:</strong> <a href="brief.html">brief.html</a> ·
-<strong>Origin:</strong> sim-bench spec-121, made generic (owner
-decision 2026-11-27) · <strong>UI mock:</strong> <a
+<p><strong>Status:</strong> In Progress (approved 2026-11-28; W1-W3
+built, Telegram real check pending) · <strong>Created:</strong>
+2026-11-27 · <strong>Roadmap:</strong> Stage 1 (thin desk, W1-W3) then
+Stage 2 (full desk, W4-W7) · <strong>Brief:</strong> <a
+href="brief.html">brief.html</a> · <strong>Origin:</strong> sim-bench
+spec-121, made generic (owner decision 2026-11-27) · <strong>UI
+mock:</strong> <a
 href="https://claude.ai/artifact/UGoWStn6pFAZ2cpCgaFT9i">canvas</a>
 (private, 2026-11-28)</p>
 <p class="legend">Colour = type of change: <span class="tag new">NEW</span> <span class="tag chg">CHANGED</span> <span class="tag del">REMOVED</span>. Progress = ● done · ◐ partly done · ○ planned. In the class diagram: ✚ new member · ✎ changed · ✖ removed · unmarked = unchanged.</p>
@@ -456,7 +457,7 @@ during a Bash call show as "changed during the turn")</td>
 </tr>
 <tr>
 <td>R7</td>
-<td>○</td>
+<td>●</td>
 <td>The agent runs with <code>cwd</code> = the selected project and user
 + project + local settings loaded, so the owner's own skills and rules
 plus that project's CLAUDE.md, skills and slash commands work as in the
@@ -467,7 +468,7 @@ different answers</td>
 </tr>
 <tr>
 <td>R8</td>
-<td>○</td>
+<td>●</td>
 <td>Replies stream as they are written; each tool call shows name,
 target and running / done / failed; each turn ends with its cost
 (<code>ResultMessage.total_cost_usd</code>) and an estimated context
@@ -477,7 +478,7 @@ fill (usage tokens / the model's window, labelled "estimate")</td>
 </tr>
 <tr>
 <td>R9</td>
-<td>○</td>
+<td>◐</td>
 <td>Every tool call the CLI would ask about shows Approve / Deny on the
 page and, when a message channel is set up in prefs, in the owner's chat
 through the <code>MessageChannel</code> interface, Telegram the first
@@ -496,14 +497,14 @@ real: approve one edit from the phone</td>
 </tr>
 <tr>
 <td>R10</td>
-<td>○</td>
+<td>●</td>
 <td>Stop interrupts the running turn; the next prompt never shows the
 stopped turn's output</td>
 <td><code>tests/test_agent_session.py::test_interrupt_drains_old_output</code></td>
 </tr>
 <tr>
 <td>R11</td>
-<td>○</td>
+<td>●</td>
 <td>Failures are plain messages with Retry: agent fails to start,
 sign-in missing, agent process dies mid-turn, project folder gone; no
 stack traces on the page; the agent signs in with the owner's
@@ -526,7 +527,7 @@ real: restart the desk, continue a session</td>
 </tr>
 <tr>
 <td>R13</td>
-<td>○</td>
+<td>◐</td>
 <td>One-click actions come from <code>desk.yaml</code>
 (<code>label</code>, <code>prompt</code> with <code>{input}</code>); an
 action with <code>needs_approval</code> asks once on the page before its
@@ -568,7 +569,7 @@ before W4-W7 start.</p>
 <pre class="mermaid"><code>flowchart TD
   S1[&quot;&lt;b&gt;● W1 Server, config, readers, project switcher&lt;/b&gt;&lt;br/&gt;&lt;i&gt;product_desk/app.py, config.py, prefs.py, projects.py, readers.py, navigator.py; pyproject.toml&lt;/i&gt;&quot;] --&gt; C1{{&quot;check R1 R2 R3 R4&quot;}}
   C1 --&gt; S2[&quot;&lt;b&gt;● W2 Document pane + file watcher&lt;/b&gt;&lt;br/&gt;&lt;i&gt;product_desk/documents.py, watcher.py; static/index.html&lt;/i&gt;&quot;] --&gt; C2{{&quot;check R5 R6&quot;}}
-  C2 --&gt; S3[&quot;&lt;b&gt;○ W3 Chat, approvals (page + Telegram), stop&lt;/b&gt;&lt;br/&gt;&lt;i&gt;product_desk/agent_session.py, permissions.py, channels/base.py, channels/telegram.py; static/desk.js; claude-agent-sdk&lt;/i&gt;&quot;] --&gt; C3{{&quot;check R7 R8 R9 R10 R11&quot;}}
+  C2 --&gt; S3[&quot;&lt;b&gt;◐ W3 Chat, approvals (page + Telegram), stop&lt;/b&gt;&lt;br/&gt;&lt;i&gt;product_desk/agent_session.py, permissions.py, channels/base.py, channels/telegram.py; static/desk.js; claude-agent-sdk&lt;/i&gt;&quot;] --&gt; C3{{&quot;check R7 R8 R9 R10 R11&quot;}}
   C3 --&gt; G1{{&quot;Stage 1 gate: owner uses the thin desk for a week&quot;}}
   G1 --&gt; S4[&quot;&lt;b&gt;○ W4 Sessions&lt;/b&gt;&lt;br/&gt;&lt;i&gt;product_desk/transcripts.py&lt;/i&gt;&quot;] --&gt; C4{{&quot;check R12&quot;}}
   C4 --&gt; S5[&quot;&lt;b&gt;○ W5 Actions&lt;/b&gt;&lt;br/&gt;&lt;i&gt;product_desk/actions.py&lt;/i&gt;&quot;] --&gt; C5{{&quot;check R13&quot;}}
@@ -697,16 +698,20 @@ context.</p>
   class AgentSession {
     ✚ project_root: Path
     ✚ session_id: str
-    ✚ start(resume)
+    ✚ state: str
+    ✚ options(resume) ClaudeAgentOptions
+    ✚ start()
     ✚ send(prompt)
-    ✚ events() AsyncIterator
+    ✚ retry()
     ✚ interrupt()
+    ✚ close()
   }
   class PermissionBroker {
-    ✚ timeout_s: int
+    ✚ timeout_s: float
     ✚ ask(tool_name, input_data, context) PermissionResult
-    ✚ answer(request_id, allow, message)
-    ✚ pending() List
+    ✚ answer(request_id, allow, text, answers) bool
+    ✚ pending() List~ApprovalRequest~
+    ✚ deny_all() int
     ✚ git_guard(input_data, tool_use_id, context) dict
   }
   class MessageChannel {
@@ -812,27 +817,31 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a hr
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> ApprovalRequest:</span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    request_id: <span class="bu">str</span></span>
 <span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    project: <span class="bu">str</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    tool_name: <span class="bu">str</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    target: <span class="bu">str</span>            <span class="co"># file path or command, never file contents</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    summary: <span class="bu">str</span>           <span class="co"># e.g. &quot;24 lines&quot;</span></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="at">@dataclass</span>(frozen<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> ChannelReply:</span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    kind: Literal[<span class="st">&quot;approve&quot;</span>, <span class="st">&quot;deny&quot;</span>, <span class="st">&quot;ask&quot;</span>, <span class="st">&quot;status&quot;</span>, <span class="st">&quot;stop&quot;</span>]</span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    request_id: <span class="bu">str</span> <span class="op">|</span> <span class="va">None</span> <span class="op">=</span> <span class="va">None</span></span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    text: <span class="bu">str</span> <span class="op">=</span> <span class="st">&quot;&quot;</span></span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> MessageChannel(Protocol):</span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">async</span> <span class="kw">def</span> send_approval(<span class="va">self</span>, request: ApprovalRequest) <span class="op">-&gt;</span> <span class="va">None</span>: ...</span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">async</span> <span class="kw">def</span> send_text(<span class="va">self</span>, text: <span class="bu">str</span>) <span class="op">-&gt;</span> <span class="va">None</span>: ...</span>
-<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> replies(<span class="va">self</span>) <span class="op">-&gt;</span> AsyncIterator[ChannelReply]: ...   <span class="co"># only the owner&#39;s chat; others dropped</span></span>
-<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> pump(channel: MessageChannel, broker: PermissionBroker, registry: ProjectRegistry) <span class="op">-&gt;</span> <span class="va">None</span>:</span>
-<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">async</span> <span class="cf">for</span> reply <span class="kw">in</span> channel.replies():</span>
-<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> reply.kind <span class="kw">in</span> (<span class="st">&quot;approve&quot;</span>, <span class="st">&quot;deny&quot;</span>) <span class="kw">and</span> reply.request_id:</span>
-<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>            broker.answer(reply.request_id, reply.kind <span class="op">==</span> <span class="st">&quot;approve&quot;</span>)</span>
-<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>        <span class="cf">else</span>:</span>
-<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>            <span class="cf">await</span> registry.handle_remote(reply, channel)   <span class="co"># /ask, /status, /stop</span></span></code></pre></div>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    kind: Literal[<span class="st">&quot;tool&quot;</span>, <span class="st">&quot;question&quot;</span>, <span class="st">&quot;plan&quot;</span>]</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    tool_name: <span class="bu">str</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    target: <span class="bu">str</span>            <span class="co"># file path or command, never file contents</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    summary: <span class="bu">str</span>           <span class="co"># e.g. &quot;24 lines&quot;</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    reason: <span class="bu">str</span> <span class="op">=</span> <span class="st">&quot;&quot;</span>       <span class="co"># e.g. the git guard&#39;s reason</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    questions: <span class="bu">list</span> <span class="op">=</span> field(default_factory<span class="op">=</span><span class="bu">list</span>)   <span class="co"># AskUserQuestion</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    plan: <span class="bu">str</span> <span class="op">=</span> <span class="st">&quot;&quot;</span>         <span class="co"># ExitPlanMode</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="at">@dataclass</span>(frozen<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> ChannelReply:</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    kind: Literal[<span class="st">&quot;approve&quot;</span>, <span class="st">&quot;deny&quot;</span>, <span class="st">&quot;ask&quot;</span>, <span class="st">&quot;status&quot;</span>, <span class="st">&quot;stop&quot;</span>]</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    request_id: <span class="bu">str</span> <span class="op">|</span> <span class="va">None</span> <span class="op">=</span> <span class="va">None</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>    text: <span class="bu">str</span> <span class="op">=</span> <span class="st">&quot;&quot;</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> MessageChannel(Protocol):</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">async</span> <span class="kw">def</span> send_approval(<span class="va">self</span>, request: ApprovalRequest) <span class="op">-&gt;</span> <span class="va">None</span>: ...</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">async</span> <span class="kw">def</span> send_text(<span class="va">self</span>, text: <span class="bu">str</span>) <span class="op">-&gt;</span> <span class="va">None</span>: ...</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> replies(<span class="va">self</span>) <span class="op">-&gt;</span> AsyncIterator[ChannelReply]: ...   <span class="co"># only the owner&#39;s chat; others dropped</span></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> pump(channel: MessageChannel, broker: PermissionBroker, registry: ProjectRegistry) <span class="op">-&gt;</span> <span class="va">None</span>:</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>    <span class="cf">async</span> <span class="cf">for</span> reply <span class="kw">in</span> channel.replies():</span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> reply.kind <span class="kw">in</span> (<span class="st">&quot;approve&quot;</span>, <span class="st">&quot;deny&quot;</span>) <span class="kw">and</span> reply.request_id:</span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>            broker.answer(reply.request_id, reply.kind <span class="op">==</span> <span class="st">&quot;approve&quot;</span>)</span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>        <span class="cf">else</span>:</span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>            <span class="cf">await</span> registry.handle_remote(reply, channel)   <span class="co"># /ask, /status, /stop</span></span></code></pre></div>
 <p><strong>Git guard</strong> (R13): a <code>PreToolUse</code> hook runs
 before every Bash call, even when the project's rules allow it, and
 turns history- or remote-changing git commands into an "ask". Hook names
@@ -1017,7 +1026,7 @@ streaming events, interrupt with drain, turn summary</td>
 <code>interrupt</code></td>
 <td><code>project_root</code>, <code>session_id</code>,
 <code>client</code></td>
-<td>○</td>
+<td>●</td>
 </tr>
 <tr>
 <td><code>product_desk/permissions.py</code></td>
@@ -1028,7 +1037,7 @@ denies; <code>git_guard</code> hook forces "ask" on git changes</td>
 <td><code>ask</code>, <code>answer</code>, <code>pending</code>,
 <code>git_guard</code></td>
 <td><code>timeout_s</code>, <code>_waiting</code></td>
-<td>○</td>
+<td>●</td>
 </tr>
 <tr>
 <td><code>product_desk/channels/__init__.py</code></td>
@@ -1037,7 +1046,7 @@ denies; <code>git_guard</code> hook forces "ask" on git changes</td>
 (<code>telegram</code> today), or none</td>
 <td><code>make_channel</code></td>
 <td>—</td>
-<td>○</td>
+<td>●</td>
 </tr>
 <tr>
 <td><code>product_desk/channels/base.py</code></td>
@@ -1048,7 +1057,7 @@ routes replies to <code>PermissionBroker</code> and the project's
 agent</td>
 <td><code>pump</code></td>
 <td>—</td>
-<td>○</td>
+<td>●</td>
 </tr>
 <tr>
 <td><code>product_desk/channels/telegram.py</code></td>
@@ -1060,7 +1069,7 @@ port); obeys only the configured chat id</td>
 <td><code>send_approval</code>, <code>send_text</code>,
 <code>replies</code></td>
 <td><code>chat_id</code>, <code>_token</code></td>
-<td>○</td>
+<td>●</td>
 </tr>
 <tr>
 <td><code>product_desk/transcripts.py</code></td>
@@ -1096,7 +1105,7 @@ to the project's agent</td>
 prefs</td>
 <td>—</td>
 <td>—</td>
-<td>○</td>
+<td>●</td>
 </tr>
 <tr>
 <td><code>product_desk/static/desk.css</code></td>

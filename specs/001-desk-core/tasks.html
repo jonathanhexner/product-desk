@@ -277,8 +277,8 @@ full desk</a></li>
 <h1 id="spec-001--tasks">spec-001 — Tasks</h1>
 <p><strong>Spec:</strong> <a href="spec.html">spec.md</a> ·
 <strong>Brief:</strong> <a href="brief.html">brief.html</a> ·
-<strong>Status:</strong> In Progress: approved 2026-11-28; W1 and W2
-done 2026-11-28</p>
+<strong>Status:</strong> In Progress: approved 2026-11-28; W1-W2 done,
+W3 built 2026-11-28 (Telegram real check pending)</p>
 <p>Rough size (estimate, not measured): thin version W1-W3 about 4 days;
 W4-W7 about 3-4 more. Each W merges on its own.</p>
 <h2 id="design-notes">Design notes</h2>
@@ -366,32 +366,35 @@ document refreshes within 3 s.</p>
 <code>claude-agent-sdk</code>; confirm sign-in works on this PC:
 subscription login, <code>ANTHROPIC_API_KEY</code> removed from the
 agent's environment (2026-11-28) — R7 R11</label></li>
-<li><label><input type="checkbox" />T3.2 <code>AgentSession</code> in
-<code>product_desk/agent_session.py</code>: <code>cwd</code> = project,
-<code>setting_sources</code> user + project + local,
-<code>include_partial_messages</code>, turn summary (cost, estimated
-context fill) — R7 R8</label></li>
-<li><label><input type="checkbox" />T3.3 <code>PermissionBroker</code>
-in <code>product_desk/permissions.py</code>: <code>can_use_tool</code>
+<li><label><input type="checkbox" checked="" />T3.2
+<code>AgentSession</code> in <code>product_desk/agent_session.py</code>:
+<code>cwd</code> = project, <code>setting_sources</code> user + project
++ local, <code>include_partial_messages</code>, turn summary (cost,
+estimated context fill) — R7 R8</label></li>
+<li><label><input type="checkbox" checked="" />T3.3
+<code>PermissionBroker</code> in
+<code>product_desk/permissions.py</code>: <code>can_use_tool</code>
 waits for the page, 10 min timeout denies,
 <code>bypassPermissions</code> refused — R9;
 <code>AskUserQuestion</code> options and <code>ExitPlanMode</code> plan
 shown and answered on the page</label></li>
-<li><label><input type="checkbox" />T3.4 Interrupt with drain; plain
-failure messages with Retry — R10 R11</label></li>
-<li><label><input type="checkbox" />T3.5
+<li><label><input type="checkbox" checked="" />T3.4 Interrupt with
+drain; plain failure messages with Retry — R10 R11</label></li>
+<li><label><input type="checkbox" checked="" />T3.5
 <code>product_desk/static/desk.js</code>: chat stream, tool rows,
 Approve / Deny card, Stop — R8 R9 R10</label></li>
-<li><label><input type="checkbox" />T3.6 Tests
+<li><label><input type="checkbox" checked="" />T3.6 Tests
 <code>tests/test_agent_session.py</code> (fake client),
 <code>tests/test_permissions.py</code>, failure cases in
 <code>tests/test_app.py</code> — R7-R11</label></li>
-<li><label><input type="checkbox" />T3.7 <code>MessageChannel</code>,
-<code>ApprovalRequest</code>, <code>ChannelReply</code>,
-<code>pump</code> in <code>product_desk/channels/base.py</code>;
-<code>make_channel</code> in <code>channels/__init__.py</code>; tests
+<li><label><input type="checkbox" checked="" />T3.7
+<code>MessageChannel</code>, <code>ApprovalRequest</code>,
+<code>ChannelReply</code>, <code>pump</code> in
+<code>product_desk/channels/base.py</code>; <code>make_channel</code> in
+<code>channels/__init__.py</code>; tests
 <code>tests/test_channels.py</code> (fake channel) — R9</label></li>
-<li><label><input type="checkbox" />T3.8 <code>TelegramChannel</code> in
+<li><label><input type="checkbox" checked="" />T3.8
+<code>TelegramChannel</code> in
 <code>product_desk/channels/telegram.py</code>: approval message with
 buttons, turn-done note, <code>/ask</code> <code>/status</code>
 <code>/stop</code>; token + chat id from prefs; tests

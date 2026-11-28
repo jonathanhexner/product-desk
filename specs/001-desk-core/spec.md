@@ -1,6 +1,6 @@
 # spec-001 — Desk core: product development for any project from a local web page
 
-**Status:** In Progress (approved 2026-11-28; W1-W2 done) · **Created:** 2026-11-27 · **Roadmap:** Stage 1 (thin desk, W1-W3) then Stage 2 (full desk, W4-W7) · **Brief:** [brief.html](brief.html) · **Origin:** sim-bench spec-121, made generic (owner decision 2026-11-27) · **UI mock:** [canvas](https://claude.ai/artifact/UGoWStn6pFAZ2cpCgaFT9i) (private, 2026-11-28)
+**Status:** In Progress (approved 2026-11-28; W1-W3 built, Telegram real check pending) · **Created:** 2026-11-27 · **Roadmap:** Stage 1 (thin desk, W1-W3) then Stage 2 (full desk, W4-W7) · **Brief:** [brief.html](brief.html) · **Origin:** sim-bench spec-121, made generic (owner decision 2026-11-27) · **UI mock:** [canvas](https://claude.ai/artifact/UGoWStn6pFAZ2cpCgaFT9i) (private, 2026-11-28)
 
 <p class="legend">Colour = type of change: <span class="tag new">NEW</span> <span class="tag chg">CHANGED</span> <span class="tag del">REMOVED</span>. Progress = ● done · ◐ partly done · ○ planned. In the class diagram: ✚ new member · ✎ changed · ✖ removed · unmarked = unchanged.</p>
 
@@ -20,13 +20,13 @@ Thin first (W1-W3: navigator, live documents, chat with approvals), then session
 | R4 | ◐ | Project switcher: the owner adds projects by folder; switching changes navigator, documents and chat; each project has its own agent session and they never mix; a project with an approval waiting shows a badge in the switcher | `tests/test_projects.py::test_switch_keeps_sessions_apart`, `::test_pending_badge_other_project` |
 | R5 | ● | The document pane shows `.html` as is and `.md` through the project's `render` command when set, else in-browser markdown with mermaid; a stale `.md` is rendered before it is shown; the render command runs without a shell and only after the owner OKs it once per project | `tests/test_documents.py::test_stale_markdown_uses_render_command`, `::test_markdown_without_render_command`, `::test_render_needs_first_use_ok` |
 | R6 | ◐ | A file changed on disk refreshes the open document and navigator within 3 s; a change this session did not make is flagged (files the agent's Edit / Write tools touched count as its own; files changed during a Bash call show as "changed during the turn") | `tests/test_watcher.py::test_change_reported_within_3s`, `::test_bash_change_marked_during_turn`; Playwright `tests/e2e/test_desk_e2e.py::test_doc_refreshes_after_edit` (added in W6) |
-| R7 | ○ | The agent runs with `cwd` = the selected project and user + project + local settings loaded, so the owner's own skills and rules plus that project's CLAUDE.md, skills and slash commands work as in the CLI | `tests/test_agent_session.py::test_options_use_project`; real: ask "what does CLAUDE.md say first?" in two projects, get two different answers |
-| R8 | ○ | Replies stream as they are written; each tool call shows name, target and running / done / failed; each turn ends with its cost (`ResultMessage.total_cost_usd`) and an estimated context fill (usage tokens / the model's window, labelled "estimate") | `tests/test_agent_session.py::test_events_from_fake_client`, `::test_turn_summary_has_cost` |
-| R9 | ○ | Every tool call the CLI would ask about shows Approve / Deny on the page and, when a message channel is set up in prefs, in the owner's chat through the `MessageChannel` interface, Telegram the first one (buttons; the first answer wins; other chats are ignored); questions the agent asks (`AskUserQuestion`) show their options and plan approvals (`ExitPlanMode`) show the plan, answered the same way; no answer in 10 min means deny; the desk refuses `bypassPermissions` from config or prefs | `tests/test_permissions.py::test_timeout_denies`, `::test_bypass_mode_refused`, `::test_question_shows_options`, `::test_plan_approval`; `tests/test_channels.py::test_first_answer_wins` (fake channel), `tests/test_telegram.py::test_other_chat_ignored`; real: approve one edit from the phone |
-| R10 | ○ | Stop interrupts the running turn; the next prompt never shows the stopped turn's output | `tests/test_agent_session.py::test_interrupt_drains_old_output` |
-| R11 | ○ | Failures are plain messages with Retry: agent fails to start, sign-in missing, agent process dies mid-turn, project folder gone; no stack traces on the page; the agent signs in with the owner's subscription (an API key in the environment is removed), and the page warns if a session reports another credential source | `tests/test_app.py::test_agent_start_failure_message`, `::test_missing_project_message`; `tests/test_agent_session.py::test_api_key_removed_from_env`; real: session `init` reports `apiKeySource` = `none` |
+| R7 | ● | The agent runs with `cwd` = the selected project and user + project + local settings loaded, so the owner's own skills and rules plus that project's CLAUDE.md, skills and slash commands work as in the CLI | `tests/test_agent_session.py::test_options_use_project`; real: ask "what does CLAUDE.md say first?" in two projects, get two different answers |
+| R8 | ● | Replies stream as they are written; each tool call shows name, target and running / done / failed; each turn ends with its cost (`ResultMessage.total_cost_usd`) and an estimated context fill (usage tokens / the model's window, labelled "estimate") | `tests/test_agent_session.py::test_events_from_fake_client`, `::test_turn_summary_has_cost` |
+| R9 | ◐ | Every tool call the CLI would ask about shows Approve / Deny on the page and, when a message channel is set up in prefs, in the owner's chat through the `MessageChannel` interface, Telegram the first one (buttons; the first answer wins; other chats are ignored); questions the agent asks (`AskUserQuestion`) show their options and plan approvals (`ExitPlanMode`) show the plan, answered the same way; no answer in 10 min means deny; the desk refuses `bypassPermissions` from config or prefs | `tests/test_permissions.py::test_timeout_denies`, `::test_bypass_mode_refused`, `::test_question_shows_options`, `::test_plan_approval`; `tests/test_channels.py::test_first_answer_wins` (fake channel), `tests/test_telegram.py::test_other_chat_ignored`; real: approve one edit from the phone |
+| R10 | ● | Stop interrupts the running turn; the next prompt never shows the stopped turn's output | `tests/test_agent_session.py::test_interrupt_drains_old_output` |
+| R11 | ● | Failures are plain messages with Retry: agent fails to start, sign-in missing, agent process dies mid-turn, project folder gone; no stack traces on the page; the agent signs in with the owner's subscription (an API key in the environment is removed), and the page warns if a session reports another credential source | `tests/test_app.py::test_agent_start_failure_message`, `::test_missing_project_message`; `tests/test_agent_session.py::test_api_key_removed_from_env`; real: session `init` reports `apiKeySource` = `none` |
 | R12 | ○ | Sessions are listed per project (an index: id, title, date; the SDK keeps the transcripts); after a restart the owner can list, open and continue one through the SDK's `resume` | `tests/test_transcripts.py::test_resume_after_restart`; real: restart the desk, continue a session |
-| R13 | ○ | One-click actions come from `desk.yaml` (`label`, `prompt` with `{input}`); an action with `needs_approval` asks once on the page before its prompt is sent; git commands that change history or remotes (commit, push, merge, rebase, reset, tag, branch -d) always go through Approve / Deny, even when the project's rules allow them, through a `PreToolUse` hook that answers "ask" | `tests/test_actions.py::test_input_is_substituted`, `::test_needs_approval_asks_first`; `tests/test_permissions.py::test_git_push_asks_even_if_allowed` |
+| R13 | ◐ | One-click actions come from `desk.yaml` (`label`, `prompt` with `{input}`); an action with `needs_approval` asks once on the page before its prompt is sent; git commands that change history or remotes (commit, push, merge, rebase, reset, tag, branch -d) always go through Approve / Deny, even when the project's rules allow them, through a `PreToolUse` hook that answers "ask" | `tests/test_actions.py::test_input_is_substituted`, `::test_needs_approval_asks_first`; `tests/test_permissions.py::test_git_push_asks_even_if_allowed` |
 | R14 | ○ | Layout per owner: panes shown or hidden and their widths, default role, pinned items, saved in `~/.product_desk/prefs.json`; picking a role opens every brief at that role's anchor from `roles` | `tests/test_prefs.py::test_prefs_roundtrip`; Playwright `tests/e2e/test_desk_e2e.py::test_role_opens_brief_layer` |
 | R15 | ○ | Generic: sim-bench and a second project both work with only a `desk.yaml` each, no project names in `product_desk/`; full suite green on Windows | `tests/test_generic.py::test_no_project_names_in_package`; real: both projects open, navigate and chat |
 
@@ -40,7 +40,7 @@ W1-W3 are the thin version (Stage 1). The owner uses it for a week before W4-W7 
 flowchart TD
   S1["<b>● W1 Server, config, readers, project switcher</b><br/><i>product_desk/app.py, config.py, prefs.py, projects.py, readers.py, navigator.py; pyproject.toml</i>"] --> C1{{"check R1 R2 R3 R4"}}
   C1 --> S2["<b>● W2 Document pane + file watcher</b><br/><i>product_desk/documents.py, watcher.py; static/index.html</i>"] --> C2{{"check R5 R6"}}
-  C2 --> S3["<b>○ W3 Chat, approvals (page + Telegram), stop</b><br/><i>product_desk/agent_session.py, permissions.py, channels/base.py, channels/telegram.py; static/desk.js; claude-agent-sdk</i>"] --> C3{{"check R7 R8 R9 R10 R11"}}
+  C2 --> S3["<b>◐ W3 Chat, approvals (page + Telegram), stop</b><br/><i>product_desk/agent_session.py, permissions.py, channels/base.py, channels/telegram.py; static/desk.js; claude-agent-sdk</i>"] --> C3{{"check R7 R8 R9 R10 R11"}}
   C3 --> G1{{"Stage 1 gate: owner uses the thin desk for a week"}}
   G1 --> S4["<b>○ W4 Sessions</b><br/><i>product_desk/transcripts.py</i>"] --> C4{{"check R12"}}
   C4 --> S5["<b>○ W5 Actions</b><br/><i>product_desk/actions.py</i>"] --> C5{{"check R13"}}
@@ -176,16 +176,20 @@ classDiagram
   class AgentSession {
     ✚ project_root: Path
     ✚ session_id: str
-    ✚ start(resume)
+    ✚ state: str
+    ✚ options(resume) ClaudeAgentOptions
+    ✚ start()
     ✚ send(prompt)
-    ✚ events() AsyncIterator
+    ✚ retry()
     ✚ interrupt()
+    ✚ close()
   }
   class PermissionBroker {
-    ✚ timeout_s: int
+    ✚ timeout_s: float
     ✚ ask(tool_name, input_data, context) PermissionResult
-    ✚ answer(request_id, allow, message)
-    ✚ pending() List
+    ✚ answer(request_id, allow, text, answers) bool
+    ✚ pending() List~ApprovalRequest~
+    ✚ deny_all() int
     ✚ git_guard(input_data, tool_use_id, context) dict
   }
   class MessageChannel {
@@ -294,9 +298,13 @@ def build_options(project_root: Path, broker: PermissionBroker, resume: str | No
 class ApprovalRequest:
     request_id: str
     project: str
+    kind: Literal["tool", "question", "plan"]
     tool_name: str
     target: str            # file path or command, never file contents
     summary: str           # e.g. "24 lines"
+    reason: str = ""       # e.g. the git guard's reason
+    questions: list = field(default_factory=list)   # AskUserQuestion
+    plan: str = ""         # ExitPlanMode
 
 @dataclass(frozen=True)
 class ChannelReply:
@@ -387,15 +395,15 @@ All <span class="tag new">NEW</span>. Paths are relative to the `product-desk` r
 | `product_desk/navigator.py` | `NavigatorIndex` | Run each configured source through its reader; one result for the page | `build` | `config` | ● |
 | `product_desk/documents.py` | `DocumentService` | Serve a document; render stale `.md` with the project's `render` command (no shell; OK'd once per project), else pass markdown to the page | `document`, `ensure_fresh` | `render_cmd` | ● |
 | `product_desk/watcher.py` | `FileWatcher` | Poll the project's watched files; report changes; tell own edits from outside ones | `changes`, `watch`, `mark_own`, `bash_started`, `bash_finished`, `run` | `patterns`, `_mtimes` | ● |
-| `product_desk/agent_session.py` | `AgentSession` | One Claude Code session over `ClaudeSDKClient`: options, streaming events, interrupt with drain, turn summary | `start`, `send`, `events`, `interrupt` | `project_root`, `session_id`, `client` | ○ |
-| `product_desk/permissions.py` | `PermissionBroker` | `can_use_tool` callback: park each request (tool call, question, plan) until the page or a channel answers or the timeout denies; `git_guard` hook forces "ask" on git changes | `ask`, `answer`, `pending`, `git_guard` | `timeout_s`, `_waiting` | ○ |
-| `product_desk/channels/__init__.py` | — | `make_channel(prefs)`: build the channel named in prefs (`telegram` today), or none | `make_channel` | — | ○ |
-| `product_desk/channels/base.py` | `MessageChannel`, `ApprovalRequest`, `ChannelReply` | The interface every message channel implements; `pump` routes replies to `PermissionBroker` and the project's agent | `pump` | — | ○ |
-| `product_desk/channels/telegram.py` | `TelegramChannel` | First channel: approval message with Approve / Deny / Show diff buttons, turn-done note, `/ask` `/status` `/stop`; long-polls the Bot API (outbound only, no open port); obeys only the configured chat id | `send_approval`, `send_text`, `replies` | `chat_id`, `_token` | ○ |
+| `product_desk/agent_session.py` | `AgentSession` | One Claude Code session over `ClaudeSDKClient`: options, streaming events, interrupt with drain, turn summary | `start`, `send`, `events`, `interrupt` | `project_root`, `session_id`, `client` | ● |
+| `product_desk/permissions.py` | `PermissionBroker` | `can_use_tool` callback: park each request (tool call, question, plan) until the page or a channel answers or the timeout denies; `git_guard` hook forces "ask" on git changes | `ask`, `answer`, `pending`, `git_guard` | `timeout_s`, `_waiting` | ● |
+| `product_desk/channels/__init__.py` | — | `make_channel(prefs)`: build the channel named in prefs (`telegram` today), or none | `make_channel` | — | ● |
+| `product_desk/channels/base.py` | `MessageChannel`, `ApprovalRequest`, `ChannelReply` | The interface every message channel implements; `pump` routes replies to `PermissionBroker` and the project's agent | `pump` | — | ● |
+| `product_desk/channels/telegram.py` | `TelegramChannel` | First channel: approval message with Approve / Deny / Show diff buttons, turn-done note, `/ask` `/status` `/stop`; long-polls the Bot API (outbound only, no open port); obeys only the configured chat id | `send_approval`, `send_text`, `replies` | `chat_id`, `_token` | ● |
 | `product_desk/transcripts.py` | `TranscriptStore` | Index of sessions per project (id, title, date) in `~/.product_desk/sessions/<project>.json`; transcripts stay with the SDK | `add`, `sessions` | `root` | ○ |
 | `product_desk/actions.py` | `ActionRunner` | Run a configured action: fill `{input}`, send the prompt to the project's agent | `run` | `actions` | ○ |
 | `product_desk/static/index.html` | `DeskPage` | Switcher + three panes | — | — | ● |
-| `product_desk/static/desk.js` | — | Panes, chat over WebSocket, Approve / Deny, role switch, layout prefs | — | — | ○ |
+| `product_desk/static/desk.js` | — | Panes, chat over WebSocket, Approve / Deny, role switch, layout prefs | — | — | ● |
 | `product_desk/static/desk.css` | — | Layout and both themes | — | — | ○ |
 | `examples/sim-bench.desk.yaml` | — | The sim-bench config from README, used by R15 | — | — | ○ |
 | `scripts/desk.bat` | — | Start the desk and open the browser on Windows | — | — | ● |

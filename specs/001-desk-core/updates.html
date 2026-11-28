@@ -267,6 +267,9 @@
 id="toc-spec-001--progress--verification-updates">spec-001 — Progress
 &amp; verification updates</a>
 <ul>
+<li><a href="#2026-11-28--w3-built-chat-approvals-page--telegram-stop"
+id="toc-2026-11-28--w3-built-chat-approvals-page--telegram-stop">2026-11-28
+— W3 built: chat, approvals (page + Telegram), stop</a></li>
 <li><a
 href="#2026-11-28--w2-committed-sign-in-decided-subscription-login"
 id="toc-2026-11-28--w2-committed-sign-in-decided-subscription-login">2026-11-28
@@ -294,6 +297,173 @@ UI mock, Telegram option</a></li>
 &amp; verification updates</h1>
 <p>Newest first.</p>
 <h2
+id="2026-11-28--w3-built-chat-approvals-page--telegram-stop">2026-11-28
+— W3 built: chat, approvals (page + Telegram), stop</h2>
+<p>Owner: "commit the docs and start W3". The sign-in docs were
+committed as <code>79e5e14</code>.</p>
+<p>Built:</p>
+<ul>
+<li><code>product_desk/agent_session.py</code>
+(<code>AgentSession</code>): one SDK client per project; streamed text,
+tool rows, turn summary; Stop with drain; Retry continues the same
+conversation; API-key variables removed from the agent's
+environment.</li>
+<li><code>product_desk/permissions.py</code>
+(<code>PermissionBroker</code>): page and phone answers, first one wins;
+10-min deny; questions, plans; git guard; <code>bypassPermissions</code>
+refused.</li>
+<li><code>product_desk/channels/{base,__init__,telegram}.py</code>: the
+<code>MessageChannel</code> interface, <code>pump</code>,
+<code>make_channel</code> and <code>TelegramChannel</code> (outbound
+long-poll, buttons, <code>/ask</code> <code>/status</code>
+<code>/stop</code>).</li>
+<li>Chat over the project WebSocket in <code>app.py</code>. A reloaded
+page gets the current turn and any waiting approvals back.</li>
+<li><code>static/desk.js</code>: the page script moved out of
+<code>index.html</code>, plus the chat pane.</li>
+<li><code>httpx</code> moved from dev to runtime dependencies
+(Telegram).</li>
+</ul>
+<p>Found on the real runs:</p>
+<ul>
+<li>The SDK's <code>total_cost_usd</code> is a running total for the
+session, not the turn's cost. A one-word reply showed $0.19. The desk
+now shows the difference per turn (labelled "this turn (estimate)") and
+keeps the session total.</li>
+<li>My check script's first run was fooled by the replay of an earlier
+turn on reconnect. The script now skips the replay; the desk was
+right.</li>
+</ul>
+<p>Choices made in W3, not in the spec text:</p>
+<ul>
+<li>Edits and Bash calls feed the file watcher through
+<code>PreToolUse</code> / <code>PostToolUse</code> hooks, so the agent's
+own edits aren't flagged and changes during a Bash call show as "changed
+during the turn" (completes R6's W3 part).</li>
+<li>Paths on cards and tool rows are relative to the project.</li>
+<li>When a turn comes from the phone (<code>/ask</code>), its end is
+sent to the phone.</li>
+<li>A question with one single-choice question gets option buttons on
+the phone; others say "answer on the desk".</li>
+<li><code>desk.css</code> was not split out; the styles stay in
+<code>index.html</code> (small; one file fewer).</li>
+</ul>
+<h3 id="how-it-was-verified">How it was verified</h3>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R7 options: cwd, user + project + local settings, partial messages,
+resume, hooks</td>
+<td><code>tests/test_agent_session.py::test_options_use_project</code></td>
+</tr>
+<tr>
+<td>R7 real</td>
+<td>real: the same question ("first instruction in CLAUDE.md?") in
+sim-bench and product-desk: each read its own CLAUDE.md and gave a
+different answer</td>
+</tr>
+<tr>
+<td>R8 stream, tool rows, cost and context estimate</td>
+<td><code>tests/test_agent_session.py::test_events_from_fake_client</code>,
+<code>::test_turn_summary_has_cost</code>,
+<code>::test_turn_cost_is_the_difference_of_session_totals</code>,
+<code>::test_paths_shown_relative_to_project</code>;
+<code>tests/test_chat_app.py::test_prompt_streams_and_approval_from_page</code></td>
+</tr>
+<tr>
+<td>R8 real</td>
+<td>real: two one-word turns: $0.10, then $0.13 (session total $0.23);
+context ~3%</td>
+</tr>
+<tr>
+<td>R9 page approvals, first answer wins, 10-min deny, questions,
+plans</td>
+<td><code>tests/test_permissions.py</code>
+(<code>::test_timeout_denies</code>,
+<code>::test_first_answer_wins</code>,
+<code>::test_question_shows_options</code>,
+<code>::test_question_answered_by_option_number</code>,
+<code>::test_plan_approval</code>, <code>::test_deny_all_on_stop</code>,
+<code>::test_card_shows_target_not_contents</code>);
+<code>tests/test_chat_app.py::test_second_answer_reports_answered</code>,
+<code>::test_reconnect_replays_turn_and_waiting_approval</code></td>
+</tr>
+<tr>
+<td>R9 phone</td>
+<td><code>tests/test_channels.py</code> (fake channel, first answer
+wins, commands, bad reply); <code>tests/test_telegram.py</code> (fake
+Bot API: <code>::test_other_chat_ignored</code>, buttons, commands,
+questions, poll retry);
+<code>tests/test_chat_app.py::test_ask_from_phone_approves_on_phone</code></td>
+</tr>
+<tr>
+<td>R9 real (page)</td>
+<td>real: scratch git project: Edit card for <code>notes.md</code>
+approved on the page, file changed; <code>approval_done</code>
+received</td>
+</tr>
+<tr>
+<td>R9 real (phone)</td>
+<td><strong>not done</strong>: needs a Telegram bot token and chat id in
+prefs</td>
+</tr>
+<tr>
+<td>R10 stop, drain</td>
+<td><code>tests/test_agent_session.py::test_interrupt_drains_old_output</code>,
+<code>::test_send_while_running_is_refused</code></td>
+</tr>
+<tr>
+<td>R10 real</td>
+<td>real: Stop 2.2 s into a 600-word answer; 0 text events after Stop;
+next prompt answered "pineapple" with nothing from the stopped turn</td>
+</tr>
+<tr>
+<td>R11 plain failures, Retry, subscription login</td>
+<td><code>tests/test_agent_session.py::test_agent_start_failure_is_plain</code>,
+<code>::test_process_death_mid_turn_then_retry_resumes</code>,
+<code>::test_api_key_removed_from_env</code>,
+<code>::test_other_credential_source_warns</code>;
+<code>tests/test_chat_app.py::test_agent_start_failure_message</code></td>
+</tr>
+<tr>
+<td>R11 real</td>
+<td>real: every session's <code>init</code> reported
+<code>apiKeySource</code> = <code>none</code> (subscription), with
+<code>ANTHROPIC_API_KEY</code> set in the shell that started the
+desk</td>
+</tr>
+<tr>
+<td>R13 git guard (◐: actions are W5)</td>
+<td><code>tests/test_permissions.py::test_git_push_asks_even_if_allowed</code>
+(8 commands)</td>
+</tr>
+<tr>
+<td>R13 real</td>
+<td>real: scratch project whose <code>.claude/settings.json</code>
+allows <code>git add</code> and <code>git commit</code>: the commit
+still asked ("git commit changes history or a remote; the desk always
+asks"), denied, <code>git log</code> still shows only
+<code>init</code></td>
+</tr>
+<tr>
+<td>Full suite</td>
+<td><code>.venv/Scripts/python -m pytest -q</code> → 110 passed</td>
+</tr>
+<tr>
+<td>Not done</td>
+<td>Telegram real check; clicking the chat pane in a browser (I drove
+the desk through its socket, not a browser; <code>desk.js</code>
+syntax-checked with node)</td>
+</tr>
+</tbody>
+</table>
+<h2
 id="2026-11-28--w2-committed-sign-in-decided-subscription-login">2026-11-28
 — W2 committed; sign-in decided (subscription login)</h2>
 <p>Owner: "commit W2, use my subscription login". W2 committed as
@@ -303,7 +473,7 @@ is resolved (Decisions); T3.1 done.</p>
 agent uses it ahead of the subscription login, so desk turns would have
 been billed to the API key. The desk therefore removes it from the
 agent's environment.</p>
-<h3 id="how-it-was-verified">How it was verified</h3>
+<h3 id="how-it-was-verified-1">How it was verified</h3>
 <table>
 <thead>
 <tr>
@@ -373,7 +543,7 @@ jsdelivr, so markdown without a render command needs internet.</li>
 is W6. Wiring of <code>mark_own</code> / <code>bash_started</code> to
 the agent's tools is W3.</li>
 </ul>
-<h3 id="how-it-was-verified-1">How it was verified</h3>
+<h3 id="how-it-was-verified-2">How it was verified</h3>
 <table>
 <thead>
 <tr>
@@ -473,7 +643,7 @@ on another local port (for example a dev server on localhost:3000) is
 refused too; a broken navigator source shows its error in its own
 section instead of failing the page; config paths that leave the project
 folder are refused.</p>
-<h3 id="how-it-was-verified-2">How it was verified</h3>
+<h3 id="how-it-was-verified-3">How it was verified</h3>
 <table>
 <thead>
 <tr>
@@ -625,7 +795,7 @@ drawn; CLAUDE.md row renamed</td>
 <p>Not applied: listing test files in the New files table. sim-bench's
 WORKFLOW.md puts test files in tasks.md per task, which tasks.md already
 does.</p>
-<h3 id="how-it-was-verified-3">How it was verified</h3>
+<h3 id="how-it-was-verified-4">How it was verified</h3>
 <table>
 <thead>
 <tr>
@@ -676,7 +846,7 @@ chat), <code>TelegramNotifier</code> in
 <code>product_desk/telegram_bot.py</code>, task T3.7, two risks, and an
 owner decision line. The phone layout stays out of Stage 1.</li>
 </ul>
-<h3 id="how-it-was-verified-4">How it was verified</h3>
+<h3 id="how-it-was-verified-5">How it was verified</h3>
 <table>
 <thead>
 <tr>

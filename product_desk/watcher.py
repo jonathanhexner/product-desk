@@ -62,6 +62,10 @@ class FileWatcher:
     def bash_finished(self) -> None:
         self._bash_calls = max(0, self._bash_calls - 1)
 
+    def turn_finished(self) -> None:
+        """A denied or interrupted Bash call never reports back; a finished turn has none running."""
+        self._bash_calls = 0
+
     def _origin(self, path: Path) -> Literal["own", "turn", "outside"]:
         until = self._own.pop(path, 0.0)
         if until >= time.monotonic():

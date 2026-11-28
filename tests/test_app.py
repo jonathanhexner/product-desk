@@ -63,7 +63,7 @@ def test_ws_without_token_rejected(registry, caplog):
 def test_ws_with_token_accepted(registry):
     pid = registry.selected.id
     with client(registry).websocket_connect(f"ws://127.0.0.1:8765/ws/{pid}?t={TOKEN}") as ws:
-        assert ws.receive_json() == {"type": "hello", "project": pid}
+        assert ws.receive_json() == {"type": "hello", "project": pid, "state": "idle"}
 
 
 def test_ws_foreign_origin_rejected(registry):
@@ -145,3 +145,10 @@ def test_ws_pushes_file_changes(registry):
         msg = ws.receive_json()
     assert msg["type"] == "files"
     assert msg["changes"] == [{"path": "TODO.md", "kind": "modified", "origin": "outside"}]
+
+
+def test_page_script_is_served(registry):
+    c = client(registry)
+    assert 'src="/static/desk.js"' in c.get("/").text
+    r = c.get("/static/desk.js")
+    assert r.status_code == 200 and "chatEvent" in r.text

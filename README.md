@@ -39,7 +39,7 @@ role, pinned items) are kept in `~/.product_desk/prefs.json`.
 
 ## Status
 
-**Stage 1 in progress: W1-W2 done (server, config, navigator, project switcher, document pane, live file refresh).** See [ROADMAP.md](ROADMAP.md) and
+**Stage 1 built (W1-W3): navigator, documents with live refresh, chat with the Claude Code agent, approvals on the page and in Telegram, Stop. Next: a week of real use.** See [ROADMAP.md](ROADMAP.md) and
 [specs/001-desk-core/spec.md](specs/001-desk-core/spec.md) (brief: `specs/001-desk-core/brief.html`).
 
 ## Run it (Windows)

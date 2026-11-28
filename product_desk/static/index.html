@@ -33,6 +33,28 @@ li.doc[aria-current]{background:var(--bg);outline:1px solid var(--line)}
 .ask code{display:block;margin:8px 0;padding:8px;background:var(--bg);border-radius:6px;overflow-wrap:anywhere}
 #frame{flex:1;width:100%;min-height:70vh;border:1px solid var(--line);border-radius:8px;background:#fff}
 pre.text{white-space:pre-wrap;margin:0;color:var(--fg)}
+#chat{flex:1 1 320px;max-width:440px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:8px;padding:12px 14px;color:var(--fg);max-height:calc(100vh - 58px)}
+#chathead{display:flex;justify-content:space-between;align-items:center}
+.chip{font-size:12px;border-radius:10px;padding:0 8px;border:1px solid var(--line)}
+.chip.running,.chip.stopping{color:var(--warn);background:var(--warn-bg)}
+#log{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;min-height:120px}
+#log .you{align-self:flex-end;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 10px;white-space:pre-wrap;max-width:90%}
+#log .claude{white-space:pre-wrap}
+#log .tool{display:flex;gap:6px;align-items:baseline;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+#log .tool .dot{font-size:11px;border-radius:8px;padding:0 6px;background:var(--bg)}
+#log .tool[data-state=failed] .dot{color:var(--bad)}
+#log .summary{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:4px}
+#log .flag{font-size:13px}
+.card{border:2px solid var(--accent);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px;background:var(--surface)}
+.card code{overflow-wrap:anywhere}
+.card .muted{color:var(--muted);font-size:13px}
+.card pre.plan{white-space:pre-wrap;max-height:240px;overflow:auto;background:var(--bg);padding:8px;border-radius:6px;margin:0}
+.card fieldset{border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;gap:4px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+button:disabled{opacity:.5;cursor:default}
+textarea{width:100%;font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px;resize:vertical}
+#composer{display:flex;flex-direction:column;gap:6px}
 </style>
 </head>
 <body>
@@ -47,159 +69,16 @@ pre.text{white-space:pre-wrap;margin:0;color:var(--fg)}
 <main>
   <nav id="nav" aria-label="Navigator"><p>Loading...</p></nav>
   <section class="pane" id="doc" aria-label="Document"><p>Pick a document in the navigator.</p></section>
-  <section class="pane" aria-label="Chat" style="flex:1 1 320px;max-width:420px;border-left:1px solid var(--line)">Chat with Claude arrives in spec-001 W3.</section>
+  <section class="pane" id="chat" aria-label="Chat">
+    <div id="chathead"><b>Claude</b><span id="state" class="chip idle">ready</span></div>
+    <div id="log" aria-live="polite"></div>
+    <div id="cards" aria-live="assertive"></div>
+    <div id="composer">
+      <textarea id="prompt" rows="3" placeholder="Ask Claude about this project (Ctrl+Enter sends)" aria-label="Message to Claude"></textarea>
+      <div class="row"><button id="send" type="button" class="primary">Send</button><button id="stop" type="button" disabled>Stop</button></div>
+    </div>
+  </section>
 </main>
-<script>
-(function(){
-  var sel = document.getElementById('proj'), nav = document.getElementById('nav'), msg = document.getElementById('msg');
-  var docPane = document.getElementById('doc');
-  var token = new URLSearchParams(location.search).get('t') || '';
-  var current = {pid: '', path: '', shown: ''}, socket = null;
-  var MD_LIBS = '<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"><\/script>' +
-    '<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"><\/script>';
-  function el(tag, text, cls){ var e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; }
-  async function json(url, opts){
-    var r = await fetch(url, opts);
-    var body = await r.json().catch(function(){ return {}; });
-    if (!r.ok) throw new Error(body.detail || ('request failed: ' + r.status));
-    return body;
-  }
-  async function loadProjects(){
-    var list = await json('/api/projects');
-    sel.textContent = '';
-    if (!list.length){ nav.textContent = ''; nav.appendChild(el('p', 'No project yet. Add a folder above.')); return; }
-    list.forEach(function(p){
-      var o = el('option', p.name + (p.pending ? ' - ' + p.pending + ' waiting' : ''));
-      o.value = p.id; o.selected = p.selected; sel.appendChild(o);
-    });
-    loadNav(sel.value);
-    connect(sel.value);
-  }
-  async function loadNav(pid){
-    nav.textContent = '';
-    try {
-      var res = await json('/api/nav?project=' + encodeURIComponent(pid));
-      res.sections.forEach(function(s){
-        var box = el('section'); box.appendChild(el('h2', s.title));
-        if (s.error){ box.appendChild(el('p', s.error, 'err')); }
-        else if (!s.items.length){ box.appendChild(el('p', 'Nothing here.', 'err')); }
-        else {
-          var ul = el('ul');
-          s.items.forEach(function(it){
-            var li = el('li', '', it.path ? 'doc' : ''); li.title = it.path + (it.line ? ':' + it.line : '');
-            if (it.path){
-              li.tabIndex = 0; li.dataset.path = it.path;
-              if (it.path === current.path) li.setAttribute('aria-current', 'true');
-              li.addEventListener('click', function(){ openDoc(pid, it.path); });
-              li.addEventListener('keydown', function(e){ if (e.key === 'Enter') openDoc(pid, it.path); });
-            }
-            li.appendChild(el('span', it.label));
-            if (it.status) li.appendChild(el('span', it.status, 'st'));
-            ul.appendChild(li);
-          });
-          box.appendChild(ul);
-        }
-        nav.appendChild(box);
-      });
-    } catch (e){ nav.appendChild(el('p', e.message, 'err')); }
-  }
-  // Document pane (R5): project files load in a sandboxed frame, so their scripts can't reach the desk.
-  function frame(){
-    var f = el('iframe'); f.id = 'frame'; f.title = 'Document';
-    f.setAttribute('sandbox', 'allow-scripts allow-popups');
-    return f;
-  }
-  function markdownPage(text){
-    var data = JSON.stringify(text).replace(/</g, '\\u003c');
-    return '<!doctype html><meta charset="utf-8"><style>body{font:15px/1.6 system-ui,sans-serif;max-width:920px;margin:24px auto;padding:0 16px;color:#1c1b19}' +
-      'table{border-collapse:collapse}td,th{border:1px solid #ddd;padding:4px 8px}pre{background:#f5f4f0;padding:10px;overflow:auto}</style>' +
-      MD_LIBS + '<div id="out"></div><script>var md=' + data + ';' +
-      'document.getElementById("out").innerHTML = window.marked ? marked.parse(md) : "<pre>" + md.replace(/&/g,"&amp;").replace(/</g,"&lt;") + "</pre>";' +
-      'document.querySelectorAll("code.language-mermaid").forEach(function(c){var d=document.createElement("div");d.className="mermaid";d.textContent=c.textContent;c.parentNode.replaceWith(d);});' +
-      'if (window.mermaid){mermaid.initialize({startOnLoad:false});mermaid.run();}<\/script>';
-  }
-  function bar(path, note){
-    var b = el('div'); b.id = 'docbar';
-    b.appendChild(el('code', path));
-    if (note) b.appendChild(el('span', note));
-    return b;
-  }
-  async function openDoc(pid, path, flag){
-    current = {pid: pid, path: path, shown: ''};
-    nav.querySelectorAll('li.doc').forEach(function(li){
-      if (li.dataset.path === path) li.setAttribute('aria-current', 'true'); else li.removeAttribute('aria-current');
-    });
-    var r = await fetch('/api/doc?project=' + encodeURIComponent(pid) + '&path=' + encodeURIComponent(path));
-    var body = await r.json().catch(function(){ return {}; });
-    if (current.path !== path) return;                 // another document was picked meanwhile
-    docPane.textContent = '';
-    if (flag) docPane.appendChild(el('div', flag, 'flag'));
-    if (r.status === 409){ return askRender(pid, path, body); }
-    if (!r.ok){ docPane.appendChild(bar(path)); docPane.appendChild(el('p', body.detail || ('failed: ' + r.status), 'err')); return; }
-    current.shown = body.shown;
-    docPane.appendChild(bar(path, body.rendered ? 'rendered just now' : (body.shown !== path ? 'showing ' + body.shown : '')));
-    if (body.kind === 'html'){
-      var f = frame(); f.src = '/doc/' + encodeURIComponent(pid) + '/' + body.shown.split('/').map(encodeURIComponent).join('/');
-      docPane.appendChild(f);
-    } else if (body.kind === 'markdown'){
-      var m = frame(); m.srcdoc = markdownPage(body.text); docPane.appendChild(m);
-    } else {
-      docPane.appendChild(el('pre', body.text, 'text'));
-    }
-  }
-  function askRender(pid, path, body){
-    var box = el('div', '', 'ask');
-    box.appendChild(el('b', "Run this project's render command?"));
-    box.appendChild(el('p', 'desk.yaml asks the desk to run this to turn ' + path + ' into HTML. It runs without a shell, in the project folder. You are asked once per project, and again if the command changes.'));
-    box.appendChild(el('code', body.command || ''));
-    var yes = el('button', 'Allow for this project'); yes.type = 'button';
-    yes.addEventListener('click', async function(){
-      try { await json('/api/projects/' + encodeURIComponent(pid) + '/render-ok', {method:'POST'}); openDoc(pid, path); }
-      catch (e){ box.appendChild(el('p', e.message, 'err')); }
-    });
-    box.appendChild(yes);
-    docPane.appendChild(bar(path)); docPane.appendChild(box);
-  }
-  // File changes (R6) arrive on the project's socket; outside edits get a flag.
-  function connect(pid){
-    if (socket){ socket.onclose = null; socket.close(); }
-    socket = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws/' + encodeURIComponent(pid) + '?t=' + encodeURIComponent(token));
-    socket.onmessage = function(ev){
-      var m = JSON.parse(ev.data);
-      if (m.type !== 'files') return;
-      loadNav(pid);
-      var hit = m.changes.filter(function(c){ return c.path === current.path || c.path === current.shown; });
-      if (hit.length && current.pid === pid){
-        var outside = hit.filter(function(c){ return c.origin !== 'own'; })[0];
-        var flag = outside ? (outside.path + (outside.origin === 'turn' ? ' changed during the turn' : ' changed outside this session') + ' at ' + new Date().toLocaleTimeString()) : '';
-        openDoc(pid, current.path, flag);
-      }
-    };
-    socket.onclose = function(e){
-      if (e.code === 4403) msg.textContent = 'Live updates refused: open the desk from the link it printed.';
-      else setTimeout(function(){ if (sel.value === pid) connect(pid); }, 2000);
-    };
-  }
-  sel.addEventListener('change', async function(){
-    try {
-      await json('/api/projects/' + encodeURIComponent(sel.value) + '/select', {method:'POST'});
-      current = {pid: '', path: '', shown: ''};
-      docPane.textContent = ''; docPane.appendChild(el('p', 'Pick a document in the navigator.'));
-      loadNav(sel.value); connect(sel.value);
-    }
-    catch (e){ msg.textContent = e.message; }
-  });
-  document.getElementById('add').addEventListener('click', async function(){
-    var path = document.getElementById('newpath').value.trim();
-    if (!path){ msg.textContent = 'Type a folder path first.'; return; }
-    try {
-      var p = await json('/api/projects', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({path: path})});
-      await json('/api/projects/' + encodeURIComponent(p.id) + '/select', {method:'POST'});
-      msg.textContent = ''; loadProjects();
-    } catch (e){ msg.textContent = e.message; }
-  });
-  loadProjects().catch(function(e){ msg.textContent = e.message; });
-})();
-</script>
+<script src="/static/desk.js"></script>
 </body>
 </html>

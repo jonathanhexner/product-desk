@@ -2,6 +2,50 @@
 
 Newest first.
 
+## 2026-11-28 — W3 built: chat, approvals (page + Telegram), stop
+
+Owner: "commit the docs and start W3". The sign-in docs were committed as `79e5e14`.
+
+Built:
+- `product_desk/agent_session.py` (`AgentSession`): one SDK client per project; streamed text, tool rows, turn summary; Stop with drain; Retry continues the same conversation; API-key variables removed from the agent's environment.
+- `product_desk/permissions.py` (`PermissionBroker`): page and phone answers, first one wins; 10-min deny; questions, plans; git guard; `bypassPermissions` refused.
+- `product_desk/channels/{base,__init__,telegram}.py`: the `MessageChannel` interface, `pump`, `make_channel` and `TelegramChannel` (outbound long-poll, buttons, `/ask` `/status` `/stop`).
+- Chat over the project WebSocket in `app.py`. A reloaded page gets the current turn and any waiting approvals back.
+- `static/desk.js`: the page script moved out of `index.html`, plus the chat pane.
+- `httpx` moved from dev to runtime dependencies (Telegram).
+
+Found on the real runs:
+- The SDK's `total_cost_usd` is a running total for the session, not the turn's cost. A one-word reply showed $0.19. The desk now shows the difference per turn (labelled "this turn (estimate)") and keeps the session total.
+- My check script's first run was fooled by the replay of an earlier turn on reconnect. The script now skips the replay; the desk was right.
+
+Choices made in W3, not in the spec text:
+- Edits and Bash calls feed the file watcher through `PreToolUse` / `PostToolUse` hooks, so the agent's own edits aren't flagged and changes during a Bash call show as "changed during the turn" (completes R6's W3 part).
+- Paths on cards and tool rows are relative to the project.
+- When a turn comes from the phone (`/ask`), its end is sent to the phone.
+- A question with one single-choice question gets option buttons on the phone; others say "answer on the desk".
+- `desk.css` was not split out; the styles stay in `index.html` (small; one file fewer).
+
+### How it was verified
+
+| Claim | Evidence |
+|---|---|
+| R7 options: cwd, user + project + local settings, partial messages, resume, hooks | `tests/test_agent_session.py::test_options_use_project` |
+| R7 real | real: the same question ("first instruction in CLAUDE.md?") in sim-bench and product-desk: each read its own CLAUDE.md and gave a different answer |
+| R8 stream, tool rows, cost and context estimate | `tests/test_agent_session.py::test_events_from_fake_client`, `::test_turn_summary_has_cost`, `::test_turn_cost_is_the_difference_of_session_totals`, `::test_paths_shown_relative_to_project`; `tests/test_chat_app.py::test_prompt_streams_and_approval_from_page` |
+| R8 real | real: two one-word turns: $0.10, then $0.13 (session total $0.23); context ~3% |
+| R9 page approvals, first answer wins, 10-min deny, questions, plans | `tests/test_permissions.py` (`::test_timeout_denies`, `::test_first_answer_wins`, `::test_question_shows_options`, `::test_question_answered_by_option_number`, `::test_plan_approval`, `::test_deny_all_on_stop`, `::test_card_shows_target_not_contents`); `tests/test_chat_app.py::test_second_answer_reports_answered`, `::test_reconnect_replays_turn_and_waiting_approval` |
+| R9 phone | `tests/test_channels.py` (fake channel, first answer wins, commands, bad reply); `tests/test_telegram.py` (fake Bot API: `::test_other_chat_ignored`, buttons, commands, questions, poll retry); `tests/test_chat_app.py::test_ask_from_phone_approves_on_phone` |
+| R9 real (page) | real: scratch git project: Edit card for `notes.md` approved on the page, file changed; `approval_done` received |
+| R9 real (phone) | **not done**: needs a Telegram bot token and chat id in prefs |
+| R10 stop, drain | `tests/test_agent_session.py::test_interrupt_drains_old_output`, `::test_send_while_running_is_refused` |
+| R10 real | real: Stop 2.2 s into a 600-word answer; 0 text events after Stop; next prompt answered "pineapple" with nothing from the stopped turn |
+| R11 plain failures, Retry, subscription login | `tests/test_agent_session.py::test_agent_start_failure_is_plain`, `::test_process_death_mid_turn_then_retry_resumes`, `::test_api_key_removed_from_env`, `::test_other_credential_source_warns`; `tests/test_chat_app.py::test_agent_start_failure_message` |
+| R11 real | real: every session's `init` reported `apiKeySource` = `none` (subscription), with `ANTHROPIC_API_KEY` set in the shell that started the desk |
+| R13 git guard (◐: actions are W5) | `tests/test_permissions.py::test_git_push_asks_even_if_allowed` (8 commands) |
+| R13 real | real: scratch project whose `.claude/settings.json` allows `git add` and `git commit`: the commit still asked ("git commit changes history or a remote; the desk always asks"), denied, `git log` still shows only `init` |
+| Full suite | `.venv/Scripts/python -m pytest -q` → 110 passed |
+| Not done | Telegram real check; clicking the chat pane in a browser (I drove the desk through its socket, not a browser; `desk.js` syntax-checked with node) |
+
 ## 2026-11-28 — W2 committed; sign-in decided (subscription login)
 
 Owner: "commit W2, use my subscription login". W2 committed as `57b6a27` on `spec/001-w1`. The sign-in question is resolved (Decisions); T3.1 done.

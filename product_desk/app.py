@@ -1,4 +1,5 @@
-"""FastAPI app: projects, navigator, documents, one WebSocket per project; local clients only (R1, R4-R6)."""
+"""FastAPI app: projects, navigator, documents, chat and approvals over one WebSocket per project;
+local clients only (R1, R4-R11)."""
 
 from __future__ import annotations
 
@@ -6,7 +7,9 @@ import asyncio
 import logging
 import secrets
 from pathlib import Path
-from typing import Dict, Iterable, List, Set
+from collections import deque
+from contextlib import asynccontextmanager
+from typing import Any, Deque, Dict, Iterable, List, Optional, Set
 from urllib.parse import parse_qs, urlsplit
 
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
@@ -14,6 +17,9 @@ from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+from product_desk.agent_session import AgentSession, SessionBusy
+from product_desk.channels import ChannelError, make_channel
+from product_desk.channels.base import ApprovalRequest, ChannelReply, MessageChannel, pump
 from product_desk.config import CONFIG_RELPATH, DeskConfigError
 from product_desk.documents import Document, DocumentError, DocumentService, RenderNeedsOk, render_key
 from product_desk.navigator import NavigatorIndex, NavResult
@@ -83,11 +89,17 @@ class AddProject(BaseModel):
     path: str
 
 
+HISTORY = 500                                          # events replayed to a page that (re)connects
+
+
 class ProjectHub:
-    """One FileWatcher per project and the sockets that hear its changes (R6)."""
+    """Per project: the FileWatcher, the sockets that hear it, and the chat events (R6, R8, R9)."""
 
     def __init__(self, project: Project, interval: float) -> None:
         self.project = project
+        self.history: Deque[Dict[str, Any]] = deque(maxlen=HISTORY)
+        self.channel: Optional[MessageChannel] = None
+        self.remote_turn = False                       # the running turn came from the phone
         self.watcher = FileWatcher(project.root, patterns_for(project.config.navigator, bool(project.config.render)))
         self.sockets: Set[WebSocket] = set()
         self.interval = interval
@@ -109,12 +121,37 @@ class ProjectHub:
                 self.watcher.patterns |= set(patterns_for(config.navigator, bool(config.render)))
             except DeskConfigError:
                 pass                                   # the navigator call shows the error
-        message = {"type": "files", "changes": [c.model_dump() for c in changes]}
+        await self.send_all({"type": "files", "changes": [c.model_dump() for c in changes]})
+
+    async def send_all(self, message: Dict[str, Any]) -> None:
         for ws in list(self.sockets):
             try:
                 await ws.send_json(message)
             except Exception:
                 self.sockets.discard(ws)
+
+    async def emit(self, event: Dict[str, Any]) -> None:
+        """An agent event: kept for pages that reconnect, sent to every page, approvals also to the phone."""
+        if event["type"] == "turn_start":
+            self.history.clear()                       # the pane shows the current turn and what follows
+        self.history.append(event)
+        await self.send_all(event)
+        if self.channel is None:
+            return
+        try:
+            if event["type"] == "approval":
+                fields = {k: v for k, v in event.items() if k != "type"}
+                await self.channel.send_approval(ApprovalRequest(**fields))
+            elif event["type"] in ("turn_done", "error") and self.remote_turn:
+                self.remote_turn = False
+                if event["type"] == "error":
+                    await self.channel.send_text(f"[{self.project.name}] {event['message']}")
+                else:
+                    cost = event.get("cost_usd")
+                    note = "stopped" if event.get("stopped") else "done"
+                    await self.channel.send_text(f"[{self.project.name}] Turn {note}" + (f" (~${cost:.2f} estimate)" if cost else ""))
+        except Exception as exc:                       # the page still works when the phone doesn't
+            logger.warning("channel send failed: %s", exc)
 
 
 class ProjectOut(BaseModel):
@@ -125,16 +162,81 @@ class ProjectOut(BaseModel):
     pending: int
 
 
-def create_app(registry: ProjectRegistry, launch_token: str, watch_interval: float = 1.0) -> FastAPI:
-    app = FastAPI(title="product-desk", docs_url=None, redoc_url=None, openapi_url=None)
+def create_app(registry: ProjectRegistry, launch_token: str, watch_interval: float = 1.0,
+               channel: Optional[MessageChannel] = None, session_factory=None) -> FastAPI:
+    hubs: Dict[str, ProjectHub] = {}
+    state: Dict[str, Any] = {"channel": channel}
+
+    def make_session(project: Project) -> AgentSession:
+        hub = hub_for(project)
+        return AgentSession(project.root, project.name, hub.emit, watcher=hub.watcher,
+                            permission_mode=registry.prefs.permission_mode)
+
+    registry.set_session_factory(session_factory or make_session)
+
+    def answer_any(request_id: str, allow: bool, text: str = "", answers: Optional[Dict[str, str]] = None) -> bool:
+        """An answer from the page or the phone; the first one wins across every project."""
+        for session in registry.sessions():
+            if any(r.request_id == request_id for r in session.broker.pending()):
+                return session.broker.answer(request_id, allow, text, answers)
+        return False
+
+    async def remote(reply: ChannelReply) -> str:
+        """/ask, /status, /stop from the phone act on the selected project."""
+        project = registry.selected
+        if project is None:
+            return "No project is open on the desk."
+        if reply.kind == "ask":
+            session = registry.session_for(project.id)
+            try:
+                hub_for(project).remote_turn = True
+                await session.send(reply.text)
+            except SessionBusy as exc:
+                return f"[{project.name}] {exc}"
+            return f"[{project.name}] Sent. You'll get approvals here and a note when the turn ends."
+        if reply.kind == "stop":
+            session = registry.existing_session(project.id)
+            if session is None or session.state != "running":
+                return f"[{project.name}] Nothing is running."
+            await session.interrupt()
+            return f"[{project.name}] Stopping."
+        if reply.text == "help":
+            return "Commands: /ask <prompt>, /status, /stop. Approvals arrive with buttons."
+        lines = []
+        for p in registry.all():
+            s = registry.existing_session(p.id)
+            mark = " (open)" if p.id == project.id else ""
+            lines.append(f"{p.name}{mark}: {s.state if s else 'no chat yet'}, {registry.pending_count(p.id)} waiting")
+        return "\n".join(lines)
+
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI):
+        if state["channel"] is None:
+            try:
+                state["channel"] = make_channel(registry.prefs)
+            except ChannelError as exc:
+                logger.error("%s", exc)
+        task = None
+        if state["channel"] is not None:
+            for hub in hubs.values():
+                hub.channel = state["channel"]
+            task = asyncio.get_running_loop().create_task(pump(state["channel"], answer_any, remote))
+            logger.info("message channel on: %s", state["channel"].name)
+        yield
+        if task is not None:
+            task.cancel()
+        for session in registry.sessions():
+            await session.close()
+
+    app = FastAPI(title="product-desk", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
     app.state.registry = registry
     app.state.launch_token = launch_token
-    hubs: Dict[str, ProjectHub] = {}
     app.state.hubs = hubs
 
     def hub_for(project: Project) -> ProjectHub:
         if project.id not in hubs:
             hubs[project.id] = ProjectHub(project, watch_interval)
+            hubs[project.id].channel = state["channel"]
         return hubs[project.id]
 
     def documents_for(project: Project) -> DocumentService:
@@ -233,6 +335,27 @@ def create_app(registry: ProjectRegistry, launch_token: str, watch_interval: flo
         media = "text/plain; charset=utf-8" if file.suffix.lower() == ".md" else None
         return FileResponse(file, headers=headers, media_type=media)
 
+    async def handle(project: Project, msg: Dict[str, Any], ws: WebSocket) -> None:
+        """One message from the page: prompt, approve / deny, stop, retry."""
+        kind = msg.get("type")
+        try:
+            if kind == "prompt" and str(msg.get("text", "")).strip():
+                await registry.session_for(project.id).send(str(msg["text"]).strip())
+            elif kind in ("approve", "deny"):
+                answers = msg.get("answers") if isinstance(msg.get("answers"), dict) else None
+                if not answer_any(str(msg.get("request_id", "")), kind == "approve", "", answers):
+                    await ws.send_json({"type": "answered", "request_id": msg.get("request_id")})
+            elif kind == "stop":
+                session = registry.existing_session(project.id)
+                if session is not None:
+                    await session.interrupt()
+            elif kind == "retry":
+                await registry.session_for(project.id).retry()
+        except SessionBusy as exc:
+            await ws.send_json({"type": "error", "message": str(exc), "retry": False})
+        except ProjectError as exc:
+            await ws.send_json({"type": "error", "message": str(exc), "retry": False})
+
     @app.websocket("/ws/{pid}")
     async def project_socket(ws: WebSocket, pid: str) -> None:
         """File changes now (W2); chat, approvals and stop arrive in W3."""
@@ -245,10 +368,17 @@ def create_app(registry: ProjectRegistry, launch_token: str, watch_interval: flo
         hub = hub_for(project)
         hub.sockets.add(ws)
         hub.start()
-        await ws.send_json({"type": "hello", "project": pid})
+        session = registry.existing_session(pid)
+        await ws.send_json({"type": "hello", "project": pid, "state": session.state if session else "idle"})
+        for event in list(hub.history):
+            await ws.send_json(event)
+        if session is not None:                        # approvals that are still waiting
+            for request in session.broker.pending():
+                if not any(e.get("request_id") == request.request_id for e in hub.history):
+                    await ws.send_json({"type": "approval", **request.to_dict()})
         try:
             while True:
-                await ws.receive_json()               # W3 handles chat messages here
+                await handle(project, await ws.receive_json(), ws)
         except (WebSocketDisconnect, RuntimeError, ValueError):
             pass
         finally:

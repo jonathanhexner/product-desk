@@ -12,12 +12,13 @@ dependencies = [
     "fastapi==0.165.0",
     "uvicorn==0.54.0",
     "websockets==16.0",              # uvicorn needs it to accept WebSocket upgrades
+    "httpx==0.29.0",                 # Telegram Bot API (outbound only)
     "pyyaml==6.0.4",
     "pydantic==2.14.4",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest==9.2.0", "httpx==0.29.0"]
+dev = ["pytest==9.2.0"]
 
 [tool.setuptools.packages.find]
 include = ["product_desk*"]
