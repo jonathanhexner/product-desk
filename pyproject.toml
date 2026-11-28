@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "product-desk"
+version = "0.1.0"
+description = "A local web page for product work on any project: navigator, documents, chat with the Claude Code agent."
+requires-python = ">=3.10"
+dependencies = [
+    "claude-agent-sdk==0.2.189",
+    "fastapi==0.165.0",
+    "uvicorn==0.54.0",
+    "pyyaml==6.0.4",
+    "pydantic==2.14.4",
+]
+
+[project.optional-dependencies]
+dev = ["pytest==9.2.0", "httpx==0.29.0"]
+
+[tool.setuptools.packages.find]
+include = ["product_desk*"]
+
+[tool.setuptools.package-data]
+product_desk = ["static/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

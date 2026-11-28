@@ -1,0 +1,429 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Personas and Review Brief</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700;800&family=Source+Sans+3:wght@400;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column. Shared top layer (CEO) always visible, then an audience switch that opens one deeper layer at a time; each layer drills further with collapsible blocks. */
+:root{
+  --bg:#f3f5f8; --surface:#ffffff; --sunk:#e8ecf2; --fg:#16202e; --muted:#566377; --line:#d3dae4;
+  --accent:#2448a8; --accent-soft:#e1e8f8;
+  --ok:#22744a; --warn:#9a6200; --bad:#a83232; --todo:#7c8798;
+  --new:#e2f3e7; --chg:#fbf0d9; --del:#f9e3e1;
+  --display:"Schibsted Grotesk",system-ui,"Segoe UI",sans-serif;
+  --body:"Source Sans 3",system-ui,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#10151d; --surface:#171e29; --sunk:#1e2734; --fg:#e4e9f1; --muted:#97a3b6; --line:#2c3746;
+  --accent:#8eaaf5; --accent-soft:#1f2b45;
+  --ok:#6cc595; --warn:#e2ad55; --bad:#ee8a8a; --todo:#7e899a;
+  --new:#173324; --chg:#3a2f17; --del:#3d1f1f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10151d; --surface:#171e29; --sunk:#1e2734; --fg:#e4e9f1; --muted:#97a3b6; --line:#2c3746;
+  --accent:#8eaaf5; --accent-soft:#1f2b45;
+  --ok:#6cc595; --warn:#e2ad55; --bad:#ee8a8a; --todo:#7e899a;
+  --new:#173324; --chg:#3a2f17; --del:#3d1f1f; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+p code,td code,li code{overflow-wrap:anywhere}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 var(--body);padding-inline:16px;padding-block:0 64px}
+main{max-width:960px;margin:0 auto;display:grid;gap:32px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+h1{font-size:clamp(26px,4.4vw,36px);font-weight:800;letter-spacing:-.015em;line-height:1.15}
+h2{font-size:21px;font-weight:700}
+h3{font-size:16px;font-weight:700}
+p{margin:0;max-width:68ch}
+code,.mono{font-family:var(--mono);font-size:.86em}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.eyebrow{font:600 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.meta{color:var(--muted);font-size:14px}
+.stack{display:grid;gap:12px}
+header{padding-block:36px 20px;border-bottom:1px solid var(--line);display:grid;gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:600 12px/1 var(--mono);padding:6px 8px;border-radius:4px;border:1px solid currentColor;white-space:nowrap}
+.c-warn{color:var(--warn)} .c-ok{color:var(--ok)} .c-bad{color:var(--bad)} .c-todo{color:var(--todo)} .c-acc{color:var(--accent)}
+
+/* CEO layer */
+.answer{background:var(--surface);border:1px solid var(--line);padding:20px;display:grid;gap:12px}
+.answer p{font-size:17px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.tile{background:var(--surface);padding:14px 16px;display:grid;gap:4px;min-width:0}
+.tile b{font:800 26px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.tile span{font-size:13px;color:var(--muted)}
+.timeline{list-style:none;margin:0;padding:0;display:grid;gap:0;border-left:2px solid var(--line);margin-left:6px}
+.timeline li{position:relative;padding:0 0 18px 20px;display:grid;gap:2px}
+.timeline li::before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--surface);border:2px solid var(--accent)}
+.timeline li.now::before{background:var(--warn);border-color:var(--warn)}
+.timeline .d{font:600 12px var(--mono);color:var(--muted)}
+.decide{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.opt{background:var(--surface);border:1px solid var(--line);padding:16px;display:grid;gap:8px;align-content:start;min-width:0}
+.opt.rec{border:2px solid var(--accent)}
+.opt .tag{font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.opt ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:15px}
+
+/* audience switch */
+.switch{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;background:var(--bg);padding-block:10px;border-bottom:1px solid var(--line);display:grid;gap:8px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs button{font:600 14px var(--body);color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:7px 12px;cursor:pointer}
+.tabs button:hover{border-color:var(--accent)}
+.tabs button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.tabs .depth{font:400 11px var(--mono);opacity:.75;margin-left:6px}
+.layer{display:grid;gap:22px}
+.layer>.lead{font-size:17px}
+
+/* drill-down */
+details{background:var(--surface);border:1px solid var(--line)}
+details>summary{cursor:pointer;padding:12px 16px;font:700 15px var(--display);list-style:none;display:flex;gap:10px;align-items:baseline}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"+";font:600 15px var(--mono);color:var(--accent);width:12px;flex:none}
+details[open]>summary::before{content:"\2212"}
+details>summary .s{font:400 13px var(--body);color:var(--muted);margin-left:auto;text-align:right}
+details>.in{padding:0 16px 16px;display:grid;gap:12px;min-width:0}
+details details{background:var(--sunk)}
+
+.tw{overflow-x:auto;border:1px solid var(--line);background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--sunk)}
+tr:last-child td{border-bottom:0}
+td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.new td:first-child{box-shadow:inset 4px 0 var(--ok)}
+tr.chg td:first-child{box-shadow:inset 4px 0 var(--warn)}
+tr.del td:first-child{box-shadow:inset 4px 0 var(--bad)}
+.bar{display:grid;grid-template-columns:150px minmax(0,1fr) 34px;gap:10px;align-items:center;font-size:14px}
+.bar i{display:block;height:14px;background:var(--accent);border-radius:2px}
+.bars{display:grid;gap:6px;background:var(--surface);border:1px solid var(--line);padding:14px}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;counter-reset:w}
+.flow div{background:var(--surface);border:1px dashed var(--todo);padding:10px;display:grid;gap:4px;font-size:14px;min-width:0}
+.flow b{font-family:var(--display)}
+.flow .k{font:600 11px var(--mono);color:var(--muted)}
+.none{background:var(--surface);border:1px solid var(--line);padding:18px;display:grid;gap:10px}
+.diagram{overflow-x:auto;background:var(--surface);border:1px solid var(--line);padding:12px}
+.diagram svg{display:block;min-width:640px;width:100%;height:auto}
+.diagram text{font-family:var(--body);font-size:13px;fill:var(--fg)}
+.diagram .t{font-family:var(--display);font-weight:700;font-size:14px}
+.diagram .sm{font-size:11px;fill:var(--muted)}
+.box{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+.box.db{fill:var(--sunk)}
+.box.repo{fill:var(--new);stroke:var(--ok)}
+.box.bad{stroke:var(--bad)}
+.edge{stroke:var(--muted);stroke-width:1.4;fill:none}
+.edge.bad{stroke:var(--bad);stroke-dasharray:5 4}
+.ah{fill:var(--muted)} .ah.bad{fill:var(--bad)}
+footer{border-top:1px solid var(--line);padding-top:16px;display:grid;gap:6px;font-size:14px;color:var(--muted)}
+@media (max-width:520px){.bar{grid-template-columns:110px minmax(0,1fr) 30px}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+
+<main>
+<header>
+  <div class="eyebrow">product-desk · PRD brief · spec-002</div>
+  <h1>Personas, feedback and code review on the desk</h1>
+  <div class="chips">
+    <span class="chip c-warn">Draft, awaiting approval</span>
+    <span class="chip c-todo">Stage 2 · after spec-001 W3</span>
+    <span class="chip c-acc">Lint: 0 errors</span>
+    <span class="chip c-ok">3 open questions settled (provisional)</span>
+  </div>
+  <p class="meta">Drafted 2026-11-28 · source: <code>specs/002-personas-feedback-review/spec.md</code> in <code>D:\product-desk</code> · depends on spec-001 W3 (chat, approvals)</p>
+</header>
+
+<!-- ============ L1 CEO ============ -->
+<section class="stack" aria-labelledby="ceo-h" id="top">
+  <div class="eyebrow">Layer 1 · CEO</div>
+  <h2 id="ceo-h">In one minute</h2>
+  <div class="answer">
+    <p><b>What it is.</b> Five reviewers you can ask: CEO, head of engineering, architect, app designer and product designer. Each is a short markdown file that tells Claude how that role thinks. On the desk, every section, mock region and review finding gets Like / Dislike / Question buttons. A Code review button runs the same review standard as sim-bench.</p>
+    <p><b>Why now.</b> The owner asked for it on 2026-11-28: ask a persona for an opinion, give feedback easily, and keep sim-bench's review standard. The persona files and the review checklist already exist in this repo and work from the terminal today.</p>
+    <p><b>Recommendation.</b> Approve as Stage 2 work, built after the thin desk (spec-001 W1-W3) is in use. Until then, try the <a href="https://claude.ai/artifact/Jh3wMrdWcbeAdhPJFvaN6m">feedback page</a> (a working prototype of R5-R7) and the persona files from the terminal.</p>
+  </div>
+
+  <div class="tiles" role="list">
+    <div class="tile" role="listitem"><b>5</b><span>personas, one per brief layer, read-only</span></div>
+    <div class="tile" role="listitem"><b>15</b><span>requirements, each with a named test or real check</span></div>
+    <div class="tile" role="listitem"><b>~3-4 days</b><span>W1-W4, rough estimate, not measured</span></div>
+    <div class="tile" role="listitem"><b>$1.00</b><span>cap per "Ask all" click (provisional)</span></div>
+  </div>
+
+  <h3>Where it came from</h3>
+  <ol class="timeline">
+    <li><span class="d">2026-11-27</span><span>spec-001 drafted: the desk core (navigator, documents, chat with approvals).</span></li>
+    <li><span class="d">2026-11-28</span><span>Owner asked for personas to ask, easy feedback, architecture and code in every PRD, and sim-bench's code review.</span></li>
+    <li><span class="d">2026-11-28</span><span>Persona files, review checklist and <code>/code-review</code> added to this repo; feedback page published as a prototype.</span></li>
+    <li><span class="d">2026-11-28</span><span>Three open questions set as provisional decisions ("let's try and see").</span></li>
+    <li class="now"><span class="d">today</span><span>Spec drafted. Desk code not started; this spec waits for spec-001 W3.</span></li>
+  </ol>
+
+  <h3>Your decision</h3>
+  <div class="decide">
+    <div class="opt rec">
+      <span class="tag">Recommended · A</span>
+      <b>Approve for Stage 2</b>
+      <ul><li>Build after the thin desk's week of use</li><li>Use the persona files and feedback page in the meantime</li><li>Real use tells us what to change first</li></ul>
+    </div>
+    <div class="opt">
+      <span class="tag">B</span>
+      <b>Pull it into Stage 1</b>
+      <ul><li>About 3-4 more days before the first week of use (estimate)</li><li>Feedback and review on the desk from day one</li><li>Designed before the core desk is tried</li></ul>
+    </div>
+    <div class="opt">
+      <span class="tag">C</span>
+      <b>Terminal only</b>
+      <ul><li>No desk work</li><li>Personas and <code>/code-review</code> already work from the terminal</li><li>No buttons, no feedback.md</li></ul>
+    </div>
+  </div>
+</section>
+
+<nav class="switch" aria-label="Choose a deeper layer">
+  <div class="eyebrow">Go deeper: pick your role</div>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="t-eng" aria-controls="eng" aria-selected="true">Head of SW engineering<span class="depth">L2</span></button>
+    <button role="tab" id="t-arch" aria-controls="arch" aria-selected="false">App architect<span class="depth">L3</span></button>
+    <button role="tab" id="t-app" aria-controls="app" aria-selected="false">App designer<span class="depth">L4</span></button>
+    <button role="tab" id="t-prod" aria-controls="prod" aria-selected="false">Product designer<span class="depth">L4</span></button>
+    <button role="tab" id="t-all" aria-controls="eng" aria-selected="false">Show all</button>
+  </div>
+</nav>
+
+<!-- ============ L2 Head of SW engineering ============ -->
+<section class="layer" id="eng" role="tabpanel" aria-labelledby="t-eng">
+  <div class="eyebrow">Layer 2 · Head of software engineering</div>
+  <p class="lead">Four new modules on top of spec-001's desk. Personas are plain Claude Code subagent files (agent definitions the CLI loads from <code>.claude/agents/</code>), so the desk only picks one and adds the target to the prompt.</p>
+
+  <div class="stack">
+    <h3>Plan: four steps, after spec-001 W3</h3>
+    <div class="flow">
+      <div><span class="k">W1 · ~1 day</span><b>Personas</b><span>default files, project override, Ask / Ask all with cost cap</span></div>
+      <div><span class="k">W2 · ~1 day</span><b>Feedback</b><span>buttons, feedback.md, answers, open questions in navigator</span></div>
+      <div><span class="k">W3 · ~1 day</span><b>Code review</b><span>run /code-review, findings table, decisions, Implemented gate, PRD check</span></div>
+      <div><span class="k">W4 · ~½ day</span><b>Close-out</b><span>sim-bench config, e2e, review</span></div>
+    </div>
+    <p class="meta">Sizes are estimates, not measured.</p>
+  </div>
+
+  <details>
+    <summary>Requirements R1–R15 and how each is checked <span class="s">15 rows · all ○ planned</span></summary>
+    <div class="in"><div class="tw"><table>
+      <thead><tr><th>#</th><th>Requirement</th><th>Check</th></tr></thead>
+      <tbody>
+      <tr><td class="n">R1</td><td>Five default personas ship as subagent files</td><td><code>test_defaults_are_valid_agents</code></td></tr>
+      <tr><td class="n">R2</td><td>Project's own agent file overrides; <code>personas:</code> in desk.yaml; bad key named</td><td><code>test_project_agent_overrides_default</code>, <code>test_bad_persona_is_named</code></td></tr>
+      <tr><td class="n">R3</td><td>"Ask &lt;persona&gt;" on a document or section; answer tagged in chat</td><td><code>test_ask_names_target_and_agent</code>; real: ask the architect about spec-001 §3a</td></tr>
+      <tr><td class="n">R4</td><td>"Ask all": one short view each; stops at the cost cap</td><td><code>test_ask_all_one_view_each</code>, <code>test_ask_all_stops_at_cap</code></td></tr>
+      <tr><td class="n">R5</td><td>Like / Dislike / Question on every section, mock region, finding</td><td>Playwright <code>test_buttons_on_each_section</code></td></tr>
+      <tr><td class="n">R6</td><td>Entries appended to <code>specs/NNN-x/feedback.md</code></td><td><code>test_entry_appended</code>, <code>test_format_roundtrip</code></td></tr>
+      <tr><td class="n">R7</td><td>Questions answered by a persona; open questions in navigator</td><td><code>test_answer_appended</code>, <code>test_feedback_reader_open_only</code></td></tr>
+      <tr><td class="n">R8</td><td>Revising a spec reads feedback.md; acted-on entries marked done</td><td><code>test_revise_prompt_includes_feedback</code></td></tr>
+      <tr><td class="n">R9</td><td>Code review action runs the project's <code>/code-review</code>; REVIEW.md opens</td><td><code>test_action_runs_project_command</code></td></tr>
+      <tr><td class="n">R10</td><td>Findings read into a table (sim-bench format + Part 4 persona views)</td><td><code>test_parse_findings_table</code></td></tr>
+      <tr><td class="n">R11</td><td>Accept / Waive (reason) / Fix now / Ask persona; written back</td><td><code>test_waive_needs_reason</code>, <code>test_decision_written_back</code></td></tr>
+      <tr><td class="n">R12</td><td>Open High finding blocks <code>Implemented</code></td><td><code>test_high_blocks_implemented</code></td></tr>
+      <tr><td class="n">R13</td><td>Spec missing any of the eight sections is flagged</td><td><code>test_missing_architecture_flagged</code></td></tr>
+      <tr><td class="n">R14</td><td>Review checklist and command live in this repo</td><td><code>test_review_standard_present</code></td></tr>
+      <tr><td class="n">R15</td><td>Generic: sim-bench works with only its desk.yaml</td><td><code>test_no_project_names_in_package</code>; real: a sim-bench review on the desk</td></tr>
+      </tbody></table></div></div>
+  </details>
+
+  <details>
+    <summary>Risks and decisions <span class="s">6 items</span></summary>
+    <div class="in"><div class="tw"><table>
+      <thead><tr><th>Item</th><th>Why it matters</th><th>Handling</th></tr></thead>
+      <tbody>
+      <tr><td>"Ask all" costs five turns</td><td>Spend adds up quickly</td><td>Short answers by design; $1.00 cap per click (provisional)</td></tr>
+      <tr><td>Personas agree by default</td><td>Five views that say the same thing are worthless</td><td>Each file names what it checks; verdict first</td></tr>
+      <tr><td>Depends on spec-001 W3</td><td>Needs chat and agent sessions</td><td>Start after the Stage 1 week</td></tr>
+      <tr><td>Decision: feedback.md in git</td><td>History of what the owner said is kept with the spec</td><td>Provisional, 2026-11-28</td></tr>
+      <tr><td>Decision: personas read the whole repo</td><td>Better answers; read-only tools only</td><td>Provisional, 2026-11-28</td></tr>
+      <tr><td>Decision: Ask all capped at $1.00</td><td>A guess, not measured</td><td>Provisional, 2026-11-28; revisit after the Stage 1 week</td></tr>
+      </tbody></table></div></div>
+  </details>
+</section>
+
+<!-- ============ L3 App architect ============ -->
+<section class="layer" id="arch" role="tabpanel" aria-labelledby="t-arch" hidden>
+  <div class="eyebrow">Layer 3 · App architect</div>
+  <p class="lead">Everything new runs inside spec-001's desk process. Persona and review turns go through the existing <code>AgentSession</code>; feedback and review decisions are plain markdown files next to the spec. Nothing leaves the PC except agent turns.</p>
+
+  <div class="stack">
+    <h3>How the parts connect</h3>
+    <div class="diagram">
+      <svg viewBox="0 0 900 360" role="img" aria-label="The desk page sends Ask, feedback and review requests to the desk server. PersonaService picks a persona from the registry, which looks in the project's .claude/agents first and then in product_desk/personas, and runs the turn through the spec-001 AgentSession. FeedbackStore writes feedback.md in the spec folder. ReviewService runs /code-review through the AgentSession and reads and writes REVIEW.md. PrdChecker reads each spec.md.">
+        <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="ah"/></marker></defs>
+        <rect x="20" y="20" width="860" height="56" rx="3" class="box"/>
+        <text x="34" y="44" class="t">Desk page</text><text x="34" y="64" class="sm">Ask persona · Like / Dislike / Question · finding buttons</text>
+
+        <rect x="20" y="110" width="860" height="110" rx="3" class="box"/>
+        <text x="34" y="132" class="t">Desk server (spec-001) · new parts in green</text>
+        <rect x="34" y="146" width="190" height="30" rx="2" class="box repo"/><text x="46" y="166">PersonaService</text>
+        <rect x="34" y="182" width="190" height="30" rx="2" class="box repo"/><text x="46" y="202">PersonaRegistry</text>
+        <rect x="244" y="146" width="170" height="30" rx="2" class="box repo"/><text x="256" y="166">FeedbackStore</text>
+        <rect x="434" y="146" width="170" height="30" rx="2" class="box repo"/><text x="446" y="166">ReviewService</text>
+        <rect x="624" y="146" width="120" height="30" rx="2" class="box repo"/><text x="636" y="166">PrdChecker</text>
+        <rect x="434" y="182" width="310" height="30" rx="2" class="box"/><text x="446" y="202">AgentSession (spec-001, unchanged)</text>
+
+        <rect x="20" y="260" width="250" height="80" rx="3" class="box db"/>
+        <text x="34" y="284" class="t">Persona files</text><text x="34" y="304" class="sm">1. project .claude/agents/*.md</text><text x="34" y="322" class="sm">2. product_desk/personas/*.md</text>
+        <rect x="290" y="260" width="300" height="80" rx="3" class="box db"/>
+        <text x="304" y="284" class="t">Spec folder</text><text x="304" y="304" class="sm">feedback.md · REVIEW.md · spec.md</text>
+        <rect x="610" y="260" width="270" height="80" rx="3" class="box db"/>
+        <text x="624" y="284" class="t">Claude Code CLI</text><text x="624" y="304" class="sm">subagents · /code-review</text><text x="624" y="322" class="sm">read-only persona tools</text>
+
+        <path d="M130 76 L130 146" class="edge" marker-end="url(#a)"/>
+        <path d="M330 76 L330 146" class="edge" marker-end="url(#a)"/>
+        <path d="M520 76 L520 146" class="edge" marker-end="url(#a)"/>
+        <path d="M130 212 L130 260" class="edge" marker-end="url(#a)"/>
+        <path d="M224 161 C330 120 400 230 434 197" class="edge" marker-end="url(#a)"/>
+        <path d="M330 176 L380 260" class="edge" marker-end="url(#a)"/>
+        <path d="M500 176 L470 260" class="edge" marker-end="url(#a)"/>
+        <path d="M684 176 L560 260" class="edge" marker-end="url(#a)"/>
+        <path d="M700 212 L740 260" class="edge" marker-end="url(#a)"/>
+      </svg>
+    </div>
+  </div>
+
+  <details>
+    <summary>Classes and what each owns <span class="s">8 new, 3 extended</span></summary>
+    <div class="in"><div class="tw"><table>
+      <thead><tr><th>Class</th><th>File</th><th>Owns</th><th>Methods</th></tr></thead>
+      <tbody>
+      <tr class="new"><td><code>Persona</code></td><td><code>personas.py</code></td><td>role, agent name, brief anchor, source file</td><td>—</td></tr>
+      <tr class="new"><td><code>PersonaRegistry</code></td><td><code>personas.py</code></td><td>which file each role uses (project first)</td><td><code>load</code>, <code>get</code></td></tr>
+      <tr class="new"><td><code>PersonaService</code></td><td><code>personas.py</code></td><td>ask one or all; cost cap</td><td><code>ask</code>, <code>ask_all</code></td></tr>
+      <tr class="new"><td><code>FeedbackEntry</code></td><td><code>feedback.py</code></td><td>date, target, kind, text, answer, done</td><td>—</td></tr>
+      <tr class="new"><td><code>FeedbackStore</code></td><td><code>feedback.py</code></td><td>append-only <code>feedback.md</code></td><td><code>append</code>, <code>entries</code>, <code>open_questions</code>, <code>add_answer</code></td></tr>
+      <tr class="new"><td><code>Finding</code></td><td><code>review.py</code></td><td>id, severity, text, evidence, status</td><td>—</td></tr>
+      <tr class="new"><td><code>ReviewService</code></td><td><code>review.py</code></td><td>run review, parse, decide, Implemented gate</td><td><code>run</code>, <code>findings</code>, <code>decide</code>, <code>can_implement</code></td></tr>
+      <tr class="new"><td><code>PrdChecker</code></td><td><code>prd_check.py</code></td><td>the eight-section check</td><td><code>check</code></td></tr>
+      <tr class="chg"><td><code>DeskRoutes</code></td><td><code>app.py</code></td><td>+ ask, ask_all, feedback, review routes</td><td>—</td></tr>
+      <tr class="chg"><td><code>DeskPage</code></td><td><code>static/desk.js</code></td><td>+ Ask menu, feedback buttons, findings table</td><td>—</td></tr>
+      <tr class="chg"><td><code>DeskConfig</code></td><td><code>config.py</code></td><td>+ <code>personas</code> map</td><td>—</td></tr>
+      </tbody></table></div></div>
+  </details>
+
+  <details>
+    <summary>The Implemented gate <span class="s">R11 R12</span></summary>
+    <div class="in"><p>A spec cannot be set to <code>Implemented</code> while any High finding is neither Fixed nor Waived. A waiver needs a written reason, recorded in REVIEW.md's status column.</p></div>
+  </details>
+</section>
+
+<!-- ============ L4 App designer ============ -->
+<section class="layer" id="app" role="tabpanel" aria-labelledby="t-app" hidden>
+  <div class="eyebrow">Layer 4 · App designer</div>
+  <p class="lead">Feedback sits on the thing it is about: a small row of buttons on each section heading, each mock region and each finding. The <a href="https://claude.ai/artifact/Jh3wMrdWcbeAdhPJFvaN6m">feedback page</a> is the working prototype.</p>
+  <div class="diagram">
+    <svg viewBox="0 0 900 330" role="img" aria-label="Left: a document section heading with Like, Dislike, Question and Ask persona buttons, and a saved question with the architect's answer under it. Right: a findings table with columns id, severity, finding and status, and Accept, Waive, Fix now and Ask buttons on a row, plus a note that Implemented is blocked while a High finding is open.">
+      <rect x="10" y="10" width="430" height="310" rx="4" class="box"/>
+      <text x="24" y="38" class="t">Document section</text>
+      <text x="24" y="70" class="t">3a. Architecture</text>
+      <rect x="190" y="54" width="50" height="24" rx="2" class="box repo"/><text x="198" y="71" class="sm">Like</text>
+      <rect x="246" y="54" width="56" height="24" rx="2" class="box bad"/><text x="253" y="71" class="sm">Dislike</text>
+      <rect x="308" y="54" width="28" height="24" rx="2" class="box"/><text x="318" y="71" class="sm">?</text>
+      <rect x="342" y="54" width="88" height="24" rx="2" class="box db"/><text x="348" y="71" class="sm">Ask persona ▾</text>
+      <rect x="24" y="92" width="402" height="10" rx="2" class="box db"/>
+      <rect x="24" y="110" width="320" height="10" rx="2" class="box db"/>
+      <rect x="24" y="140" width="402" height="160" rx="2" class="box db"/>
+      <text x="36" y="164" class="sm">Question · to architect · 2026-11-28 (example)</text>
+      <text x="36" y="186">Why poll Telegram instead of a webhook?</text>
+      <path d="M40 204 L40 264" class="edge"/>
+      <text x="52" y="222" class="sm">architect:</text>
+      <text x="52" y="242">Polling is outbound only, so nothing</text>
+      <text x="52" y="260">on the PC is opened to the internet.</text>
+      <text x="36" y="288" class="sm">saved in specs/001-desk-core/feedback.md</text>
+
+      <rect x="460" y="10" width="430" height="310" rx="4" class="box"/>
+      <text x="474" y="38" class="t">REVIEW.md findings (example rows)</text>
+      <rect x="474" y="52" width="402" height="26" rx="2" class="box db"/>
+      <text x="482" y="70" class="sm">#      severity    finding                       status</text>
+      <text x="482" y="102">H1     High        local WebSocket open      Open</text>
+      <rect x="482" y="110" width="58" height="24" rx="2" class="box repo"/><text x="490" y="127" class="sm">Accept</text>
+      <rect x="546" y="110" width="52" height="24" rx="2" class="box"/><text x="554" y="127" class="sm">Waive</text>
+      <rect x="604" y="110" width="64" height="24" rx="2" class="box"/><text x="612" y="127" class="sm">Fix now</text>
+      <rect x="674" y="110" width="44" height="24" rx="2" class="box"/><text x="684" y="127" class="sm">Ask</text>
+      <text x="482" y="170">M1     Medium      settings not loaded       Open</text>
+      <text x="482" y="206">L1     Low         naming                       Accepted</text>
+      <rect x="474" y="236" width="402" height="70" rx="2" class="box bad"/>
+      <text x="486" y="260" class="t">Implemented blocked</text>
+      <text x="486" y="282" class="sm">1 High finding open. Fix it or waive it with a reason.</text>
+    </svg>
+  </div>
+  <details open>
+    <summary>States to design <span class="s">feedback and review</span></summary>
+    <div class="in"><div class="tw"><table>
+      <thead><tr><th>State</th><th>What the owner sees</th><th>Req</th></tr></thead>
+      <tbody>
+      <tr><td>Section at rest</td><td>Small Like / Dislike / ? / Ask row on the heading</td><td class="n">R5</td></tr>
+      <tr><td>Question waiting</td><td>"Waiting for an answer"; listed under open questions in the navigator</td><td class="n">R7</td></tr>
+      <tr><td>Question answered</td><td>The persona's answer under the question, tagged with its name</td><td class="n">R7</td></tr>
+      <tr><td>Ask all running</td><td>One view per persona, side by side; stops at the cost cap with a note</td><td class="n">R4</td></tr>
+      <tr><td>Waive chosen</td><td>Reason box must be filled before it saves</td><td class="n">R11</td></tr>
+      <tr><td>High finding open</td><td>Status change to Implemented refused, with the reason</td><td class="n">R12</td></tr>
+      <tr><td>Spec missing a section</td><td>Flag on the spec row in the navigator</td><td class="n">R13</td></tr>
+      </tbody></table></div></div>
+  </details>
+</section>
+
+<!-- ============ L4 Product designer ============ -->
+<section class="layer" id="prod" role="tabpanel" aria-labelledby="t-prod" hidden>
+  <div class="eyebrow">Layer 4 · Product designer</div>
+  <p class="lead">One user, the owner, giving and getting opinions without leaving the page. Three flows matter.</p>
+  <details open>
+    <summary>Core flows <span class="s">3</span></summary>
+    <div class="in"><div class="tw"><table>
+      <thead><tr><th>Flow</th><th>Steps</th></tr></thead>
+      <tbody>
+      <tr><td>Ask a persona</td><td>Open a spec → section's "Ask persona" → pick the architect → type a question → the answer appears in chat, tagged "architect"</td></tr>
+      <tr><td>Leave feedback</td><td>Click Like / Dislike / ? on a section or mock region → write a sentence → saved to feedback.md → the next revision of the spec reads it and marks it done</td></tr>
+      <tr><td>Run a review and decide</td><td>Click "Code review" → REVIEW.md opens with a findings table → Accept, Waive with a reason, Fix now, or Ask a persona per finding → Implemented allowed once no High finding is open</td></tr>
+      </tbody></table></div></div>
+  </details>
+  <details>
+    <summary>Persona files <span class="s">in .claude/agents/ today</span></summary>
+    <div class="in"><div class="tw"><table>
+      <thead><tr><th>File</th><th>Role</th><th>Brief layer</th></tr></thead>
+      <tbody>
+      <tr><td><code>.claude/agents/ceo.md</code></td><td>CEO</td><td>top</td></tr>
+      <tr><td><code>.claude/agents/eng-lead.md</code></td><td>L2 head of SW engineering</td><td>#eng</td></tr>
+      <tr><td><code>.claude/agents/architect.md</code></td><td>L3 architect</td><td>#arch</td></tr>
+      <tr><td><code>.claude/agents/app-designer.md</code></td><td>L4 app designer</td><td>#app</td></tr>
+      <tr><td><code>.claude/agents/product-designer.md</code></td><td>L4 product designer</td><td>#prod</td></tr>
+      </tbody></table></div>
+      <p>From the terminal today: "ask the architect about spec-001".</p></div>
+  </details>
+  <details>
+    <summary>What is cut <span class="s">non-goals</span></summary>
+    <div class="in"><ul>
+      <li>Personas never edit files; they read only.</li>
+      <li>No voting or scoring between personas.</li>
+      <li>No review of other people's GitHub pull requests.</li>
+    </ul></div>
+  </details>
+</section>
+
+<footer>
+  <span><b>Sources:</b> <code>specs/002-personas-feedback-review/spec.md</code>, <code>tasks.md</code>, <code>updates.md</code> · <code>.claude/agents/*.md</code> · <code>docs/CODE_REVIEW_CHECKLIST.md</code> (adapted from sim-bench) · prototype: <a href="https://claude.ai/artifact/Jh3wMrdWcbeAdhPJFvaN6m">feedback page</a> (private)</span>
+  <span>Layers: L1 CEO is always shown. L2–L4 open one role at a time; each drills further down. Deep links: #eng #arch #app #prod #all.</span>
+</footer>
+</main>
+
+<script>
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll('.tabs button'));
+  var panels=['eng','arch','app','prod'];
+  var KEY='brief-desk002-tab';
+  function show(key){
+    tabs.forEach(function(b){b.setAttribute('aria-selected', b.id==='t-'+key ? 'true':'false');});
+    panels.forEach(function(k){document.getElementById(k).hidden = !(key==='all' || k===key);});
+    if(key==='all'){document.querySelectorAll('.layer details').forEach(function(d){d.open=true;});}
+    try{localStorage.setItem(KEY,key);}catch(e){}
+  }
+  tabs.forEach(function(b){b.addEventListener('click',function(){show(b.id.slice(2));});});
+  var start='eng';
+  var h=(location.hash||'').slice(1);
+  if(['eng','arch','app','prod','all'].indexOf(h)>=0){start=h;}
+  else{try{var s=localStorage.getItem(KEY);if(s&&s!=='all')start=s;}catch(e){}}
+  show(start);
+})();
+</script>

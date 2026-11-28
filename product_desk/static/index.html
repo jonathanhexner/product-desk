@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Product Desk</title>
+<style>
+:root{--bg:#f5f4f0;--surface:#fff;--line:#e2dfd8;--fg:#1c1b19;--muted:#5f5b54;--accent:#2f55c8;--warn-bg:#fff4dc;--warn:#7a4e00;--bad:#a3352b}
+@media (prefers-color-scheme:dark){:root{--bg:#141412;--surface:#1e1d1a;--line:#36332e;--fg:#ecebe7;--muted:#a8a39a;--accent:#8fa8f2;--warn-bg:#3a2f17;--warn:#f0c674;--bad:#f2a49d;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,"Segoe UI",sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--line)}
+header b{font-size:16px}
+select,input,button{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:8px;min-height:36px;padding:0 10px}
+button{cursor:pointer}
+main{display:flex;flex-wrap:wrap;min-height:calc(100vh - 58px)}
+nav{flex:1 1 260px;max-width:340px;min-width:0;padding:14px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:16px}
+.pane{flex:999 1 420px;min-width:0;padding:24px;color:var(--muted)}
+h2{font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+li{display:flex;justify-content:space-between;gap:8px;padding:5px 8px;border-radius:6px}
+li:hover{background:var(--bg)}
+.st{font-size:12px;color:var(--warn);background:var(--warn-bg);border-radius:10px;padding:0 8px;white-space:nowrap;align-self:flex-start}
+.err{color:var(--bad);font-size:13px}
+#msg{color:var(--bad)}
+</style>
+</head>
+<body>
+<header>
+  <b>product-desk</b>
+  <label for="proj">Project</label>
+  <select id="proj"></select>
+  <input id="newpath" placeholder="Add a project folder, e.g. D:\my-project" aria-label="Project folder to add">
+  <button id="add" type="button">Add</button>
+  <span id="msg" role="status"></span>
+</header>
+<main>
+  <nav id="nav" aria-label="Navigator"><p>Loading...</p></nav>
+  <section class="pane" aria-label="Document">Documents open here (spec-001 W2).</section>
+  <section class="pane" aria-label="Chat" style="flex:1 1 320px;max-width:420px;border-left:1px solid var(--line)">Chat with Claude arrives in spec-001 W3.</section>
+</main>
+<script>
+(function(){
+  var sel = document.getElementById('proj'), nav = document.getElementById('nav'), msg = document.getElementById('msg');
+  function el(tag, text, cls){ var e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; }
+  async function json(url, opts){
+    var r = await fetch(url, opts);
+    var body = await r.json().catch(function(){ return {}; });
+    if (!r.ok) throw new Error(body.detail || ('request failed: ' + r.status));
+    return body;
+  }
+  async function loadProjects(){
+    var list = await json('/api/projects');
+    sel.textContent = '';
+    if (!list.length){ nav.textContent = ''; nav.appendChild(el('p', 'No project yet. Add a folder above.')); return; }
+    list.forEach(function(p){
+      var o = el('option', p.name + (p.pending ? ' - ' + p.pending + ' waiting' : ''));
+      o.value = p.id; o.selected = p.selected; sel.appendChild(o);
+    });
+    loadNav(sel.value);
+  }
+  async function loadNav(pid){
+    nav.textContent = '';
+    try {
+      var res = await json('/api/nav?project=' + encodeURIComponent(pid));
+      res.sections.forEach(function(s){
+        var box = el('section'); box.appendChild(el('h2', s.title));
+        if (s.error){ box.appendChild(el('p', s.error, 'err')); }
+        else if (!s.items.length){ box.appendChild(el('p', 'Nothing here.', 'err')); }
+        else {
+          var ul = el('ul');
+          s.items.forEach(function(it){
+            var li = el('li'); li.title = it.path + (it.line ? ':' + it.line : '');
+            li.appendChild(el('span', it.label));
+            if (it.status) li.appendChild(el('span', it.status, 'st'));
+            ul.appendChild(li);
+          });
+          box.appendChild(ul);
+        }
+        nav.appendChild(box);
+      });
+    } catch (e){ nav.appendChild(el('p', e.message, 'err')); }
+  }
+  sel.addEventListener('change', async function(){
+    try { await json('/api/projects/' + encodeURIComponent(sel.value) + '/select', {method:'POST'}); loadNav(sel.value); }
+    catch (e){ msg.textContent = e.message; }
+  });
+  document.getElementById('add').addEventListener('click', async function(){
+    var path = document.getElementById('newpath').value.trim();
+    if (!path){ msg.textContent = 'Type a folder path first.'; return; }
+    try {
+      var p = await json('/api/projects', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({path: path})});
+      await json('/api/projects/' + encodeURIComponent(p.id) + '/select', {method:'POST'});
+      msg.textContent = ''; loadProjects();
+    } catch (e){ msg.textContent = e.message; }
+  });
+  loadProjects().catch(function(e){ msg.textContent = e.message; });
+})();
+</script>
+</body>
+</html>

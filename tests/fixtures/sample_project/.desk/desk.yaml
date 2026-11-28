@@ -1,0 +1,8 @@
+name: Sample
+navigator:
+  - {title: Roadmap, reader: md_table, file: ROADMAP.md, table: Specs}
+  - {title: Issues, reader: md_headings, file: docs/ISSUES.md, filter: open}
+  - {title: TODO, reader: checkboxes, file: TODO.md}
+  - {title: Specs, reader: spec_glob, glob: "specs/*/spec.md"}
+actions:
+  - {label: Code review, prompt: "/code-review"}

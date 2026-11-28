@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>spec</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  /* Stylesheet for generated HTML views of Markdown docs (scripts/md2html.py).
+     Palette matches the Albumify HTML docs (specs/106 plan/architecture). */
+  :root{
+    --ground:#F5F0E7; --surface:#FFFFFF; --surface-2:#FBF6EC; --line:#E4DACB;
+    --ink:#1B1714; --ink-dim:#4A4239; --muted:#766B5C; --accent:#A96E12; --eng:#2A7288;
+    --good:#3E7A46; --warn:#B0791B; --crit:#B25B3C;
+    --sans:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+      --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+      --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+    --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+    --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  /* override pandoc's default template (max-width:36em, side padding) */
+  body{margin:0;max-width:none;background:var(--ground);color:var(--ink);font-family:var(--sans);line-height:1.6;
+    -webkit-font-smoothing:antialiased;padding:0 16px;font-size:16px;}
+  header#title-block-header{display:none;}
+  .md-wrap{max-width:960px;margin:0 auto;padding:40px 0 80px;}
+  .md-banner{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted);border:1px solid var(--line);background:var(--surface-2);border-radius:8px;
+    padding:8px 12px;margin-bottom:28px;}
+  .md-banner a{color:var(--accent);}
+  h1,h2,h3,h4{letter-spacing:-0.02em;font-weight:800;line-height:1.15;margin:1.6em 0 .5em;}
+  h1{font-size:clamp(28px,4.5vw,44px);margin-top:0;}
+  h2{font-size:clamp(20px,2.6vw,28px);padding-bottom:.25em;border-bottom:1px solid var(--line);}
+  h3{font-size:18px;}
+  h4{font-size:15px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--accent);}
+  p,li{color:var(--ink);}
+  a{color:var(--accent);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  code{font-family:var(--mono);font-size:.88em;background:var(--surface-2);border:1px solid var(--line);
+    border-radius:4px;padding:1px 5px;}
+  pre{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;
+    overflow-x:auto;font-size:13px;line-height:1.5;}
+  pre code{background:none;border:0;padding:0;}
+  blockquote{margin:1em 0;padding:8px 18px;border-left:3px solid var(--accent);background:var(--surface-2);
+    color:var(--ink-dim);border-radius:0 8px 8px 0;}
+  hr{border:0;border-top:1px solid var(--line);margin:2.2em 0;}
+  .table-wrap,table{max-width:100%;}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:1.2em 0;table-layout:auto;}
+  td,th{overflow-wrap:anywhere;}
+  td code{white-space:normal;overflow-wrap:anywhere;}
+  thead th{text-align:left;font-family:var(--mono);font-size:12px;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--muted);border-bottom:2px solid var(--line);padding:8px 10px;background:var(--surface-2);}
+  td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+  tbody tr:nth-child(even) td{background:var(--surface);}
+  input[type=checkbox]{accent-color:var(--accent);margin-right:6px;}
+  nav#TOC{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 20px;margin:0 0 32px;}
+  nav#TOC ul{margin:0;padding-left:18px;}
+  nav#TOC li{font-size:14px;margin:3px 0;}
+  img{max-width:100%;}
+  strong{color:var(--ink);}
+  /* PRD change marking (WORKFLOW.md, 2026-10-23). Hue = type of change only: NEW green, CHANGED amber,
+     EXISTING grey, REMOVED red. Progress never uses hue: "●" done, "○" planned, "◐" partly done. */
+  :root{--new-fg:#1F6B2E;--new-bg:#E3F3E5;--new-bd:#8CC497;--chg-fg:#7A4A00;--chg-bg:#FFF1D6;--chg-bd:#E2B866;
+    --same-fg:#5A5248;--same-bg:#F1EEE9;--same-bd:#CFC6B8;--del-fg:#8E2F1C;--del-bg:#FBE4DE;--del-bd:#E3A08F;--card:#FFFFFF}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;
+    --chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;--same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;
+    --del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}}
+  :root[data-theme="dark"]{--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;--chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;
+    --same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;--del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.04em;line-height:1.5;
+    padding:0 6px;border-radius:3px;border:1px solid;white-space:nowrap;vertical-align:1px}
+  .tag.new{color:var(--new-fg);background:var(--new-bg);border-color:var(--new-bd)}
+  .tag.chg{color:var(--chg-fg);background:var(--chg-bg);border-color:var(--chg-bd)}
+  .tag.same{color:var(--same-fg);background:var(--same-bg);border-color:var(--same-bd)}
+  .tag.del{color:var(--del-fg);background:var(--del-bg);border-color:var(--del-bd)}
+  mark{background:#FFE9A8;color:#1B1714;padding:1px 3px;border-radius:2px}
+  .legend{font-size:13px;color:var(--ink-dim);margin:.4em 0 1.2em}
+  td:first-child{white-space:nowrap}
+  /* diagrams sit on a paper card in both themes: mermaid fills are light-theme colours */
+  div.mermaid{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin:1.2em 0;overflow-x:auto;text-align:center}
+  /* wide tables and diagrams break out of the 960px prose column (up to 1240px), centred */
+  .md-wrap > table, div.mermaid{width:min(1240px,calc(100vw - 32px));max-width:none;position:relative;left:50%;transform:translateX(-50%);box-sizing:border-box}
+
+  </style>
+</head>
+<body>
+<div class="md-banner">Generated from <a href="spec.md">spec.md</a> by scripts/md2html.py &middot; do not edit this HTML by hand</div><div class="md-wrap">
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#spec-002--personas-feedback-and-code-review-on-the-desk"
+id="toc-spec-002--personas-feedback-and-code-review-on-the-desk">spec-002
+— Personas, feedback and code review on the desk</a>
+<ul>
+<li><a href="#1-objective" id="toc-1-objective">1. Objective</a></li>
+<li><a href="#2-requirements" id="toc-2-requirements">2.
+Requirements</a></li>
+<li><a href="#3-plan" id="toc-3-plan">3. Plan</a></li>
+<li><a href="#3a-architecture" id="toc-3a-architecture">3a.
+Architecture</a></li>
+<li><a href="#4-class-diagram" id="toc-4-class-diagram">4. Class
+diagram</a></li>
+<li><a href="#4a-code-sketches" id="toc-4a-code-sketches">4a. Code
+sketches</a></li>
+<li><a href="#5-new-files" id="toc-5-new-files">5. New files</a></li>
+<li><a href="#6-modified-files" id="toc-6-modified-files">6. Modified
+files</a></li>
+<li><a href="#6a-changes-to-files-spec-001-plans"
+id="toc-6a-changes-to-files-spec-001-plans">6a. Changes to files
+spec-001 plans</a></li>
+<li><a href="#decisions-risks-non-goals"
+id="toc-decisions-risks-non-goals">Decisions, risks, non-goals</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1
+id="spec-002--personas-feedback-and-code-review-on-the-desk">spec-002 —
+Personas, feedback and code review on the desk</h1>
+<p><strong>Status:</strong> Draft · <strong>Created:</strong> 2026-11-28
+· <strong>Roadmap:</strong> Stage 2 · <strong>Depends on:</strong>
+spec-001 W3 (chat, approvals) · <strong>Brief:</strong> <a
+href="brief.html">brief.html</a> · <strong>Origin:</strong> owner asks,
+2026-11-28</p>
+<p class="legend">Colour = type of change: <span class="tag new">NEW</span> <span class="tag chg">CHANGED</span> <span class="tag del">REMOVED</span>. Progress = ● done · ◐ partly done · ○ planned. In the class diagram: ✚ new member · ✎ changed · ✖ removed · unmarked = unchanged.</p>
+
+<h2 id="1-objective">1. Objective</h2>
+<p>Each role (CEO, eng lead, architect, app designer, product designer)
+is a markdown file the owner can ask for an opinion on any document or
+section. Like / Dislike / Question buttons on every section, mock region
+and review finding feed one <code>feedback.md</code> per spec that the
+agent reads when revising. A Code review button runs the project's
+<code>/code-review</code> (sim-bench's standard) and lets the owner
+accept, waive or fix each finding; High findings block
+<code>Implemented</code>.</p>
+<h2 id="2-requirements">2. Requirements</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Status</th>
+<th>Requirement</th>
+<th>How we know it works</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1</td>
+<td>○</td>
+<td>Five default personas ship as Claude Code subagent files in
+<code>product_desk/personas/*.md</code> (ceo, eng-lead, architect,
+app-designer, product-designer), each with role, what it checks, and
+answer style (verdict Like / Concerns / Block first)</td>
+<td><code>tests/test_personas.py::test_defaults_are_valid_agents</code></td>
+</tr>
+<tr>
+<td>R2</td>
+<td>○</td>
+<td>A project's own <code>.claude/agents/&lt;name&gt;.md</code>
+overrides the default; <code>desk.yaml</code> <code>personas:</code>
+maps role → agent name + brief anchor; a bad mapping gives a plain error
+naming the key</td>
+<td><code>tests/test_personas.py::test_project_agent_overrides_default</code>,
+<code>tests/test_config.py::test_bad_persona_is_named</code></td>
+</tr>
+<tr>
+<td>R3</td>
+<td>○</td>
+<td>"Ask &lt;persona&gt;" on a document or a section sends one agent
+turn using that subagent, with the file and section as context; the
+answer shows in chat tagged with the persona</td>
+<td><code>tests/test_personas.py::test_ask_names_target_and_agent</code>;
+real: ask the architect about spec-001 §3a</td>
+</tr>
+<tr>
+<td>R4</td>
+<td>○</td>
+<td>"Ask all" returns one short view per persona, shown side by side; it
+stops when the cost cap is reached</td>
+<td><code>tests/test_personas.py::test_ask_all_one_view_each</code>,
+<code>::test_ask_all_stops_at_cap</code></td>
+</tr>
+<tr>
+<td>R5</td>
+<td>○</td>
+<td>Like / Dislike / Question buttons on every
+<code>##</code>/<code>###</code> section of a document, every mock
+region marked <code>data-feedback</code>, and every review finding</td>
+<td>Playwright
+<code>tests/e2e/test_feedback_e2e.py::test_buttons_on_each_section</code></td>
+</tr>
+<tr>
+<td>R6</td>
+<td>○</td>
+<td>Each entry is appended to <code>specs/NNN-x/feedback.md</code>:
+date, target (<code>file#anchor</code>), kind, text; append-only;
+ASCII-safe on Windows</td>
+<td><code>tests/test_feedback.py::test_entry_appended</code>,
+<code>::test_format_roundtrip</code></td>
+</tr>
+<tr>
+<td>R7</td>
+<td>○</td>
+<td>A Question can be sent to a persona; its answer is appended under
+the entry; the navigator lists open questions per spec</td>
+<td><code>tests/test_feedback.py::test_answer_appended</code>;
+<code>tests/test_readers.py::test_feedback_reader_open_only</code></td>
+</tr>
+<tr>
+<td>R8</td>
+<td>○</td>
+<td>When the agent revises a spec, <code>feedback.md</code> is named in
+the prompt and entries it acted on are marked <code>done</code> with
+what changed</td>
+<td><code>tests/test_feedback.py::test_revise_prompt_includes_feedback</code></td>
+</tr>
+<tr>
+<td>R9</td>
+<td>○</td>
+<td>The Code review action runs the project's <code>/code-review</code>;
+the resulting <code>REVIEW.md</code> opens in the document pane</td>
+<td><code>tests/test_review.py::test_action_runs_project_command</code></td>
+</tr>
+<tr>
+<td>R10</td>
+<td>○</td>
+<td><code>REVIEW.md</code> findings are read into a table: id, severity,
+finding, evidence, status (sim-bench REVIEW.md format, plus Part 4
+persona views)</td>
+<td><code>tests/test_review.py::test_parse_findings_table</code>
+(fixture copied from a sim-bench REVIEW.md)</td>
+</tr>
+<tr>
+<td>R11</td>
+<td>○</td>
+<td>Each finding has Accept / Waive / Fix now / Ask persona; Waive needs
+a reason; the decision is written back to REVIEW.md's status column</td>
+<td><code>tests/test_review.py::test_waive_needs_reason</code>,
+<code>::test_decision_written_back</code></td>
+</tr>
+<tr>
+<td>R12</td>
+<td>○</td>
+<td>While a High finding (a checklist <code>fail</code>) is open and not
+waived, the desk refuses to set the spec's Status to
+<code>Implemented</code></td>
+<td><code>tests/test_review.py::test_high_blocks_implemented</code></td>
+</tr>
+<tr>
+<td>R13</td>
+<td>○</td>
+<td>PRD check: a spec missing any of the eight sections (incl.
+<code>3a. Architecture</code>, <code>4a. Code sketches</code>) is
+flagged in the navigator</td>
+<td><code>tests/test_prd_check.py::test_missing_architecture_flagged</code></td>
+</tr>
+<tr>
+<td>R14</td>
+<td>○</td>
+<td>This repo carries the review standard:
+<code>docs/CODE_REVIEW_CHECKLIST.md</code> and
+<code>.claude/commands/code-review.md</code>, adapted from
+sim-bench</td>
+<td><code>tests/test_repo_docs.py::test_review_standard_present</code></td>
+</tr>
+<tr>
+<td>R15</td>
+<td>○</td>
+<td>Generic: no project names in the new code; sim-bench uses personas,
+feedback and review with only its <code>desk.yaml</code></td>
+<td><code>tests/test_generic.py::test_no_project_names_in_package</code>;
+real: a sim-bench review shown on the desk</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Definition of done:</strong> every row ● with evidence in
+updates.md; <code>/code-review</code> → REVIEW.md with no High finding;
+<code>prd_lint.py</code> passes; brief.html agrees with this spec.</p>
+<h2 id="3-plan">3. Plan</h2>
+<pre class="mermaid"><code>flowchart TD
+  S1[&quot;&lt;b&gt;○ W1 Personas&lt;/b&gt;&lt;br/&gt;&lt;i&gt;product_desk/personas.py, personas/*.md; config.py&lt;/i&gt;&quot;] --&gt; C1{{&quot;check R1 R2 R3 R4&quot;}}
+  C1 --&gt; S2[&quot;&lt;b&gt;○ W2 Feedback&lt;/b&gt;&lt;br/&gt;&lt;i&gt;product_desk/feedback.py; readers.py; static/desk.js&lt;/i&gt;&quot;] --&gt; C2{{&quot;check R5 R6 R7 R8&quot;}}
+  C2 --&gt; S3[&quot;&lt;b&gt;○ W3 Code review&lt;/b&gt;&lt;br/&gt;&lt;i&gt;product_desk/review.py, prd_check.py; docs/CODE_REVIEW_CHECKLIST.md&lt;/i&gt;&quot;] --&gt; C3{{&quot;check R9 R10 R11 R12 R13 R14&quot;}}
+  C3 --&gt; S4[&quot;&lt;b&gt;○ W4 Close-out&lt;/b&gt;&lt;br/&gt;&lt;i&gt;examples/sim-bench.desk.yaml, Playwright e2e, /code-review&lt;/i&gt;&quot;] --&gt; C4{{&quot;check R15&quot;}}
+  classDef todo fill:#FFFFFF,stroke:#A89F92,stroke-width:1px,stroke-dasharray:5 4,color:#4A4239
+  classDef check fill:#F7F4EE,stroke:#A89F92,color:#1B1714
+  class S1,S2,S3,S4 todo
+  class C1,C2,C3,C4 check</code></pre>
+<h2 id="3a-architecture">3a. Architecture</h2>
+<p>New parts (green) plug into spec-001's desk; nothing leaves the PC
+except agent turns.</p>
+<pre class="mermaid"><code>flowchart LR
+  Page[&quot;Desk page&lt;br/&gt;Ask persona · Like / Dislike / Question · finding buttons&quot;] &lt;--&gt;|&quot;HTTP + WebSocket&quot;| App[&quot;FastAPI app&quot;]
+  App --&gt; PS[&quot;PersonaService&lt;br/&gt;&lt;i&gt;personas.py&lt;/i&gt;&quot;]
+  PS --&gt; PR[&quot;PersonaRegistry&lt;br/&gt;project .claude/agents first,&lt;br/&gt;then product_desk/personas&quot;]
+  PS --&gt; Sess[&quot;AgentSession (spec-001)&quot;]
+  App --&gt; FS[&quot;FeedbackStore&lt;br/&gt;&lt;i&gt;feedback.py&lt;/i&gt;&quot;]
+  FS --&gt; FB[(&quot;specs/NNN-x/feedback.md&quot;)]
+  App --&gt; RS[&quot;ReviewService&lt;br/&gt;&lt;i&gt;review.py&lt;/i&gt;&quot;]
+  RS --&gt; Sess
+  RS --&gt; RV[(&quot;specs/NNN-x/REVIEW.md&quot;)]
+  App --&gt; PC[&quot;PrdChecker&lt;br/&gt;&lt;i&gt;prd_check.py&lt;/i&gt;&quot;]
+  PC --&gt; SP[(&quot;specs/*/spec.md&quot;)]
+  Sess --&gt; CLI[&quot;Claude Code CLI subprocess&lt;br/&gt;/code-review, subagents&quot;]
+  style PS fill:#E3F3E5,stroke:#3E8A4B
+  style PR fill:#E3F3E5,stroke:#3E8A4B
+  style FS fill:#E3F3E5,stroke:#3E8A4B
+  style RS fill:#E3F3E5,stroke:#3E8A4B
+  style PC fill:#E3F3E5,stroke:#3E8A4B</code></pre>
+<h2 id="4-class-diagram">4. Class diagram</h2>
+<pre class="mermaid"><code>classDiagram
+  direction TB
+  class DeskRoutes {
+    &lt;&lt;API&gt;&gt;
+    ✚ POST /api/ask
+    ✚ POST /api/ask_all
+    ✚ POST /api/feedback
+    ✚ GET /api/review
+    ✚ POST /api/review/finding_id
+  }
+  class DeskPage {
+    &lt;&lt;page&gt;&gt;
+    ✚ ask persona menu
+    ✚ feedback buttons per section
+    ✚ findings table
+  }
+  class DeskConfig {
+    ✚ personas: Dict~str, PersonaRef~
+  }
+  class Persona {
+    ✚ role: str
+    ✚ agent_name: str
+    ✚ anchor: str
+    ✚ source: Path
+  }
+  class PersonaRegistry {
+    ✚ project_root: Path
+    ✚ load(config) List~Persona~
+    ✚ get(role) Persona
+  }
+  class PersonaService {
+    ✚ registry: PersonaRegistry
+    ✚ cost_cap_usd: float
+    ✚ ask(role, target, question) str
+    ✚ ask_all(target, question) Dict
+  }
+  class FeedbackEntry {
+    ✚ date: str
+    ✚ target: str
+    ✚ kind: str
+    ✚ text: str
+    ✚ answer: str
+    ✚ done: bool
+  }
+  class FeedbackStore {
+    ✚ spec_dir: Path
+    ✚ append(entry)
+    ✚ entries() List~FeedbackEntry~
+    ✚ open_questions() List~FeedbackEntry~
+    ✚ add_answer(index, answer)
+  }
+  class Finding {
+    ✚ id: str
+    ✚ severity: str
+    ✚ text: str
+    ✚ evidence: str
+    ✚ status: str
+  }
+  class ReviewService {
+    ✚ run(spec_dir)
+    ✚ findings(spec_dir) List~Finding~
+    ✚ decide(finding_id, decision, reason)
+    ✚ can_implement(spec_dir) bool
+  }
+  class PrdChecker {
+    ✚ SECTIONS: tuple
+    ✚ check(spec_md) List~str~
+  }
+  class AgentSession {
+    &lt;&lt;spec-001&gt;&gt;
+  }
+  DeskPage --&gt; DeskRoutes
+  DeskRoutes --&gt; PersonaService
+  DeskRoutes --&gt; FeedbackStore
+  DeskRoutes --&gt; ReviewService
+  DeskRoutes --&gt; PrdChecker
+  PersonaService --&gt; PersonaRegistry
+  PersonaRegistry --&gt; DeskConfig
+  PersonaRegistry --&gt; Persona
+  PersonaService --&gt; AgentSession
+  FeedbackStore --&gt; FeedbackEntry
+  ReviewService --&gt; Finding
+  ReviewService --&gt; AgentSession
+  style DeskRoutes fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
+  style DeskPage fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
+  style DeskConfig fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
+  style AgentSession fill:#F1F1EF,stroke:#A89F92,stroke-width:1px
+  style Persona fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style PersonaRegistry fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style PersonaService fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style FeedbackEntry fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style FeedbackStore fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style Finding fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style ReviewService fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style PrdChecker fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px</code></pre>
+<p><code>AgentSession</code> is spec-001's class, unchanged, shown for
+context. <code>DeskRoutes</code>, <code>DeskPage</code> and
+<code>DeskConfig</code> are planned in spec-001 and gain members
+here.</p>
+<h2 id="4a-code-sketches">4a. Code sketches</h2>
+<p>Sketch, not final.</p>
+<p><strong>Asking a persona</strong> (R3): the turn names the subagent
+and the target; the answer is tagged in chat.</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> ask(<span class="va">self</span>, role: <span class="bu">str</span>, target: <span class="bu">str</span>, question: <span class="bu">str</span>) <span class="op">-&gt;</span> <span class="bu">str</span>:</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    persona <span class="op">=</span> <span class="va">self</span>.registry.get(role)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    prompt <span class="op">=</span> (<span class="ss">f&quot;Use the </span><span class="sc">{</span>persona<span class="sc">.</span>agent_name<span class="sc">}</span><span class="ss"> subagent. Target: </span><span class="sc">{</span>target<span class="sc">}</span><span class="ss">. &quot;</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>              <span class="ss">f&quot;Question from the owner: </span><span class="sc">{</span>question<span class="sc">}</span><span class="ss">. Read the target first; answer as the subagent says.&quot;</span>)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="cf">await</span> <span class="va">self</span>.session.send(prompt, tag<span class="op">=</span>persona.role)</span></code></pre></div>
+<p><strong>A feedback.md entry</strong> (R6, R7), written by
+<code>FeedbackStore.append</code> and <code>add_answer</code>:</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>ENTRY <span class="op">=</span> <span class="st">&quot;&quot;&quot;### </span><span class="sc">{date}</span><span class="st"> · </span><span class="sc">{kind}</span><span class="st"> · </span><span class="sc">{target}</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="sc">{text}</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="sc">{answer_block}</span><span class="st">Status: </span><span class="sc">{status}</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;&quot;&quot;</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="co"># answer_block, when a persona answered:  &quot;&gt; **architect:** Polling is outbound only, so ...\n&quot;</span></span></code></pre></div>
+<p><strong>The Implemented gate</strong> (R12):</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> can_implement(<span class="va">self</span>, spec_dir: Path) <span class="op">-&gt;</span> <span class="bu">bool</span>:</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">not</span> <span class="bu">any</span>(f.severity <span class="op">==</span> <span class="st">&quot;High&quot;</span> <span class="kw">and</span> f.status <span class="kw">not</span> <span class="kw">in</span> {<span class="st">&quot;Fixed&quot;</span>, <span class="st">&quot;Waived&quot;</span>}</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>                   <span class="cf">for</span> f <span class="kw">in</span> <span class="va">self</span>.findings(spec_dir))</span></code></pre></div>
+<h2 id="5-new-files">5. New files</h2>
+<p>All <span class="tag new">NEW</span>. Paths are relative to the
+<code>product-desk</code> repo root.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Class</th>
+<th>Responsibility</th>
+<th>Methods</th>
+<th>Attributes</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>product_desk/personas/*.md</code></td>
+<td>—</td>
+<td>Five default persona subagents (ceo, eng-lead, architect,
+app-designer, product-designer), started from this repo's
+<code>.claude/agents/</code></td>
+<td>—</td>
+<td>—</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>product_desk/personas.py</code></td>
+<td><code>Persona</code>, <code>PersonaRegistry</code>,
+<code>PersonaService</code></td>
+<td>Find each role's agent file (project first, then default); ask one
+or all personas</td>
+<td><code>load</code>, <code>get</code>, <code>ask</code>,
+<code>ask_all</code></td>
+<td><code>registry</code>, <code>cost_cap_usd</code></td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>product_desk/feedback.py</code></td>
+<td><code>FeedbackEntry</code>, <code>FeedbackStore</code></td>
+<td>Append, read and answer entries in
+<code>specs/NNN-x/feedback.md</code></td>
+<td><code>append</code>, <code>entries</code>,
+<code>open_questions</code>, <code>add_answer</code></td>
+<td><code>spec_dir</code></td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>product_desk/review.py</code></td>
+<td><code>Finding</code>, <code>ReviewService</code></td>
+<td>Run <code>/code-review</code>, read REVIEW.md findings, write
+decisions back, the Implemented gate</td>
+<td><code>run</code>, <code>findings</code>, <code>decide</code>,
+<code>can_implement</code></td>
+<td>—</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>product_desk/prd_check.py</code></td>
+<td><code>PrdChecker</code></td>
+<td>Flag a spec missing any of the eight PRD sections</td>
+<td><code>check</code></td>
+<td><code>SECTIONS</code></td>
+<td>○</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-modified-files">6. Modified files</h2>
+<p>All <span class="tag chg">CHANGED</span>. Files that exist in this
+repo today.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Class / function</th>
+<th>Today</th>
+<th>After this spec</th>
+<th>Req</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>docs/CODE_REVIEW_CHECKLIST.md</code></td>
+<td>—</td>
+<td>adapted from sim-bench (2026-11-28)</td>
+<td>checked by a test; persona views part kept in step</td>
+<td>R14</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>.claude/commands/code-review.md</code></td>
+<td>—</td>
+<td><code>/code-review</code> for this repo</td>
+<td>run by the desk's Code review action</td>
+<td>R9 R14</td>
+<td>○</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6a-changes-to-files-spec-001-plans">6a. Changes to files
+spec-001 plans</h2>
+<p>These files don't exist yet; spec-001 creates them and this spec
+extends them.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Class / function</th>
+<th>In spec-001</th>
+<th>After this spec</th>
+<th>Req</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>product_desk/config.py</code></td>
+<td><code>DeskConfig</code></td>
+<td>navigator, render, roles, actions</td>
+<td>✚ <code>personas</code> map with validation</td>
+<td>R2</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>product_desk/readers.py</code></td>
+<td>readers</td>
+<td>four readers</td>
+<td>✚ <code>feedback</code> reader (open questions)</td>
+<td>R7</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>product_desk/app.py</code></td>
+<td><code>DeskRoutes</code></td>
+<td>spec-001 routes</td>
+<td>✚ ask, ask_all, feedback, review routes</td>
+<td>R3 R4 R6 R9 R11</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>product_desk/static/desk.js</code></td>
+<td>page</td>
+<td>three panes, chat</td>
+<td>✚ Ask menu, feedback buttons, findings table</td>
+<td>R3 R5 R11</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>examples/sim-bench.desk.yaml</code></td>
+<td>—</td>
+<td>spec-001 config</td>
+<td>✚ <code>personas:</code> block</td>
+<td>R15</td>
+<td>○</td>
+</tr>
+</tbody>
+</table>
+<h2 id="decisions-risks-non-goals">Decisions, risks, non-goals</h2>
+<ul>
+<li><strong>Decision:</strong> a persona is a plain Claude Code subagent
+file, so it also works from the terminal ("ask the architect about X"),
+not only on the desk.</li>
+<li><strong>Decision:</strong> feedback lives next to the spec it is
+about, as markdown, so the agent and the owner read the same file.</li>
+<li><strong>Decision:</strong> the review standard is sim-bench's
+checklist and REVIEW.md layout (Part 1 how it works, Part 2 findings by
+severity, Part 3 verdict) plus Part 4 persona views; any
+<code>fail</code> blocks <code>Implemented</code>.</li>
+<li><strong>Risk:</strong> "Ask all" costs five turns. Mitigation: short
+answers by design, a cost cap (R4).</li>
+<li><strong>Risk:</strong> personas agreeing with each other by default.
+Mitigation: each persona file names what it checks and must give a
+verdict first.</li>
+<li><strong>Decision (2026-11-28, provisional: "let's try and
+see"):</strong> <code>feedback.md</code> is committed to git with the
+spec, so its history is kept.</li>
+<li><strong>Decision (2026-11-28, provisional):</strong> personas may
+read the whole repo, read-only (<code>Read, Grep, Glob</code>).</li>
+<li><strong>Decision (2026-11-28, provisional):</strong> "Ask all" stops
+at $1.00 per click; revisit after the Stage 1 week with real costs.</li>
+<li><strong>Non-goals:</strong> personas never edit files (read-only
+tools); no voting or scoring between personas; no review of other
+people's GitHub PRs.</li>
+</ul>
+</div><script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>
+document.querySelectorAll("pre.mermaid").forEach(function (pre) {
+  var div = document.createElement("div");
+  div.className = "mermaid";
+  div.textContent = pre.textContent;
+  pre.replaceWith(div);
+});
+mermaid.initialize({startOnLoad: false, securityLevel: "loose"});
+mermaid.run({querySelector: "div.mermaid"});
+</script>
+</body>
+</html>

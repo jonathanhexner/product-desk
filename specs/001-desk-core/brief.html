@@ -1,0 +1,568 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Desk Core Brief</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700;800&family=Source+Sans+3:wght@400;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column. Shared top layer (CEO) always visible, then an audience switch that opens one deeper layer at a time; each layer drills further with collapsible blocks. */
+:root{
+  --bg:#f3f5f8; --surface:#ffffff; --sunk:#e8ecf2; --fg:#16202e; --muted:#566377; --line:#d3dae4;
+  --accent:#2448a8; --accent-soft:#e1e8f8;
+  --ok:#22744a; --warn:#9a6200; --bad:#a83232; --todo:#7c8798;
+  --new:#e2f3e7; --chg:#fbf0d9; --del:#f9e3e1;
+  --display:"Schibsted Grotesk",system-ui,"Segoe UI",sans-serif;
+  --body:"Source Sans 3",system-ui,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#10151d; --surface:#171e29; --sunk:#1e2734; --fg:#e4e9f1; --muted:#97a3b6; --line:#2c3746;
+  --accent:#8eaaf5; --accent-soft:#1f2b45;
+  --ok:#6cc595; --warn:#e2ad55; --bad:#ee8a8a; --todo:#7e899a;
+  --new:#173324; --chg:#3a2f17; --del:#3d1f1f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10151d; --surface:#171e29; --sunk:#1e2734; --fg:#e4e9f1; --muted:#97a3b6; --line:#2c3746;
+  --accent:#8eaaf5; --accent-soft:#1f2b45;
+  --ok:#6cc595; --warn:#e2ad55; --bad:#ee8a8a; --todo:#7e899a;
+  --new:#173324; --chg:#3a2f17; --del:#3d1f1f; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+p code,td code,li code{overflow-wrap:anywhere}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 var(--body);padding-inline:16px;padding-block:0 64px}
+main{max-width:960px;margin:0 auto;display:grid;gap:32px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+h1{font-size:clamp(26px,4.4vw,36px);font-weight:800;letter-spacing:-.015em;line-height:1.15}
+h2{font-size:21px;font-weight:700}
+h3{font-size:16px;font-weight:700}
+p{margin:0;max-width:68ch}
+code,.mono{font-family:var(--mono);font-size:.86em}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.eyebrow{font:600 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.meta{color:var(--muted);font-size:14px}
+.stack{display:grid;gap:12px}
+header{padding-block:36px 20px;border-bottom:1px solid var(--line);display:grid;gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:600 12px/1 var(--mono);padding:6px 8px;border-radius:4px;border:1px solid currentColor;white-space:nowrap}
+.c-warn{color:var(--warn)} .c-ok{color:var(--ok)} .c-bad{color:var(--bad)} .c-todo{color:var(--todo)} .c-acc{color:var(--accent)}
+
+/* CEO layer */
+.answer{background:var(--surface);border:1px solid var(--line);padding:20px;display:grid;gap:12px}
+.answer p{font-size:17px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.tile{background:var(--surface);padding:14px 16px;display:grid;gap:4px;min-width:0}
+.tile b{font:800 26px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.tile span{font-size:13px;color:var(--muted)}
+.timeline{list-style:none;margin:0;padding:0;display:grid;gap:0;border-left:2px solid var(--line);margin-left:6px}
+.timeline li{position:relative;padding:0 0 18px 20px;display:grid;gap:2px}
+.timeline li::before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--surface);border:2px solid var(--accent)}
+.timeline li.now::before{background:var(--warn);border-color:var(--warn)}
+.timeline .d{font:600 12px var(--mono);color:var(--muted)}
+.decide{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.opt{background:var(--surface);border:1px solid var(--line);padding:16px;display:grid;gap:8px;align-content:start;min-width:0}
+.opt.rec{border:2px solid var(--accent)}
+.opt .tag{font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.opt ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:15px}
+
+/* audience switch */
+.switch{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;background:var(--bg);padding-block:10px;border-bottom:1px solid var(--line);display:grid;gap:8px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs button{font:600 14px var(--body);color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:7px 12px;cursor:pointer}
+.tabs button:hover{border-color:var(--accent)}
+.tabs button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.tabs .depth{font:400 11px var(--mono);opacity:.75;margin-left:6px}
+.layer{display:grid;gap:22px}
+.layer>.lead{font-size:17px}
+
+/* drill-down */
+details{background:var(--surface);border:1px solid var(--line)}
+details>summary{cursor:pointer;padding:12px 16px;font:700 15px var(--display);list-style:none;display:flex;gap:10px;align-items:baseline}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"+";font:600 15px var(--mono);color:var(--accent);width:12px;flex:none}
+details[open]>summary::before{content:"\2212"}
+details>summary .s{font:400 13px var(--body);color:var(--muted);margin-left:auto;text-align:right}
+details>.in{padding:0 16px 16px;display:grid;gap:12px;min-width:0}
+details details{background:var(--sunk)}
+
+.tw{overflow-x:auto;border:1px solid var(--line);background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--sunk)}
+tr:last-child td{border-bottom:0}
+td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.new td:first-child{box-shadow:inset 4px 0 var(--ok)}
+tr.chg td:first-child{box-shadow:inset 4px 0 var(--warn)}
+tr.del td:first-child{box-shadow:inset 4px 0 var(--bad)}
+.bar{display:grid;grid-template-columns:150px minmax(0,1fr) 34px;gap:10px;align-items:center;font-size:14px}
+.bar i{display:block;height:14px;background:var(--accent);border-radius:2px}
+.bars{display:grid;gap:6px;background:var(--surface);border:1px solid var(--line);padding:14px}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;counter-reset:w}
+.flow div{background:var(--surface);border:1px dashed var(--todo);padding:10px;display:grid;gap:4px;font-size:14px;min-width:0}
+.flow b{font-family:var(--display)}
+.flow .k{font:600 11px var(--mono);color:var(--muted)}
+.none{background:var(--surface);border:1px solid var(--line);padding:18px;display:grid;gap:10px}
+.diagram{overflow-x:auto;background:var(--surface);border:1px solid var(--line);padding:12px}
+.diagram svg{display:block;min-width:640px;width:100%;height:auto}
+.diagram text{font-family:var(--body);font-size:13px;fill:var(--fg)}
+.diagram .t{font-family:var(--display);font-weight:700;font-size:14px}
+.diagram .sm{font-size:11px;fill:var(--muted)}
+.box{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+.box.db{fill:var(--sunk)}
+.box.repo{fill:var(--new);stroke:var(--ok)}
+.box.bad{stroke:var(--bad)}
+.edge{stroke:var(--muted);stroke-width:1.4;fill:none}
+.edge.bad{stroke:var(--bad);stroke-dasharray:5 4}
+.ah{fill:var(--muted)} .ah.bad{fill:var(--bad)}
+footer{border-top:1px solid var(--line);padding-top:16px;display:grid;gap:6px;font-size:14px;color:var(--muted)}
+@media (max-width:520px){.bar{grid-template-columns:110px minmax(0,1fr) 30px}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+
+<main>
+<header>
+  <div class="eyebrow">product-desk · PRD brief · spec-001</div>
+  <h1>Desk core: run product work for any project from one web page</h1>
+  <div class="chips">
+    <span class="chip c-ok">Approved 2026-11-28 · In Progress</span>
+    <span class="chip c-ok">W1 done · 41 tests green</span>
+    <span class="chip c-ok">Review fixes applied (2 High, 9 other)</span>
+    <span class="chip c-todo">Not committed · no remote</span>
+    <span class="chip c-acc">Lint: 0 errors</span>
+    <span class="chip c-todo">5 open questions</span>
+  </div>
+  <p class="meta">Drafted 2026-11-27 · updated 2026-11-28 · source: <code>specs/001-desk-core/spec.md</code> in <code>D:\product-desk</code> · generalised from sim-bench spec-121 · <a href="https://claude.ai/artifact/UGoWStn6pFAZ2cpCgaFT9i">UI mock</a> · <a href="https://claude.ai/artifact/Jh3wMrdWcbeAdhPJFvaN6m">feedback page</a> (both private)</p>
+</header>
+
+<!-- ============ L1 CEO ============ -->
+<section class="stack" aria-labelledby="ceo-h" id="top">
+  <div class="eyebrow">Layer 1 · CEO</div>
+  <h2 id="ceo-h">In one minute</h2>
+  <div class="answer">
+    <p><b>What it is.</b> A web page on the owner's PC for product work on any project. Pick a project at the top; its roadmap, specs and issues are on the left, the open PRD or brief in the middle, and a chat with Claude on the right. When Claude edits a file, the page updates in front of you.</p>
+    <p><b>Why now.</b> Product work happens in a terminal today, and every PRD, brief or diagram opens as a separate link. The owner asked for one tool instead, usable on any project, not only sim-bench (2026-11-27).</p>
+    <p><b>Away from the PC.</b> Approvals and short questions also reach the owner's phone through Telegram. The desk only sends requests out to Telegram, so nothing on the PC is opened to the internet. Telegram is the first of possibly several message channels.</p>
+    <p><b>Recommendation.</b> Build the thin version first (about 4 days, estimate): navigator, live documents, chat with Approve / Deny and Stop, Telegram approvals. Use it for a week on sim-bench, then add saved sessions, one-click actions, layouts and roles.</p>
+  </div>
+
+  <div class="tiles" role="list">
+    <div class="tile" role="listitem"><b>~4 days</b><span>thin version (W1-W3), rough estimate; full spec about 7-8</span></div>
+    <div class="tile" role="listitem"><b>15</b><span>requirements, each with a named test or real-use check</span></div>
+    <div class="tile" role="listitem"><b>1 file</b><span>per project: <code>.desk/desk.yaml</code> says what to show</span></div>
+    <div class="tile" role="listitem"><b>1 PC</b><span>runs only on this computer, one user, no cloud; phone via Telegram</span></div>
+  </div>
+
+  <h3>Where it came from</h3>
+  <ol class="timeline">
+    <li><span class="d">2026-10-23</span><span>sim-bench PRD rule: diagrams and tables instead of prose, checked by a lint script.</span></li>
+    <li><span class="d">2026-11-27</span><span>Layered brief rule: every PRD gets this kind of page, CEO layer on top.</span></li>
+    <li><span class="d">2026-11-27</span><span>Owner asked to work through a web app instead of the terminal; sim-bench spec-121 drafted.</span></li>
+    <li><span class="d">2026-11-27</span><span>Owner decision: make it generic, in its own repo, <code>product-desk</code>.</span></li>
+    <li><span class="d">2026-11-28</span><span>Spec reviewed: 2 High findings (other web pages could drive the desk; git approval not enforceable) and 9 smaller ones.</span></li>
+    <li><span class="d">2026-11-28</span><span>UI mock with a phone view and a Telegram view; a feedback page for comments.</span></li>
+    <li><span class="d">2026-11-28</span><span>Telegram added for approvals away from the PC, behind one message-channel interface so Discord or Slack can follow.</span></li>
+    <li><span class="d">2026-11-28</span><span>Architecture and code sketches added to the spec; all review fixes applied.</span></li>
+    <li><span class="d">2026-11-28</span><span>Owner approved the spec. W1 built: server with the security guard, desk.yaml, four readers, project switcher; tried on sim-bench (113 specs listed).</span></li>
+    <li class="now"><span class="d">next</span><span>W2: document pane and file watcher. Nothing committed yet.</span></li>
+  </ol>
+
+  <h3>Your decision</h3>
+  <div class="decide">
+    <div class="opt rec">
+      <span class="tag">Recommended · A</span>
+      <b>Thin version first</b>
+      <ul><li>W1-W3, about 4 days (estimate)</li><li>Navigator, live documents, chat with approvals and Stop, project switcher, Telegram approvals</li><li>W4-W7 after a week of real use</li></ul>
+    </div>
+    <div class="opt">
+      <span class="tag">B</span>
+      <b>Build the whole spec now</b>
+      <ul><li>About 7-8 days (estimate)</li><li>Sessions, actions, layouts and roles at once</li><li>Customization designed before it is used</li></ul>
+    </div>
+    <div class="opt">
+      <span class="tag">C</span>
+      <b>Park it</b>
+      <ul><li>No days spent now</li><li>Keep using the terminal or claude.ai/code</li><li>PRDs stay separate links</li></ul>
+    </div>
+  </div>
+</section>
+
+<nav class="switch" aria-label="Choose a deeper layer">
+  <div class="eyebrow">Go deeper: pick your role</div>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="t-eng" aria-controls="eng" aria-selected="true">Head of SW engineering<span class="depth">L2</span></button>
+    <button role="tab" id="t-arch" aria-controls="arch" aria-selected="false">App architect<span class="depth">L3</span></button>
+    <button role="tab" id="t-app" aria-controls="app" aria-selected="false">App designer<span class="depth">L4</span></button>
+    <button role="tab" id="t-prod" aria-controls="prod" aria-selected="false">Product designer<span class="depth">L4</span></button>
+    <button role="tab" id="t-all" aria-controls="eng" aria-selected="false">Show all</button>
+  </div>
+</nav>
+
+<!-- ============ L2 Head of SW engineering ============ -->
+<section class="layer" id="eng" role="tabpanel" aria-labelledby="t-eng">
+  <div class="eyebrow">Layer 2 · Head of software engineering</div>
+  <p class="lead">A small FastAPI app (a Python web server library) with a plain HTML page. The chat runs the Claude Agent SDK, which is Claude Code packaged as a Python library, so each project's own CLAUDE.md, skills and permission rules apply as in the terminal.</p>
+
+  <div class="stack">
+    <h3>Plan: seven steps, each merges alone</h3>
+    <div class="flow">
+      <div><span class="k">W1 · ~1.5 days</span><b>Server + navigator</b><span>security guard first (D5), desk.yaml, four readers, project switcher</span></div>
+      <div><span class="k">W2 · ~1 day</span><b>Documents</b><span>HTML and markdown, render command (no shell, OK'd once), file watcher</span></div>
+      <div><span class="k">W3 · ~1.5 days</span><b>Chat</b><span>agent per project, streaming, Approve / Deny, questions, Stop; message channel + Telegram (T3.7-T3.8)</span></div>
+      <div><span class="k">gate</span><b>One week of use</b><span>thin desk on sim-bench</span></div>
+      <div><span class="k">W4 · ~½ day</span><b>Sessions</b><span>index + SDK resume after restart</span></div>
+      <div><span class="k">W5 · ~½ day</span><b>Actions</b><span>one-click prompts from desk.yaml; git guard hook (T5.3)</span></div>
+      <div><span class="k">W6 · ~1 day</span><b>Layouts + roles</b><span>saved panes, role opens brief layer</span></div>
+      <div><span class="k">W7 · ~1 day</span><b>Second project</b><span>prove it is generic; review</span></div>
+    </div>
+    <p class="meta">Thin version (option A) = W1-W3. Sizes are estimates, not measured. The new channel and git-guard tasks are not yet in the day estimates.</p>
+  </div>
+
+  <details>
+    <summary>Design notes D1-D5 <span class="s">from tasks.md</span></summary>
+    <div class="in"><ul>
+      <li><b>D1</b> Thin first; W4 waits for a week of real use.</li>
+      <li><b>D2</b> Helpers stay free of FastAPI so they test without a browser; <code>NavigatorIndex.build(project_root)</code> is the one entry the routes call.</li>
+      <li><b>D3</b> Tests use a fake project and a fake SDK client; the real agent only in "real:" checks.</li>
+      <li><b>D4</b> <code>bypassPermissions</code> is refused at config load and at session start.</li>
+      <li><b>D5</b> Security first in W1: the <code>local_only</code> guard (address, <code>Host</code>, <code>Origin</code>, per-launch WebSocket token) exists before any other route. Git changes are forced to "ask" by a <code>PreToolUse</code> hook, because <code>can_use_tool</code> is skipped when a project's rules already allow a command.</li>
+    </ul></div>
+  </details>
+
+  <details>
+    <summary>Requirements R1–R15 and how each is checked <span class="s">15 rows · all ○ planned</span></summary>
+    <div class="in"><div class="tw"><table>
+      <thead><tr><th>#</th><th>Requirement</th><th>Check</th></tr></thead>
+      <tbody>
+      <tr><td class="n">R1</td><td>One command starts it on 127.0.0.1; other addresses, a foreign <code>Origin</code> or a wrong <code>Host</code> get 403; the WebSocket needs a per-launch token</td><td><code>test_rejects_non_local_client</code>, <code>test_foreign_origin_rejected</code>, <code>test_ws_without_token_rejected</code></td></tr>
+      <tr><td class="n">R2</td><td><code>desk.yaml</code> checked against a schema; bad key named in plain words; defaults when missing</td><td><code>test_bad_key_is_named</code></td></tr>
+      <tr><td class="n">R3</td><td>Four readers: md_table, checkboxes, md_headings, spec_glob</td><td><code>test_readers.py</code> on a sample project</td></tr>
+      <tr><td class="n">R4</td><td>Project switcher; one agent session per project, never mixed; badge when another project has an approval waiting</td><td><code>test_switch_keeps_sessions_apart</code>, <code>test_pending_badge_other_project</code></td></tr>
+      <tr><td class="n">R5</td><td>Documents: HTML as is; markdown via render command (no shell, OK'd once per project) or in the browser</td><td><code>test_documents.py</code> incl. <code>test_render_needs_first_use_ok</code></td></tr>
+      <tr><td class="n">R6</td><td>A changed file refreshes the page within 3 s; outside edits flagged; Bash-time changes marked "changed during the turn"</td><td><code>test_watcher.py</code>; Playwright (added in W6)</td></tr>
+      <tr><td class="n">R7</td><td>Agent runs in the project folder with user + project + local settings, as in the CLI</td><td><code>test_options_use_project</code>; real: two projects, two answers</td></tr>
+      <tr><td class="n">R8</td><td>Streaming, tool progress, cost and an estimated context fill per turn</td><td>fake-client tests</td></tr>
+      <tr><td class="n">R9</td><td>Approve / Deny on the page and in the message channel (Telegram first); questions and plan approvals too; first answer wins; 10 min silence = deny; never bypass</td><td><code>test_timeout_denies</code>, <code>test_question_shows_options</code>, <code>test_plan_approval</code>, <code>test_first_answer_wins</code>, <code>test_other_chat_ignored</code>; real: approve from the phone</td></tr>
+      <tr><td class="n">R10</td><td>Stop; next prompt never shows the old output</td><td><code>test_interrupt_drains_old_output</code></td></tr>
+      <tr><td class="n">R11</td><td>Plain failure messages with Retry</td><td><code>test_agent_start_failure_message</code></td></tr>
+      <tr><td class="n">R12</td><td>Session index per project; continue after restart through the SDK's <code>resume</code></td><td><code>test_resume_after_restart</code></td></tr>
+      <tr><td class="n">R13</td><td>Actions from desk.yaml; <code>needs_approval</code> asks once before sending; git commit / push / merge / rebase / reset / tag / branch -d always ask, via a <code>PreToolUse</code> hook</td><td><code>test_needs_approval_asks_first</code>, <code>test_git_push_asks_even_if_allowed</code></td></tr>
+      <tr><td class="n">R14</td><td>Layout, role, pinned items saved; role opens brief layer</td><td><code>test_prefs_roundtrip</code>; Playwright</td></tr>
+      <tr><td class="n">R15</td><td>Two projects, config only, no project names in the code</td><td><code>test_no_project_names_in_package</code>; real use</td></tr>
+      </tbody></table></div></div>
+  </details>
+
+  <details>
+    <summary>Risks and open questions <span class="s">11 items</span></summary>
+    <div class="in"><div class="tw"><table>
+      <thead><tr><th>Item</th><th>Why it matters</th><th>Next step</th></tr></thead>
+      <tbody>
+      <tr><td>Open: sign-in and billing</td><td>The SDK needs credentials on this PC; desk turns may bill differently from the terminal</td><td>Owner confirms subscription or API key; blocks W3</td></tr>
+      <tr><td>Open: second project</td><td>R15 needs a real second project to prove the config is enough</td><td>Owner names one before W7</td></tr>
+      <tr><td>Open: default actions</td><td>What ships in the example config</td><td>Owner picks; decide by W5</td></tr>
+      <tr><td>Open: public or private repo</td><td>No GitHub remote until decided</td><td>Owner decides</td></tr>
+      <tr><td>Open: CEO role hides chat?</td><td>Changes the layout work in W6</td><td>Owner decides by W6</td></tr>
+      <tr><td>Two sessions editing the same files</td><td>The terminal and the desk could overwrite each other</td><td>R6 flags outside edits</td></tr>
+      <tr><td>Approvals waiting unseen</td><td>A turn could sit blocked</td><td>Card pinned on top; switcher badge; Telegram alert; 10 min timeout denies</td></tr>
+      <tr><td>Render command from repo config</td><td>Opening a cloned project would run its command</td><td>No shell; OK'd once per project (R5)</td></tr>
+      <tr><td>Git guard matches command text</td><td>An alias or a script that runs git slips past</td><td>Project permission rules still apply; the guard is an extra layer</td></tr>
+      <tr><td>Telegram sees tool names and paths</td><td>Privacy of project details</td><td>Only tool, target, line counts; diffs only on Show diff</td></tr>
+      <tr><td>Leaked bot token</td><td>Someone could message the bot</td><td>Only the configured chat id is obeyed; revoke with BotFather</td></tr>
+      </tbody></table></div></div>
+  </details>
+</section>
+
+<!-- ============ L3 App architect ============ -->
+<section class="layer" id="arch" role="tabpanel" aria-labelledby="t-arch" hidden>
+  <div class="eyebrow">Layer 3 · App architect</div>
+  <p class="lead">One local process. The page talks to it over HTTP for documents and over one WebSocket (a two-way browser connection) per project for chat, approvals, Stop and file changes. A guard in front of every route accepts only this PC, a local <code>Host</code> and <code>Origin</code>, and the token handed to the page at launch. Each project's agent edits that project on disk; the watcher tells the page what changed. Approvals also go out to the owner's phone through a message channel, Telegram first, by requests the desk sends out; nothing listens on the internet. All project-specific choices come from that project's <code>.desk/desk.yaml</code>.</p>
+
+  <div class="stack">
+    <h3>How the parts connect</h3>
+    <div class="diagram">
+      <svg viewBox="0 0 900 456" role="img" aria-label="The browser page with a project switcher and three panes talks to the desk server over HTTP and a WebSocket on 127.0.0.1, through a local-only guard that checks the client address, Host, Origin and a per-launch token. The server holds a project registry, a navigator index with four readers, a document service, a file watcher, one agent session per project, a permission broker with the git guard hook, and a message channel interface implemented first by a Telegram channel. Below: the project folders, the render subprocess, the Claude Code CLI subprocess run through the Agent SDK in the project folder, and, off the PC, the Telegram Bot API reached by outbound requests only.">
+        <defs>
+          <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="ah"/></marker>
+          <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="ah bad"/></marker>
+        </defs>
+        <rect x="20" y="20" width="860" height="70" rx="3" class="box"/>
+        <text x="34" y="42" class="t">Browser page · 127.0.0.1</text>
+        <rect x="34" y="52" width="140" height="28" rx="2" class="box db"/><text x="46" y="71">Project switcher</text>
+        <rect x="184" y="52" width="200" height="28" rx="2" class="box db"/><text x="196" y="71">Navigator</text>
+        <rect x="394" y="52" width="220" height="28" rx="2" class="box db"/><text x="406" y="71">Document</text>
+        <rect x="624" y="52" width="242" height="28" rx="2" class="box db"/><text x="636" y="71">Chat · Approve / Deny · Stop</text>
+
+        <path d="M104 90 L104 140" class="edge" marker-end="url(#a)"/>
+        <path d="M284 90 L284 140" class="edge" marker-end="url(#a)"/>
+        <path d="M504 90 L504 140" class="edge" marker-end="url(#a)"/>
+        <path d="M745 90 L745 140" class="edge" marker-end="url(#a)"/>
+        <rect x="20" y="102" width="860" height="26" rx="2" class="box bad"/>
+        <text x="34" y="120" class="sm">local_only guard (R1): client 127.0.0.1 · local Host · local Origin · per-launch WebSocket token — else 403</text>
+
+        <rect x="20" y="140" width="860" height="160" rx="3" class="box repo"/>
+        <text x="34" y="162" class="t">Desk server (FastAPI, one process) · HTTP /api/* · WebSocket /ws/:project</text>
+        <rect x="34" y="174" width="140" height="30" rx="2" class="box"/><text x="46" y="194">ProjectRegistry</text>
+        <rect x="184" y="174" width="140" height="30" rx="2" class="box"/><text x="196" y="194">NavigatorIndex</text>
+        <rect x="334" y="174" width="150" height="30" rx="2" class="box"/><text x="346" y="194">DocumentService</text>
+        <rect x="494" y="174" width="120" height="30" rx="2" class="box"/><text x="506" y="194">FileWatcher</text>
+        <rect x="624" y="174" width="246" height="30" rx="2" class="box"/><text x="636" y="194">AgentSession × projects</text>
+        <rect x="184" y="214" width="140" height="30" rx="2" class="box"/><text x="196" y="234">4 readers</text>
+        <rect x="34" y="214" width="140" height="30" rx="2" class="box"/><text x="46" y="234">TranscriptStore</text>
+        <rect x="624" y="214" width="246" height="30" rx="2" class="box"/><text x="636" y="234">PermissionBroker · git_guard</text>
+        <rect x="624" y="256" width="118" height="30" rx="2" class="box"/><text x="632" y="276" class="sm">MessageChannel</text>
+        <rect x="752" y="256" width="118" height="30" rx="2" class="box"/><text x="760" y="276" class="sm">TelegramChannel</text>
+        <path d="M742 271 L752 271" class="edge" marker-end="url(#a)"/>
+        <text x="34" y="276" class="sm">Prefs · DeskConfig · ActionRunner</text>
+
+        <rect x="20" y="330" width="220" height="90" rx="3" class="box db"/>
+        <text x="34" y="354" class="t">Project folders</text><text x="34" y="374" class="sm">.desk/desk.yaml · ROADMAP · specs/</text><text x="34" y="394" class="sm">CLAUDE.md · skills · rules</text>
+        <rect x="250" y="330" width="160" height="90" rx="3" class="box db"/>
+        <text x="262" y="354" class="t">~/.product_desk</text><text x="262" y="374" class="sm">prefs.json (incl. channel)</text><text x="262" y="394" class="sm">sessions index</text>
+        <rect x="420" y="330" width="150" height="90" rx="3" class="box db"/>
+        <text x="432" y="354" class="t">render process</text><text x="432" y="374" class="sm">no shell</text><text x="432" y="394" class="sm">OK'd once per project</text>
+        <rect x="580" y="330" width="180" height="90" rx="3" class="box db"/>
+        <text x="592" y="354" class="t">Claude Code CLI</text><text x="592" y="374" class="sm">via Agent SDK</text><text x="592" y="394" class="sm">cwd = selected project</text>
+        <rect x="770" y="330" width="110" height="90" rx="3" class="box bad"/>
+        <text x="782" y="354" class="t">Telegram</text><text x="782" y="374" class="sm">Bot API</text><text x="782" y="394" class="sm">off the PC</text>
+
+        <path d="M104 300 L104 330" class="edge" marker-end="url(#a)"/>
+        <path d="M150 300 L300 330" class="edge" marker-end="url(#a)"/>
+        <path d="M409 204 L470 330" class="edge" marker-end="url(#a)"/>
+        <path d="M650 300 L650 330" class="edge" marker-end="url(#a)"/>
+        <path d="M720 330 L720 302" class="edge" marker-end="url(#a)"/>
+        <text x="726" y="320" class="sm">asks</text>
+        <path d="M811 286 L825 330" class="edge bad" marker-end="url(#ab)"/>
+        <path d="M670 420 L670 432 L130 432 L130 422" class="edge" marker-end="url(#a)"/>
+        <text x="300" y="447" class="sm">the agent edits the selected project's files</text>
+      </svg>
+    </div>
+  </div>
+
+  <details>
+    <summary>Classes and what each owns <span class="s">22 new, 1 external</span></summary>
+    <div class="in"><div class="tw"><table>
+      <thead><tr><th>Class</th><th>File</th><th>Owns</th><th>Methods</th></tr></thead>
+      <tbody>
+      <tr class="new"><td><code>DeskConfig</code>, <code>NavSource</code>, <code>ActionSpec</code></td><td><code>config.py</code></td><td>one project's desk.yaml, validated</td><td><code>load</code></td></tr>
+      <tr class="new"><td><code>Prefs</code></td><td><code>prefs.py</code></td><td>owner prefs in <code>~/.product_desk/prefs.json</code></td><td><code>load</code>, <code>save</code></td></tr>
+      <tr class="new"><td><code>ProjectRegistry</code></td><td><code>projects.py</code></td><td>known projects, selection, one session each</td><td><code>add</code>, <code>select</code>, <code>session_for</code></td></tr>
+      <tr class="new"><td><code>NavigatorIndex</code></td><td><code>navigator.py</code></td><td>runs each source through its reader</td><td><code>build</code></td></tr>
+      <tr class="new"><td><code>Reader</code> + 4 readers, <code>NavItem</code></td><td><code>readers.py</code></td><td>md_table, checkboxes, md_headings, spec_glob</td><td><code>read</code></td></tr>
+      <tr class="new"><td><code>DocumentService</code></td><td><code>documents.py</code></td><td>serving and rendering documents; render command without a shell, OK'd once</td><td><code>document</code>, <code>ensure_fresh</code></td></tr>
+      <tr class="new"><td><code>FileWatcher</code></td><td><code>watcher.py</code></td><td>change detection, own vs outside edits, Bash-time changes</td><td><code>changes</code>, <code>mark_own</code></td></tr>
+      <tr class="new"><td><code>AgentSession</code></td><td><code>agent_session.py</code></td><td>one Claude Code session</td><td><code>start</code>, <code>send</code>, <code>events</code>, <code>interrupt</code></td></tr>
+      <tr class="new"><td><code>PermissionBroker</code></td><td><code>permissions.py</code></td><td>the <code>can_use_tool</code> callback (tool calls, questions, plans) and the <code>git_guard</code> <code>PreToolUse</code> hook</td><td><code>ask</code>, <code>answer</code>, <code>pending</code>, <code>git_guard</code></td></tr>
+      <tr class="new"><td><code>MessageChannel</code>, <code>ApprovalRequest</code>, <code>ChannelReply</code></td><td><code>channels/base.py</code></td><td>the interface every message channel implements; <code>pump</code> routes replies</td><td><code>send_approval</code>, <code>send_text</code>, <code>replies</code></td></tr>
+      <tr class="new"><td><code>TelegramChannel</code></td><td><code>channels/telegram.py</code></td><td>first channel: buttons, turn-done note, <code>/ask</code> <code>/status</code> <code>/stop</code>; owner's chat only</td><td><code>send_approval</code>, <code>send_text</code>, <code>replies</code></td></tr>
+      <tr class="new"><td><code>TranscriptStore</code></td><td><code>transcripts.py</code></td><td>session index per project; transcripts stay with the SDK</td><td><code>add</code>, <code>sessions</code></td></tr>
+      <tr class="new"><td><code>ActionRunner</code></td><td><code>actions.py</code></td><td>configured one-click actions</td><td><code>run</code></td></tr>
+      <tr class="new"><td><code>DeskRoutes</code> / <code>DeskPage</code></td><td><code>app.py</code>, <code>static/</code></td><td>HTTP + WebSocket routes, <code>local_only</code> guard; the page</td><td><code>create_app</code>, <code>local_only</code></td></tr>
+      <tr><td><code>ClaudeSDKClient</code></td><td>external, <code>claude-agent-sdk</code></td><td>the agent</td><td><code>connect</code>, <code>query</code>, <code>receive_response</code>, <code>interrupt</code></td></tr>
+      </tbody></table></div></div>
+  </details>
+
+  <details>
+    <summary>desk.yaml schema <span class="s">5 keys, all optional</span></summary>
+    <div class="in"><div class="tw"><table>
+      <thead><tr><th>Key</th><th>Shape</th><th>Default when missing</th></tr></thead>
+      <tbody>
+      <tr><td><code>name</code></td><td>text</td><td>folder name</td></tr>
+      <tr><td><code>navigator</code></td><td>list of <code>{title, reader, file | glob, table?, filter?}</code></td><td>README + <code>specs/*/spec.md</code> via spec_glob</td></tr>
+      <tr><td><code>render</code></td><td>command with <code>{file}</code></td><td>markdown rendered in the browser, with mermaid</td></tr>
+      <tr><td><code>roles</code></td><td>role → <code>#anchor</code> in brief.html</td><td>ceo, eng, arch, app, prod</td></tr>
+      <tr><td><code>actions</code></td><td>list of <code>{label, prompt, needs_approval?}</code></td><td>none [NEEDS CLARIFICATION]</td></tr>
+      </tbody></table></div></div>
+  </details>
+
+  <details>
+    <summary>Agent SDK settings the desk uses <span class="s">Python reference, read 2026-11-27</span></summary>
+    <div class="in"><div class="tw"><table>
+      <thead><tr><th>Option</th><th>Value</th><th>Why</th></tr></thead>
+      <tbody>
+      <tr><td><code>cwd</code></td><td>selected project root</td><td>work on that project</td></tr>
+      <tr><td><code>setting_sources</code></td><td><code>["user", "project", "local"]</code></td><td>the owner's own skills and rules plus the project's CLAUDE.md, skills, settings, as in the CLI</td></tr>
+      <tr><td><code>can_use_tool</code></td><td><code>PermissionBroker.ask</code></td><td>Approve / Deny in the page</td></tr>
+      <tr><td><code>permission_mode</code></td><td><code>"default"</code>; <code>bypassPermissions</code> refused</td><td>same safety as the CLI</td></tr>
+      <tr><td><code>include_partial_messages</code></td><td><code>True</code></td><td>live streaming text</td></tr>
+      <tr><td><code>resume</code></td><td>stored session id</td><td>continue after restart</td></tr>
+      <tr><td><code>hooks</code></td><td><code>PreToolUse</code> on Bash → <code>git_guard</code></td><td>git commit / push / merge / rebase / reset / tag / branch -d always ask, even when the project's rules allow them; hook names to confirm in T3.1</td></tr>
+      </tbody></table></div></div>
+  </details>
+
+  <details>
+    <summary>Security and data <span class="s">local only</span></summary>
+    <div class="in">
+      <ul>
+        <li>Binds to 127.0.0.1. The <code>local_only</code> guard refuses other client addresses, a non-local <code>Host</code> (blocks DNS tricks) and a foreign <code>Origin</code> (blocks other web pages open in the owner's browser). The WebSocket also needs a random token created at each launch and put in the page URL.</li>
+        <li><code>bypassPermissions</code> is refused at config load and at session start.</li>
+        <li>Git changes always ask, through the <code>git_guard</code> hook; it matches command text, so the project's own rules stay in force as well.</li>
+        <li>A project's <code>render</code> command runs without a shell, and only after the owner OKs it once for that project.</li>
+        <li>Telegram: the desk long-polls the Bot API (sends requests out), so no port is opened. Only the configured chat id is obeyed. Messages carry tool, target and line counts, never file contents unless the owner taps Show diff. Token and chat id live in <code>~/.product_desk/prefs.json</code>, never in a repo.</li>
+        <li>No accounts, no hosting, one user. Prefs and the session index live under <code>~/.product_desk/</code>, outside any repo. Playwright screenshots stay on disk, outside git.</li>
+      </ul>
+    </div>
+  </details>
+
+  <details>
+    <summary>Code sketches <span class="s">sketch, not final · full text in spec §4a</span></summary>
+    <div class="in">
+      <p><b>Message channel</b>: one interface, so Discord or Slack later is one new file.</p>
+      <div class="tw"><pre style="margin:0;padding:12px;font:13px/1.5 var(--mono)">class MessageChannel(Protocol):
+    async def send_approval(self, request: ApprovalRequest) -> None: ...
+    async def send_text(self, text: str) -> None: ...
+    def replies(self) -> AsyncIterator[ChannelReply]: ...   # owner's chat only</pre></div>
+      <p><b>First answer wins</b>: the page and every channel answer the same waiting request; a second answer is ignored; 600 s with no answer is a deny.</p>
+      <p><b>Git guard</b>: returns <code>permissionDecision: "ask"</code> for history- or remote-changing git commands.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>Files: 23 new, 3 changed <span class="s">full lists</span></summary>
+    <div class="in">
+      <p><b>New:</b> <code>pyproject.toml</code>, <code>product_desk/{__init__,__main__,app,config,prefs,projects,readers,navigator,documents,watcher,agent_session,permissions,transcripts,actions}.py</code>, <code>product_desk/channels/{__init__,base,telegram}.py</code>, <code>product_desk/static/{index.html,desk.js,desk.css}</code>, <code>examples/sim-bench.desk.yaml</code>, <code>scripts/desk.bat</code>.</p>
+      <p><b>Changed:</b> <code>README.md</code> (start commands), <code>CLAUDE.md</code> (lint and render section: start, test, e2e commands), <code>ROADMAP.md</code> (status).</p>
+    </div>
+  </details>
+</section>
+
+<!-- ============ L4 App designer ============ -->
+<section class="layer" id="app" role="tabpanel" aria-labelledby="t-app" hidden>
+  <div class="eyebrow">Layer 4 · App designer</div>
+  <p class="lead">One screen: a project switcher on top, three resizable panes below. The chat pane carries the states that need attention. Away from the PC, the same approvals arrive in Telegram. Try the clickable <a href="https://claude.ai/artifact/UGoWStn6pFAZ2cpCgaFT9i">UI mock</a> (PC, phone and Telegram screens) and leave likes, dislikes or questions on the <a href="https://claude.ai/artifact/Jh3wMrdWcbeAdhPJFvaN6m">feedback page</a>.</p>
+  <div class="diagram">
+    <svg viewBox="0 0 900 300" role="img" aria-label="Screen layout: top bar with project switcher showing a badge for another project with an approval waiting, and role buttons; navigator on the left, document in the middle, chat on the right with a pending approval card on top, which also went to Telegram, and the prompt box at the bottom.">
+      <rect x="10" y="10" width="880" height="280" rx="4" class="box"/>
+      <rect x="10" y="10" width="880" height="34" rx="4" class="box db"/><text x="24" y="32" class="t">Product Desk</text><text x="150" y="32">Project: sim-bench ▾</text><rect x="300" y="18" width="150" height="20" rx="10" class="box bad"/><text x="310" y="32" class="sm">product-desk · 1 waiting</text><text x="560" y="32" class="sm">Role: CEO · Eng · Architect · App · Product   ⚙ Layout</text>
+      <rect x="20" y="54" width="200" height="226" rx="2" class="box"/>
+      <text x="32" y="76" class="t">Roadmap</text><text x="32" y="98" class="sm">★ pinned items</text><text x="32" y="118">spec rows + status</text><text x="32" y="150" class="t">Issues (open)</text><text x="32" y="182" class="t">TODO (open)</text><text x="32" y="214" class="sm">from desk.yaml</text>
+      <rect x="230" y="54" width="380" height="226" rx="2" class="box"/>
+      <text x="242" y="76" class="t">spec · brief</text><text x="242" y="96" class="sm">brief · spec · tasks · updates · review</text>
+      <rect x="242" y="106" width="356" height="160" rx="2" class="box db"/><text x="254" y="130">Layer shown for the chosen role</text><text x="254" y="150" class="sm">refreshes when a file changes</text>
+      <rect x="620" y="54" width="260" height="226" rx="2" class="box"/>
+      <rect x="630" y="64" width="240" height="56" rx="2" class="box repo"/><text x="640" y="84" class="t">Approve edit?</text><text x="640" y="104" class="sm">Edit specs/.../spec.md   [Deny] [Approve]</text><text x="640" y="116" class="sm">also sent to Telegram · auto-deny 10 min</text>
+      <text x="632" y="142">Claude: drafting the plan…</text><text x="632" y="162" class="sm">✓ Read ROADMAP.md · ⟳ Edit spec.md</text>
+      <text x="632" y="200" class="sm">turn cost · context fill (estimate)</text>
+      <rect x="630" y="236" width="240" height="34" rx="2" class="box db"/><text x="640" y="258" class="sm">Ask Claude…            [Stop] [Send]</text>
+    </svg>
+  </div>
+  <details open>
+    <summary>States to design <span class="s">chat pane and switcher</span></summary>
+    <div class="in"><div class="tw"><table>
+      <thead><tr><th>State</th><th>What the owner sees</th><th>Req</th></tr></thead>
+      <tbody>
+      <tr><td>Idle</td><td>Prompt box, last turn's cost and context fill, labelled "estimate"</td><td class="n">R8</td></tr>
+      <tr><td>Streaming</td><td>Text as it is written; tool rows with running / done / failed</td><td class="n">R8</td></tr>
+      <tr><td>Waiting for approval</td><td>Card pinned on top with the exact command or file and Approve / Deny; the same request in Telegram; whichever answers first wins</td><td class="n">R9</td></tr>
+      <tr><td>Claude asks a question</td><td>The question with its options as buttons, answered on the page or in Telegram</td><td class="n">R9</td></tr>
+      <tr><td>Plan to approve</td><td>The plan text with Approve / Deny before Claude starts editing</td><td class="n">R9</td></tr>
+      <tr><td>Git change asked</td><td>An approval card for commit, push and the like, even when the project's rules allow them</td><td class="n">R13</td></tr>
+      <tr><td>Approval in another project</td><td>Badge on that project in the switcher</td><td class="n">R4</td></tr>
+      <tr><td>Render command first use</td><td>"Run this project's render command?" with the exact command, once per project</td><td class="n">R5</td></tr>
+      <tr><td>Stopped</td><td>"Stopped" marker; next prompt starts clean</td><td class="n">R10</td></tr>
+      <tr><td>Failed</td><td>Plain message and Retry; no stack trace</td><td class="n">R11</td></tr>
+      <tr><td>Bad desk.yaml</td><td>Message naming the file and the key; navigator falls back to defaults</td><td class="n">R2</td></tr>
+      <tr><td>Switched project</td><td>All three panes change; the other project's chat keeps its place</td><td class="n">R4</td></tr>
+      <tr><td>Document changed</td><td>Pane refreshes; a note if the change came from outside this session, or "changed during the turn" if a command changed it</td><td class="n">R6</td></tr>
+      </tbody></table></div></div>
+  </details>
+  <details>
+    <summary>On the phone: Telegram <span class="s">Stage 1; the full desk on a phone is decided after the week of use</span></summary>
+    <div class="in">
+      <div class="diagram">
+        <svg viewBox="0 0 640 230" role="img" aria-label="Telegram chat with the desk's bot: an approval message with Approve, Deny and Show diff buttons, a turn-done note, and the owner's /status and /ask commands with replies.">
+          <rect x="10" y="10" width="300" height="210" rx="10" class="box"/>
+          <text x="26" y="34" class="t">product-desk bot</text>
+          <rect x="26" y="46" width="250" height="44" rx="8" class="box db"/><text x="36" y="64">Approval needed · product-desk</text><text x="36" y="82" class="sm">create specs/001-desk-core/updates.md</text>
+          <rect x="26" y="96" width="78" height="26" rx="6" class="box repo"/><text x="40" y="114" class="sm">Approve</text>
+          <rect x="110" y="96" width="70" height="26" rx="6" class="box bad"/><text x="126" y="114" class="sm">Deny</text>
+          <rect x="186" y="96" width="90" height="26" rx="6" class="box"/><text x="198" y="114" class="sm">Show diff</text>
+          <rect x="26" y="132" width="250" height="26" rx="8" class="box db"/><text x="36" y="150" class="sm">Turn done · cost · context</text>
+          <rect x="166" y="166" width="110" height="22" rx="8" class="box"/><text x="176" y="182" class="sm">/status</text>
+          <rect x="26" y="192" width="250" height="22" rx="8" class="box db"/><text x="36" y="207" class="sm">product-desk idle · sim-bench 1 waiting</text>
+          <text x="340" y="40" class="t">What the bot does</text>
+          <text x="340" y="64" class="sm">· one message per approval, with buttons</text>
+          <text x="340" y="86" class="sm">· questions and plans, same buttons</text>
+          <text x="340" y="108" class="sm">· a short note when a turn ends</text>
+          <text x="340" y="130" class="sm">· /ask, /status, /stop from the owner</text>
+          <text x="340" y="152" class="sm">· ignores every other chat</text>
+          <text x="340" y="174" class="sm">· never sends file contents unless asked</text>
+          <text x="340" y="196" class="sm">· later channels: Discord, Slack</text>
+        </svg>
+      </div>
+    </div>
+  </details>
+</section>
+
+<!-- ============ L4 Product designer ============ -->
+<section class="layer" id="prod" role="tabpanel" aria-labelledby="t-prod" hidden>
+  <div class="eyebrow">Layer 4 · Product designer</div>
+  <p class="lead">One user: the owner, working on more than one project, sometimes away from the PC. Five flows matter.</p>
+  <details open>
+    <summary>Core flows <span class="s">5</span></summary>
+    <div class="in"><div class="tw"><table>
+      <thead><tr><th>Flow</th><th>Steps</th></tr></thead>
+      <tbody>
+      <tr><td>Add a project</td><td>Add folder → desk reads <code>.desk/desk.yaml</code> (or defaults) → navigator fills</td></tr>
+      <tr><td>Review a spec as an executive</td><td>Pick project → role CEO → click a spec → read layer 1 → decide in the chat</td></tr>
+      <tr><td>Draft a spec</td><td>Click "Draft spec" → describe it → watch progress → approve the file writes → the brief opens in the middle</td></tr>
+      <tr><td>Ship a change</td><td>Click "Push branch" → read the command → Approve (asked even if the project allows pushes) → result in the chat</td></tr>
+      <tr><td>Approve from the phone</td><td>Telegram message arrives → tap Approve or Deny → Claude continues; the page card closes too</td></tr>
+      </tbody></table></div></div>
+  </details>
+  <details>
+    <summary>What is configured where <span class="s">project vs owner</span></summary>
+    <div class="in"><div class="tw"><table>
+      <thead><tr><th>Setting</th><th>Lives in</th><th>Why there</th></tr></thead>
+      <tbody>
+      <tr><td>Navigator sources, render command, role anchors, actions</td><td><code>&lt;project&gt;/.desk/desk.yaml</code></td><td>belongs to the project; shared with anyone who clones it</td></tr>
+      <tr><td>Message channel (<code>"channel": {"kind": "telegram", ...}</code>), bot token, chat id</td><td><code>~/.product_desk/prefs.json</code></td><td>belongs to the owner; secrets never go in a repo</td></tr>
+      <tr><td>Project list, layout, default role, pinned items</td><td><code>~/.product_desk/prefs.json</code></td><td>the owner's own view</td></tr>
+      <tr><td>Render command OK, per project</td><td><code>~/.product_desk/prefs.json</code></td><td>the owner's trust decision, not the project's</td></tr>
+      </tbody></table></div></div>
+  </details>
+  <details>
+    <summary>What is cut <span class="s">non-goals</span></summary>
+    <div class="in"><ul>
+      <li>No cloud hosting; one user on one PC.</li>
+      <li>No phone layout in Stage 1: Telegram covers approvals away from the PC. The full desk on a phone (as a Telegram Mini App or over a private network) is decided after the week of use.</li>
+      <li>No WhatsApp: it needs the PC reachable from the internet.</li>
+      <li>No editing documents by hand in the page.</li>
+      <li>No replacement for GitHub reviews.</li>
+    </ul></div>
+  </details>
+  <details>
+    <summary>Product decisions needed <span class="s">6</span></summary>
+    <div class="in"><ul>
+      <li>Approve the spec, with the thin version first (option A), or the whole spec?</li>
+      <li>Sign-in and billing: are desk turns on the owner's subscription or an API key? Blocks W3.</li>
+      <li>Default actions on day one: draft spec, code review, render docs, push branch. Anything else?</li>
+      <li>Should the CEO role hide the chat and show documents full width?</li>
+      <li>Which second project proves the desk is generic?</li>
+      <li>Is the repo public or private once it gets a GitHub remote?</li>
+    </ul></div>
+  </details>
+</section>
+
+<footer>
+  <span><b>Sources:</b> <code>specs/001-desk-core/spec.md</code>, <code>tasks.md</code>, <code>updates.md</code> (as of 2026-11-28, review fixes applied) · <code>HANDOFF.md</code> · sim-bench spec-121 · Claude Agent SDK Python reference (code.claude.com/docs/en/agent-sdk/python), read 2026-11-27</span>
+  <span>Layers: L1 CEO is always shown. L2–L4 open one role at a time; each drills further down. Deep links: #eng #arch #app #prod #all.</span>
+</footer>
+</main>
+
+<script>
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll('.tabs button'));
+  var panels=['eng','arch','app','prod'];
+  var KEY='brief-desk001-tab';
+  function show(key){
+    tabs.forEach(function(b){b.setAttribute('aria-selected', b.id==='t-'+key ? 'true':'false');});
+    panels.forEach(function(k){document.getElementById(k).hidden = !(key==='all' || k===key);});
+    if(key==='all'){document.querySelectorAll('.layer details').forEach(function(d){d.open=true;});}
+    try{localStorage.setItem(KEY,key);}catch(e){}
+  }
+  tabs.forEach(function(b){b.addEventListener('click',function(){show(b.id.slice(2));});});
+  var start='eng';
+  var h=(location.hash||'').slice(1);
+  if(['eng','arch','app','prod','all'].indexOf(h)>=0){start=h;}
+  else{try{var s=localStorage.getItem(KEY);if(s&&s!=='all')start=s;}catch(e){}}
+  show(start);
+})();
+</script>

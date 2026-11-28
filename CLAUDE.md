@@ -1,0 +1,63 @@
+# CLAUDE.md
+
+Rules for Claude Code in this repo. Full context for new sessions: `HANDOFF.md`, then `ROADMAP.md`.
+
+## On start
+1. Read `ROADMAP.md` (stages, gates, every spec).
+2. Read the active spec's `updates.md` (newest entry first).
+
+## Spec before code (mandatory)
+- No code without `specs/NNN-<name>/spec.md` + `tasks.md` + `brief.html`, approved by the owner. Skip only on an explicit "just do it".
+- Every spec dir has `updates.md`: dated log, newest first, with a "How it was verified" table (claim → evidence).
+- Status: `Draft` → `In Progress` → `Code Review` → `Implemented`. No `Implemented` without `REVIEW.md` (no High findings) and an updates.md entry naming the evidence.
+- Every new spec gets a row in `ROADMAP.md`'s Specs table.
+- Mark open questions `[NEEDS CLARIFICATION]`; resolve them before code.
+
+## PRD format: spec.md has eight sections, in order
+1. Objective, max 3 lines.
+2. Requirements, max 15 rows: `# | Status | Requirement | How we know it works`; each check names a test (`tests/x.py::test_y`) or a real result ("real: ..."). Then a Definition of done.
+3. Plan: mermaid flowchart; each step names its modules and ends on a check node naming requirement ids.
+3a. `## 3a. Architecture`: mermaid flowchart of the planned components, processes and data flow: what talks to what, over which channel (HTTP, WebSocket, subprocess, files, external API).
+4. Class diagram: mermaid, `direction TB`; green new `fill:#E3F3E5,stroke:#3E8A4B`, amber changed `fill:#FFF1D6,stroke:#C98A1B`; ✚ / ✎ / ✖ before each member; `<<page>>` / `<<API>>` stereotypes.
+4a. `## 4a. Code sketches`: 2-4 short snippets of planned key signatures or logic, each labelled "sketch, not final"; Python with type hints.
+5. New files: `File | Class | Responsibility | Methods | Attributes | Status`.
+6. Modified files: `File | Class / function | Today | After this spec | Req | Status`.
+
+The "3a / 4a" numbering keeps sim-bench's `prd_lint.py` passing (it checks only sections 1-6; keep the
+architecture flowchart out of section 4, whose mermaid blocks it lints as class diagrams).
+Then decisions, risks, non-goals. Colour = type of change only; progress = ● done · ◐ partly · ○ planned.
+
+## Personas
+- Persona files live in `.claude/agents/`: `ceo`, `eng-lead` (L2), `architect` (L3), `app-designer` (L4), `product-designer` (L4); each owns its brief layer.
+- Ask one with "ask the architect about X"; it reads only and answers with a verdict (Like / Concerns / Block), likes, concerns + fixes, questions.
+
+## Code review
+- `/code-review` per `docs/CODE_REVIEW_CHECKLIST.md` → `specs/NNN-<name>/REVIEW.md` (parts 1-3 + Part 4 persona views); any `fail` blocks `Implemented`.
+
+## Layered brief (brief.html)
+Interactive page per spec: CEO layer always visible (status chips, what / why, dated timeline, recommendation + 2-3 option cards, 3-4 key numbers); role tabs L2 head of SW engineering, L3 architect, L4 app designer, L4 product designer, deep links `#eng #arch #app #prod #all`; nested `<details>`; inline SVG inside tabs (not mermaid); no photos, no base64. Keep it in step with spec.md.
+
+## Lint and render (sim-bench's tools until this repo has its own)
+```bash
+D:/sim-bench/.venv/Scripts/python D:/sim-bench-117/scripts/md2html.py <abs path to .md> [more.md ...]
+D:/sim-bench/.venv/Scripts/python D:/sim-bench-117/scripts/prd_lint.py <abs path to spec.md> --render
+```
+- Always pass absolute paths. The `.html` next to a `.md` is generated; never hand-edit it.
+- `prd_lint.py` checks file tables against `D:/sim-bench-117`, not this repo; see spec-001 `updates.md` for the
+  call that lints against this repo's root.
+
+## Code
+- Python 3.10+, type hints, full imports (no relative), logging over prints. Package: `product_desk`.
+- Venv at `.venv/` (Python 3.13): always `.venv/Scripts/python`, never bare `python`.
+- Start: `scripts/desk.bat [project]` (entry `product_desk/__main__.py`, app `product_desk/app.py`). Tests: `.venv/Scripts/python -m pytest -q`.
+- Tests must run on Windows; ASCII-only CLI output. No feature without a test.
+- Nothing project-specific in `product_desk/`; it belongs in the project's `.desk/desk.yaml`.
+- Local only: bind `127.0.0.1`; never `bypassPermissions`.
+
+## After every change
+Append to `CHANGES_LOG.md`: date, tag ([FEATURE]/[BUGFIX]/[REFACTOR]/[DOCS]/[TEST]/[CONFIG]/[PERF]), files, change, reason.
+
+## Talking to the owner
+- Responses ≤150 lines; longer goes in a file and gets linked.
+- Plain words; define any jargon in one clause. Diagrams over prose. Lead with the answer.
+- Propose, don't act: no commits, pushes or GitHub remote without the owner's explicit say.

@@ -1,0 +1,32 @@
+# spec-002 — Tasks
+
+**Spec:** [spec.md](spec.html) · **Status:** Draft 2026-11-28, awaiting owner approval · **Depends on:** spec-001 W3
+
+Rough size (estimate, not measured): about 3-4 days.
+
+## Design notes
+- **D1:** personas are subagent files; the desk only picks which one and adds the target to the prompt.
+- **D2:** feedback.md is append-only markdown with one `###` heading per entry, so it diffs cleanly and the agent can read it.
+- **D3:** the review parser reads sim-bench's REVIEW.md tables (`# | Finding | Evidence | Status`); test fixtures copy a real one.
+
+## W1 — Personas (~1 day)
+- [ ] T1.1 Five default persona files in `product_desk/personas/` (start from this repo's `.claude/agents/*.md`) — R1
+- [ ] T1.2 `PersonaRegistry` (project override first) and `personas:` in `DeskConfig` — R2
+- [ ] T1.3 `PersonaService.ask` / `ask_all` with cost cap; Ask menu in the page — R3 R4
+- [ ] T1.4 Tests `tests/test_personas.py`, persona cases in `tests/test_config.py` — R1-R4
+
+## W2 — Feedback (~1 day)
+- [ ] T2.1 `FeedbackStore` in `product_desk/feedback.py` — R6
+- [ ] T2.2 Like / Dislike / Question buttons on sections, mock regions, findings — R5
+- [ ] T2.3 Question → persona answer appended; `feedback` reader for the navigator; revise prompt names feedback.md — R7 R8
+- [ ] T2.4 Tests `tests/test_feedback.py`, feedback case in `tests/test_readers.py`; Playwright `tests/e2e/test_feedback_e2e.py` — R5-R8
+
+## W3 — Code review (~1 day)
+- [ ] T3.1 Check `docs/CODE_REVIEW_CHECKLIST.md` and `.claude/commands/code-review.md` against sim-bench's — R14
+- [ ] T3.2 `ReviewService`: run, parse findings, decide, Implemented gate — R9-R12
+- [ ] T3.3 `PrdChecker` for the eight sections — R13
+- [ ] T3.4 Tests `tests/test_review.py`, `tests/test_prd_check.py`, `tests/test_repo_docs.py` — R9-R14
+
+## W4 — Close-out (~½ day)
+- [ ] T4.1 `personas:` in `examples/sim-bench.desk.yaml`; real check on sim-bench — R15
+- [ ] T4.2 brief.html for spec-002; `/code-review` → REVIEW.md; ROADMAP update — R15

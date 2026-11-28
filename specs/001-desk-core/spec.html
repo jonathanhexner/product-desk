@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>spec</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  /* Stylesheet for generated HTML views of Markdown docs (scripts/md2html.py).
+     Palette matches the Albumify HTML docs (specs/106 plan/architecture). */
+  :root{
+    --ground:#F5F0E7; --surface:#FFFFFF; --surface-2:#FBF6EC; --line:#E4DACB;
+    --ink:#1B1714; --ink-dim:#4A4239; --muted:#766B5C; --accent:#A96E12; --eng:#2A7288;
+    --good:#3E7A46; --warn:#B0791B; --crit:#B25B3C;
+    --sans:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+      --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+      --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+    --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+    --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  /* override pandoc's default template (max-width:36em, side padding) */
+  body{margin:0;max-width:none;background:var(--ground);color:var(--ink);font-family:var(--sans);line-height:1.6;
+    -webkit-font-smoothing:antialiased;padding:0 16px;font-size:16px;}
+  header#title-block-header{display:none;}
+  .md-wrap{max-width:960px;margin:0 auto;padding:40px 0 80px;}
+  .md-banner{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted);border:1px solid var(--line);background:var(--surface-2);border-radius:8px;
+    padding:8px 12px;margin-bottom:28px;}
+  .md-banner a{color:var(--accent);}
+  h1,h2,h3,h4{letter-spacing:-0.02em;font-weight:800;line-height:1.15;margin:1.6em 0 .5em;}
+  h1{font-size:clamp(28px,4.5vw,44px);margin-top:0;}
+  h2{font-size:clamp(20px,2.6vw,28px);padding-bottom:.25em;border-bottom:1px solid var(--line);}
+  h3{font-size:18px;}
+  h4{font-size:15px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--accent);}
+  p,li{color:var(--ink);}
+  a{color:var(--accent);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  code{font-family:var(--mono);font-size:.88em;background:var(--surface-2);border:1px solid var(--line);
+    border-radius:4px;padding:1px 5px;}
+  pre{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;
+    overflow-x:auto;font-size:13px;line-height:1.5;}
+  pre code{background:none;border:0;padding:0;}
+  blockquote{margin:1em 0;padding:8px 18px;border-left:3px solid var(--accent);background:var(--surface-2);
+    color:var(--ink-dim);border-radius:0 8px 8px 0;}
+  hr{border:0;border-top:1px solid var(--line);margin:2.2em 0;}
+  .table-wrap,table{max-width:100%;}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:1.2em 0;table-layout:auto;}
+  td,th{overflow-wrap:anywhere;}
+  td code{white-space:normal;overflow-wrap:anywhere;}
+  thead th{text-align:left;font-family:var(--mono);font-size:12px;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--muted);border-bottom:2px solid var(--line);padding:8px 10px;background:var(--surface-2);}
+  td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+  tbody tr:nth-child(even) td{background:var(--surface);}
+  input[type=checkbox]{accent-color:var(--accent);margin-right:6px;}
+  nav#TOC{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 20px;margin:0 0 32px;}
+  nav#TOC ul{margin:0;padding-left:18px;}
+  nav#TOC li{font-size:14px;margin:3px 0;}
+  img{max-width:100%;}
+  strong{color:var(--ink);}
+  /* PRD change marking (WORKFLOW.md, 2026-10-23). Hue = type of change only: NEW green, CHANGED amber,
+     EXISTING grey, REMOVED red. Progress never uses hue: "●" done, "○" planned, "◐" partly done. */
+  :root{--new-fg:#1F6B2E;--new-bg:#E3F3E5;--new-bd:#8CC497;--chg-fg:#7A4A00;--chg-bg:#FFF1D6;--chg-bd:#E2B866;
+    --same-fg:#5A5248;--same-bg:#F1EEE9;--same-bd:#CFC6B8;--del-fg:#8E2F1C;--del-bg:#FBE4DE;--del-bd:#E3A08F;--card:#FFFFFF}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;
+    --chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;--same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;
+    --del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}}
+  :root[data-theme="dark"]{--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;--chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;
+    --same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;--del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.04em;line-height:1.5;
+    padding:0 6px;border-radius:3px;border:1px solid;white-space:nowrap;vertical-align:1px}
+  .tag.new{color:var(--new-fg);background:var(--new-bg);border-color:var(--new-bd)}
+  .tag.chg{color:var(--chg-fg);background:var(--chg-bg);border-color:var(--chg-bd)}
+  .tag.same{color:var(--same-fg);background:var(--same-bg);border-color:var(--same-bd)}
+  .tag.del{color:var(--del-fg);background:var(--del-bg);border-color:var(--del-bd)}
+  mark{background:#FFE9A8;color:#1B1714;padding:1px 3px;border-radius:2px}
+  .legend{font-size:13px;color:var(--ink-dim);margin:.4em 0 1.2em}
+  td:first-child{white-space:nowrap}
+  /* diagrams sit on a paper card in both themes: mermaid fills are light-theme colours */
+  div.mermaid{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin:1.2em 0;overflow-x:auto;text-align:center}
+  /* wide tables and diagrams break out of the 960px prose column (up to 1240px), centred */
+  .md-wrap > table, div.mermaid{width:min(1240px,calc(100vw - 32px));max-width:none;position:relative;left:50%;transform:translateX(-50%);box-sizing:border-box}
+
+  </style>
+</head>
+<body>
+<div class="md-banner">Generated from <a href="spec.md">spec.md</a> by scripts/md2html.py &middot; do not edit this HTML by hand</div><div class="md-wrap">
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a
+href="#spec-001--desk-core-product-development-for-any-project-from-a-local-web-page"
+id="toc-spec-001--desk-core-product-development-for-any-project-from-a-local-web-page">spec-001
+— Desk core: product development for any project from a local web
+page</a>
+<ul>
+<li><a href="#1-objective" id="toc-1-objective">1. Objective</a></li>
+<li><a href="#2-requirements" id="toc-2-requirements">2.
+Requirements</a></li>
+<li><a href="#3-plan" id="toc-3-plan">3. Plan</a></li>
+<li><a href="#3a-architecture" id="toc-3a-architecture">3a.
+Architecture</a></li>
+<li><a href="#4-class-diagram" id="toc-4-class-diagram">4. Class
+diagram</a></li>
+<li><a href="#4a-code-sketches" id="toc-4a-code-sketches">4a. Code
+sketches</a></li>
+<li><a href="#5-new-files" id="toc-5-new-files">5. New files</a></li>
+<li><a href="#6-modified-files" id="toc-6-modified-files">6. Modified
+files</a></li>
+<li><a href="#decisions-risks-non-goals"
+id="toc-decisions-risks-non-goals">Decisions, risks, non-goals</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1
+id="spec-001--desk-core-product-development-for-any-project-from-a-local-web-page">spec-001
+— Desk core: product development for any project from a local web
+page</h1>
+<p><strong>Status:</strong> In Progress (approved 2026-11-28; W1 done) ·
+<strong>Created:</strong> 2026-11-27 · <strong>Roadmap:</strong> Stage 1
+(thin desk, W1-W3) then Stage 2 (full desk, W4-W7) ·
+<strong>Brief:</strong> <a href="brief.html">brief.html</a> ·
+<strong>Origin:</strong> sim-bench spec-121, made generic (owner
+decision 2026-11-27) · <strong>UI mock:</strong> <a
+href="https://claude.ai/artifact/UGoWStn6pFAZ2cpCgaFT9i">canvas</a>
+(private, 2026-11-28)</p>
+<p class="legend">Colour = type of change: <span class="tag new">NEW</span> <span class="tag chg">CHANGED</span> <span class="tag del">REMOVED</span>. Progress = ● done · ◐ partly done · ○ planned. In the class diagram: ✚ new member · ✎ changed · ✖ removed · unmarked = unchanged.</p>
+
+<h2 id="1-objective">1. Objective</h2>
+<p>The owner picks a project and works on it from one browser page:
+navigator (roadmap, specs, issues, TODO) on the left, the document (PRD,
+brief, diagrams) in the middle, chat with Claude on the right. The chat
+is the same Claude Code agent as the terminal, run through the Claude
+Agent SDK in that project's folder with its CLAUDE.md, skills and
+permission rules; one <code>.desk/desk.yaml</code> per project says what
+to show. Thin first (W1-W3: navigator, live documents, chat with
+approvals), then sessions, actions, layouts and roles. Why now: the
+owner asked to replace the terminal (2026-11-27).</p>
+<h2 id="2-requirements">2. Requirements</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Status</th>
+<th>Requirement</th>
+<th>How we know it works</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1</td>
+<td>●</td>
+<td>One command (<code>python -m product_desk [project]</code>) starts
+the desk on <code>127.0.0.1</code>; requests from any other address,
+with a foreign <code>Origin</code> or a wrong <code>Host</code> get 403,
+so other web pages in the owner's browser can't drive it; the WebSocket
+also needs a random per-launch token from the page URL</td>
+<td><code>tests/test_app.py::test_rejects_non_local_client</code>,
+<code>::test_foreign_origin_rejected</code>,
+<code>::test_ws_without_token_rejected</code>; real:
+<code>scripts/desk.bat</code> opens the page</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>●</td>
+<td><code>&lt;project&gt;/.desk/desk.yaml</code> is read and checked
+against a schema; a bad file gives a plain error naming the file and the
+key; no file means defaults (README + <code>specs/*/spec.md</code>)</td>
+<td><code>tests/test_config.py::test_bad_key_is_named</code>,
+<code>::test_missing_config_uses_defaults</code></td>
+</tr>
+<tr>
+<td>R3</td>
+<td>●</td>
+<td>Four navigator readers: <code>md_table</code> (one table of a
+markdown file), <code>checkboxes</code> (open <code>[ ]</code> items),
+<code>md_headings</code> (headings, optional <code>open</code> filter),
+<code>spec_glob</code> (<code>specs/*/spec.md</code> with its Status
+line)</td>
+<td><code>tests/test_readers.py</code> (one test per reader on
+<code>tests/fixtures/sample_project/</code>)</td>
+</tr>
+<tr>
+<td>R4</td>
+<td>◐</td>
+<td>Project switcher: the owner adds projects by folder; switching
+changes navigator, documents and chat; each project has its own agent
+session and they never mix; a project with an approval waiting shows a
+badge in the switcher</td>
+<td><code>tests/test_projects.py::test_switch_keeps_sessions_apart</code>,
+<code>::test_pending_badge_other_project</code></td>
+</tr>
+<tr>
+<td>R5</td>
+<td>○</td>
+<td>The document pane shows <code>.html</code> as is and
+<code>.md</code> through the project's <code>render</code> command when
+set, else in-browser markdown with mermaid; a stale <code>.md</code> is
+rendered before it is shown; the render command runs without a shell and
+only after the owner OKs it once per project</td>
+<td><code>tests/test_documents.py::test_stale_markdown_uses_render_command</code>,
+<code>::test_markdown_without_render_command</code>,
+<code>::test_render_needs_first_use_ok</code></td>
+</tr>
+<tr>
+<td>R6</td>
+<td>○</td>
+<td>A file changed on disk refreshes the open document and navigator
+within 3 s; a change this session did not make is flagged (files the
+agent's Edit / Write tools touched count as its own; files changed
+during a Bash call show as "changed during the turn")</td>
+<td><code>tests/test_watcher.py::test_change_reported_within_3s</code>,
+<code>::test_bash_change_marked_during_turn</code>; Playwright
+<code>tests/e2e/test_desk_e2e.py::test_doc_refreshes_after_edit</code>
+(added in W6)</td>
+</tr>
+<tr>
+<td>R7</td>
+<td>○</td>
+<td>The agent runs with <code>cwd</code> = the selected project and user
++ project + local settings loaded, so the owner's own skills and rules
+plus that project's CLAUDE.md, skills and slash commands work as in the
+CLI</td>
+<td><code>tests/test_agent_session.py::test_options_use_project</code>;
+real: ask "what does CLAUDE.md say first?" in two projects, get two
+different answers</td>
+</tr>
+<tr>
+<td>R8</td>
+<td>○</td>
+<td>Replies stream as they are written; each tool call shows name,
+target and running / done / failed; each turn ends with its cost
+(<code>ResultMessage.total_cost_usd</code>) and an estimated context
+fill (usage tokens / the model's window, labelled "estimate")</td>
+<td><code>tests/test_agent_session.py::test_events_from_fake_client</code>,
+<code>::test_turn_summary_has_cost</code></td>
+</tr>
+<tr>
+<td>R9</td>
+<td>○</td>
+<td>Every tool call the CLI would ask about shows Approve / Deny on the
+page and, when a message channel is set up in prefs, in the owner's chat
+through the <code>MessageChannel</code> interface, Telegram the first
+one (buttons; the first answer wins; other chats are ignored); questions
+the agent asks (<code>AskUserQuestion</code>) show their options and
+plan approvals (<code>ExitPlanMode</code>) show the plan, answered the
+same way; no answer in 10 min means deny; the desk refuses
+<code>bypassPermissions</code> from config or prefs</td>
+<td><code>tests/test_permissions.py::test_timeout_denies</code>,
+<code>::test_bypass_mode_refused</code>,
+<code>::test_question_shows_options</code>,
+<code>::test_plan_approval</code>;
+<code>tests/test_channels.py::test_first_answer_wins</code> (fake
+channel), <code>tests/test_telegram.py::test_other_chat_ignored</code>;
+real: approve one edit from the phone</td>
+</tr>
+<tr>
+<td>R10</td>
+<td>○</td>
+<td>Stop interrupts the running turn; the next prompt never shows the
+stopped turn's output</td>
+<td><code>tests/test_agent_session.py::test_interrupt_drains_old_output</code></td>
+</tr>
+<tr>
+<td>R11</td>
+<td>○</td>
+<td>Failures are plain messages with Retry: agent fails to start,
+sign-in missing, agent process dies mid-turn, project folder gone; no
+stack traces on the page</td>
+<td><code>tests/test_app.py::test_agent_start_failure_message</code>,
+<code>::test_missing_project_message</code></td>
+</tr>
+<tr>
+<td>R12</td>
+<td>○</td>
+<td>Sessions are listed per project (an index: id, title, date; the SDK
+keeps the transcripts); after a restart the owner can list, open and
+continue one through the SDK's <code>resume</code></td>
+<td><code>tests/test_transcripts.py::test_resume_after_restart</code>;
+real: restart the desk, continue a session</td>
+</tr>
+<tr>
+<td>R13</td>
+<td>○</td>
+<td>One-click actions come from <code>desk.yaml</code>
+(<code>label</code>, <code>prompt</code> with <code>{input}</code>); an
+action with <code>needs_approval</code> asks once on the page before its
+prompt is sent; git commands that change history or remotes (commit,
+push, merge, rebase, reset, tag, branch -d) always go through Approve /
+Deny, even when the project's rules allow them, through a
+<code>PreToolUse</code> hook that answers "ask"</td>
+<td><code>tests/test_actions.py::test_input_is_substituted</code>,
+<code>::test_needs_approval_asks_first</code>;
+<code>tests/test_permissions.py::test_git_push_asks_even_if_allowed</code></td>
+</tr>
+<tr>
+<td>R14</td>
+<td>○</td>
+<td>Layout per owner: panes shown or hidden and their widths, default
+role, pinned items, saved in <code>~/.product_desk/prefs.json</code>;
+picking a role opens every brief at that role's anchor from
+<code>roles</code></td>
+<td><code>tests/test_prefs.py::test_prefs_roundtrip</code>; Playwright
+<code>tests/e2e/test_desk_e2e.py::test_role_opens_brief_layer</code></td>
+</tr>
+<tr>
+<td>R15</td>
+<td>○</td>
+<td>Generic: sim-bench and a second project both work with only a
+<code>desk.yaml</code> each, no project names in
+<code>product_desk/</code>; full suite green on Windows</td>
+<td><code>tests/test_generic.py::test_no_project_names_in_package</code>;
+real: both projects open, navigate and chat</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Definition of done:</strong> every row ● with evidence in
+updates.md; <code>/code-review</code> → REVIEW.md with no High finding;
+<code>prd_lint.py</code> passes; brief.html agrees with this spec.</p>
+<h2 id="3-plan">3. Plan</h2>
+<p>W1-W3 are the thin version (Stage 1). The owner uses it for a week
+before W4-W7 start.</p>
+<pre class="mermaid"><code>flowchart TD
+  S1[&quot;&lt;b&gt;● W1 Server, config, readers, project switcher&lt;/b&gt;&lt;br/&gt;&lt;i&gt;product_desk/app.py, config.py, prefs.py, projects.py, readers.py, navigator.py; pyproject.toml&lt;/i&gt;&quot;] --&gt; C1{{&quot;check R1 R2 R3 R4&quot;}}
+  C1 --&gt; S2[&quot;&lt;b&gt;○ W2 Document pane + file watcher&lt;/b&gt;&lt;br/&gt;&lt;i&gt;product_desk/documents.py, watcher.py; static/index.html&lt;/i&gt;&quot;] --&gt; C2{{&quot;check R5 R6&quot;}}
+  C2 --&gt; S3[&quot;&lt;b&gt;○ W3 Chat, approvals (page + Telegram), stop&lt;/b&gt;&lt;br/&gt;&lt;i&gt;product_desk/agent_session.py, permissions.py, channels/base.py, channels/telegram.py; static/desk.js; claude-agent-sdk&lt;/i&gt;&quot;] --&gt; C3{{&quot;check R7 R8 R9 R10 R11&quot;}}
+  C3 --&gt; G1{{&quot;Stage 1 gate: owner uses the thin desk for a week&quot;}}
+  G1 --&gt; S4[&quot;&lt;b&gt;○ W4 Sessions&lt;/b&gt;&lt;br/&gt;&lt;i&gt;product_desk/transcripts.py&lt;/i&gt;&quot;] --&gt; C4{{&quot;check R12&quot;}}
+  C4 --&gt; S5[&quot;&lt;b&gt;○ W5 Actions&lt;/b&gt;&lt;br/&gt;&lt;i&gt;product_desk/actions.py&lt;/i&gt;&quot;] --&gt; C5{{&quot;check R13&quot;}}
+  C5 --&gt; S6[&quot;&lt;b&gt;○ W6 Layouts and roles&lt;/b&gt;&lt;br/&gt;&lt;i&gt;prefs.py, static/desk.js, desk.css&lt;/i&gt;&quot;] --&gt; C6{{&quot;check R14&quot;}}
+  C6 --&gt; S7[&quot;&lt;b&gt;○ W7 Second project + close-out&lt;/b&gt;&lt;br/&gt;&lt;i&gt;examples/*.desk.yaml, Playwright e2e, /code-review&lt;/i&gt;&quot;] --&gt; C7{{&quot;check R15&quot;}}
+  classDef todo fill:#FFFFFF,stroke:#A89F92,stroke-width:1px,stroke-dasharray:5 4,color:#4A4239
+  classDef check fill:#F7F4EE,stroke:#A89F92,color:#1B1714
+  classDef done fill:#E3F3E5,stroke:#3E8A4B,color:#1B1714
+  class S1 done
+  class S2,S3,S4,S5,S6,S7 todo
+  class C1,C2,C3,C4,C5,C6,C7,G1 check</code></pre>
+<h2 id="3a-architecture">3a. Architecture</h2>
+<p>One Python process on the owner's PC. Arrows are calls or messages;
+dashed arrows leave the PC.</p>
+<pre class="mermaid"><code>flowchart LR
+  Page[&quot;Browser page&lt;br/&gt;&lt;i&gt;static/index.html, desk.js&lt;/i&gt;&quot;] &lt;--&gt;|&quot;HTTP + WebSocket&lt;br/&gt;127.0.0.1 only&quot;| App[&quot;FastAPI app&lt;br/&gt;&lt;i&gt;app.py&lt;/i&gt;&quot;]
+  App --&gt; Reg[&quot;ProjectRegistry&lt;br/&gt;&lt;i&gt;projects.py&lt;/i&gt;&quot;]
+  Reg --&gt; Sess[&quot;AgentSession (one per project)&lt;br/&gt;&lt;i&gt;agent_session.py&lt;/i&gt;&quot;]
+  Sess --&gt; SDK[&quot;claude-agent-sdk&lt;br/&gt;ClaudeSDKClient&quot;]
+  SDK --&gt; CLI[&quot;Claude Code CLI subprocess&lt;br/&gt;cwd = project folder&quot;]
+  CLI --&gt;|&quot;can_use_tool&quot;| Broker[&quot;PermissionBroker&lt;br/&gt;&lt;i&gt;permissions.py&lt;/i&gt;&quot;]
+  Broker &lt;--&gt;|&quot;approval card / answer&quot;| App
+  Broker &lt;--&gt; Chan[&quot;MessageChannel interface&lt;br/&gt;&lt;i&gt;channels/base.py&lt;/i&gt;&quot;]
+  Chan --&gt; TG[&quot;TelegramChannel (first)&lt;br/&gt;&lt;i&gt;channels/telegram.py&lt;/i&gt;&quot;]
+  TG -.-&gt;|&quot;outbound HTTPS, long-poll&quot;| TGAPI[&quot;Telegram Bot API&quot;]
+  Chan -.-&gt;|&quot;later, one file each&quot;| Later[&quot;DiscordChannel / SlackChannel&quot;]
+  Watch[&quot;FileWatcher&lt;br/&gt;&lt;i&gt;watcher.py&lt;/i&gt;&quot;] --&gt;|&quot;file changes&quot;| App
+  App --&gt; Docs[&quot;DocumentService&lt;br/&gt;&lt;i&gt;documents.py&lt;/i&gt;&quot;]
+  Docs --&gt; Render[&quot;render subprocess&lt;br/&gt;(project&#39;s render command)&quot;]
+  Reg --&gt; Prefs[(&quot;~/.product_desk/&lt;br/&gt;prefs.json, sessions/&quot;)]
+  Reg --&gt; Cfg[(&quot;project/.desk/desk.yaml&quot;)]</code></pre>
+<h2 id="4-class-diagram">4. Class diagram</h2>
+<p>All classes are new (this is a new repo).
+<code>ClaudeSDKClient</code> is the Agent SDK's client, shown for
+context.</p>
+<pre class="mermaid"><code>classDiagram
+  direction TB
+  class DeskRoutes {
+    &lt;&lt;API&gt;&gt;
+    ✚ GET /api/projects
+    ✚ POST /api/projects
+    ✚ GET /api/nav
+    ✚ GET /api/doc
+    ✚ GET /api/sessions
+    ✚ PUT /api/prefs
+    ✚ POST /api/actions/:id
+    ✚ WS /ws/:project  chat, approve, deny, stop, file changes
+  }
+  class DeskPage {
+    &lt;&lt;page&gt;&gt;
+    ✚ project switcher
+    ✚ navigator pane
+    ✚ document pane
+    ✚ chat pane
+  }
+  class DeskConfig {
+    ✚ name: str
+    ✚ navigator: List~NavSource~
+    ✚ render: str
+    ✚ roles: Dict
+    ✚ actions: List~ActionSpec~
+    ✚ load(project_root) DeskConfig
+  }
+  class Prefs {
+    ✚ path: Path
+    ✚ projects: List~Path~
+    ✚ layout: Dict
+    ✚ load() Prefs
+    ✚ save()
+  }
+  class ProjectRegistry {
+    ✚ prefs: Prefs
+    ✚ add(path) Project
+    ✚ select(project_id) Project
+    ✚ session_for(project_id) AgentSession
+  }
+  class NavigatorIndex {
+    ✚ config: DeskConfig
+    ✚ build(project_root) NavResult
+  }
+  class Reader {
+    ✚ name: str
+    ✚ read(project_root, source) List~NavItem~
+  }
+  class NavSource {
+    ✚ title: str
+    ✚ reader: str
+    ✚ file: str
+  }
+  class ActionSpec {
+    ✚ label: str
+    ✚ prompt: str
+    ✚ needs_approval: bool
+  }
+  class NavItem {
+    ✚ label: str
+    ✚ path: str
+    ✚ status: str
+  }
+  class MdTableReader {
+    ✚ read(project_root, source) List~NavItem~
+  }
+  class CheckboxReader {
+    ✚ read(project_root, source) List~NavItem~
+  }
+  class MdHeadingsReader {
+    ✚ read(project_root, source) List~NavItem~
+  }
+  class SpecGlobReader {
+    ✚ read(project_root, source) List~NavItem~
+  }
+  class DocumentService {
+    ✚ render_cmd: str
+    ✚ document(path) Path
+    ✚ ensure_fresh(md_path) Path
+  }
+  class FileWatcher {
+    ✚ roots: List~Path~
+    ✚ changes() List~Change~
+    ✚ mark_own(path)
+  }
+  class AgentSession {
+    ✚ project_root: Path
+    ✚ session_id: str
+    ✚ start(resume)
+    ✚ send(prompt)
+    ✚ events() AsyncIterator
+    ✚ interrupt()
+  }
+  class PermissionBroker {
+    ✚ timeout_s: int
+    ✚ ask(tool_name, input_data, context) PermissionResult
+    ✚ answer(request_id, allow, message)
+    ✚ pending() List
+    ✚ git_guard(input_data, tool_use_id, context) dict
+  }
+  class MessageChannel {
+    &lt;&lt;interface&gt;&gt;
+    ✚ send_approval(request) None
+    ✚ send_text(text) None
+    ✚ replies() AsyncIterator~ChannelReply~
+  }
+  class TelegramChannel {
+    ✚ chat_id: int
+    ✚ send_approval(request) None
+    ✚ send_text(text) None
+    ✚ replies() AsyncIterator~ChannelReply~
+  }
+  class TranscriptStore {
+    ✚ root: Path
+    ✚ add(project_id, session_id, title)
+    ✚ sessions(project_id) List
+  }
+  class ActionRunner {
+    ✚ actions: List~ActionSpec~
+    ✚ run(action_id, user_input)
+  }
+  class ClaudeSDKClient {
+    &lt;&lt;external API&gt;&gt;
+    connect
+    query
+    receive_response
+    interrupt
+  }
+  DeskPage --&gt; DeskRoutes
+  DeskRoutes --&gt; ProjectRegistry
+  DeskRoutes --&gt; NavigatorIndex
+  DeskRoutes --&gt; DocumentService
+  DeskRoutes --&gt; FileWatcher
+  DeskRoutes --&gt; ActionRunner
+  ProjectRegistry --&gt; Prefs
+  ProjectRegistry --&gt; DeskConfig
+  ProjectRegistry --&gt; AgentSession
+  NavigatorIndex --&gt; Reader
+  MdTableReader --|&gt; Reader
+  CheckboxReader --|&gt; Reader
+  MdHeadingsReader --|&gt; Reader
+  SpecGlobReader --|&gt; Reader
+  Reader --&gt; NavItem
+  DeskConfig --&gt; NavSource
+  DeskConfig --&gt; ActionSpec
+  AgentSession --&gt; ClaudeSDKClient
+  AgentSession --&gt; PermissionBroker
+  AgentSession --&gt; TranscriptStore
+  PermissionBroker --&gt; MessageChannel
+  TelegramChannel ..|&gt; MessageChannel
+  ActionRunner --&gt; AgentSession
+  style DeskRoutes fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style DeskPage fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style DeskConfig fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style Prefs fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style ProjectRegistry fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style NavigatorIndex fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style Reader fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style NavSource fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style ActionSpec fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style NavItem fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style MdTableReader fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style CheckboxReader fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style MdHeadingsReader fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style SpecGlobReader fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style DocumentService fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style FileWatcher fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style AgentSession fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style PermissionBroker fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style MessageChannel fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style TelegramChannel fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style TranscriptStore fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style ActionRunner fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style ClaudeSDKClient fill:#F1F1EF,stroke:#A89F92,stroke-width:1px</code></pre>
+<p><code>Reader</code> is the shared shape of the four readers; they
+differ only in <code>read</code>. Approve / Deny and Stop travel over
+the project's WebSocket, not separate routes.
+<code>ClaudeSDKClient</code> methods are from the SDK's Python reference
+(code.claude.com/docs/en/agent-sdk/python, read 2026-11-27).</p>
+<h2 id="4a-code-sketches">4a. Code sketches</h2>
+<p>Sketch, not final: these show the intended shape, not code to copy.
+SDK names are from the Python reference (read 2026-11-27).</p>
+<p><strong>AgentSession options</strong> (R7, R8, R9):</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> claude_agent_sdk <span class="im">import</span> ClaudeAgentOptions, ClaudeSDKClient</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> build_options(project_root: Path, broker: PermissionBroker, resume: <span class="bu">str</span> <span class="op">|</span> <span class="va">None</span>) <span class="op">-&gt;</span> ClaudeAgentOptions:</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> ClaudeAgentOptions(</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>        cwd<span class="op">=</span><span class="bu">str</span>(project_root),</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>        setting_sources<span class="op">=</span>[<span class="st">&quot;user&quot;</span>, <span class="st">&quot;project&quot;</span>, <span class="st">&quot;local&quot;</span>],   <span class="co"># same settings as the CLI (R7)</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>        permission_mode<span class="op">=</span><span class="st">&quot;default&quot;</span>,              <span class="co"># bypassPermissions is refused before this point</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>        can_use_tool<span class="op">=</span>broker.ask,</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>        include_partial_messages<span class="op">=</span><span class="va">True</span>,          <span class="co"># StreamEvent for live text</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>        resume<span class="op">=</span>resume,</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>        hooks<span class="op">=</span>{<span class="st">&quot;PreToolUse&quot;</span>: [HookMatcher(matcher<span class="op">=</span><span class="st">&quot;Bash&quot;</span>, hooks<span class="op">=</span>[broker.git_guard])]},   <span class="co"># R13</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    )</span></code></pre></div>
+<p><strong>MessageChannel</strong>: one small interface, so another
+channel later is one new file (R9):</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="at">@dataclass</span>(frozen<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> ApprovalRequest:</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    request_id: <span class="bu">str</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    project: <span class="bu">str</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    tool_name: <span class="bu">str</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    target: <span class="bu">str</span>            <span class="co"># file path or command, never file contents</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    summary: <span class="bu">str</span>           <span class="co"># e.g. &quot;24 lines&quot;</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="at">@dataclass</span>(frozen<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> ChannelReply:</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    kind: Literal[<span class="st">&quot;approve&quot;</span>, <span class="st">&quot;deny&quot;</span>, <span class="st">&quot;ask&quot;</span>, <span class="st">&quot;status&quot;</span>, <span class="st">&quot;stop&quot;</span>]</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    request_id: <span class="bu">str</span> <span class="op">|</span> <span class="va">None</span> <span class="op">=</span> <span class="va">None</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    text: <span class="bu">str</span> <span class="op">=</span> <span class="st">&quot;&quot;</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> MessageChannel(Protocol):</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">async</span> <span class="kw">def</span> send_approval(<span class="va">self</span>, request: ApprovalRequest) <span class="op">-&gt;</span> <span class="va">None</span>: ...</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">async</span> <span class="kw">def</span> send_text(<span class="va">self</span>, text: <span class="bu">str</span>) <span class="op">-&gt;</span> <span class="va">None</span>: ...</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> replies(<span class="va">self</span>) <span class="op">-&gt;</span> AsyncIterator[ChannelReply]: ...   <span class="co"># only the owner&#39;s chat; others dropped</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> pump(channel: MessageChannel, broker: PermissionBroker, registry: ProjectRegistry) <span class="op">-&gt;</span> <span class="va">None</span>:</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">async</span> <span class="cf">for</span> reply <span class="kw">in</span> channel.replies():</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> reply.kind <span class="kw">in</span> (<span class="st">&quot;approve&quot;</span>, <span class="st">&quot;deny&quot;</span>) <span class="kw">and</span> reply.request_id:</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>            broker.answer(reply.request_id, reply.kind <span class="op">==</span> <span class="st">&quot;approve&quot;</span>)</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>        <span class="cf">else</span>:</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>            <span class="cf">await</span> registry.handle_remote(reply, channel)   <span class="co"># /ask, /status, /stop</span></span></code></pre></div>
+<p><strong>Git guard</strong> (R13): a <code>PreToolUse</code> hook runs
+before every Bash call, even when the project's rules allow it, and
+turns history- or remote-changing git commands into an "ask". Hook names
+and the return shape are to be confirmed against the SDK reference in
+T3.1:</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>GIT_CHANGES <span class="op">=</span> re.<span class="bu">compile</span>(<span class="vs">r&quot;</span><span class="dv">\b</span><span class="vs">git</span><span class="dv">\s</span><span class="op">+</span><span class="kw">(</span><span class="vs">commit</span><span class="cf">|</span><span class="vs">push</span><span class="cf">|</span><span class="vs">merge</span><span class="cf">|</span><span class="vs">rebase</span><span class="cf">|</span><span class="vs">reset</span><span class="cf">|</span><span class="vs">tag</span><span class="cf">|</span><span class="vs">branch</span><span class="dv">\s</span><span class="op">+</span><span class="vs">-</span><span class="pp">[dD]</span><span class="kw">)</span><span class="dv">\b</span><span class="vs">&quot;</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> git_guard(<span class="va">self</span>, input_data: <span class="bu">dict</span>, tool_use_id: <span class="bu">str</span> <span class="op">|</span> <span class="va">None</span>, context: HookContext) <span class="op">-&gt;</span> <span class="bu">dict</span>:</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    command <span class="op">=</span> input_data.get(<span class="st">&quot;tool_input&quot;</span>, {}).get(<span class="st">&quot;command&quot;</span>, <span class="st">&quot;&quot;</span>)</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> GIT_CHANGES.search(command):</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> {<span class="st">&quot;hookSpecificOutput&quot;</span>: {<span class="st">&quot;hookEventName&quot;</span>: <span class="st">&quot;PreToolUse&quot;</span>, <span class="st">&quot;permissionDecision&quot;</span>: <span class="st">&quot;ask&quot;</span>}}</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {}</span></code></pre></div>
+<p><strong>PermissionBroker.ask</strong>: park the request until the
+page or a channel answers; the first answer wins (R9):</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> ask(<span class="va">self</span>, tool_name: <span class="bu">str</span>, input_data: <span class="bu">dict</span>, context: ToolPermissionContext):</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    request_id <span class="op">=</span> uuid4().<span class="bu">hex</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    future: asyncio.Future[<span class="bu">bool</span>] <span class="op">=</span> asyncio.get_running_loop().create_future()</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="va">self</span>._waiting[request_id] <span class="op">=</span> future</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">await</span> <span class="va">self</span>._announce(request_id, tool_name, input_data)   <span class="co"># page card + every channel</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">try</span>:</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>        allowed <span class="op">=</span> <span class="cf">await</span> asyncio.wait_for(future, timeout<span class="op">=</span><span class="va">self</span>.timeout_s)   <span class="co"># 600 s</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">except</span> asyncio.<span class="pp">TimeoutError</span>:</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>        allowed <span class="op">=</span> <span class="va">False</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">finally</span>:</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>._waiting.pop(request_id, <span class="va">None</span>)</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> allowed:</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> PermissionResultAllow(updated_input<span class="op">=</span>input_data)</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> PermissionResultDeny(message<span class="op">=</span><span class="st">&quot;Denied by the owner (or no answer in 10 min)&quot;</span>)</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> answer(<span class="va">self</span>, request_id: <span class="bu">str</span>, allow: <span class="bu">bool</span>) <span class="op">-&gt;</span> <span class="va">None</span>:</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>    future <span class="op">=</span> <span class="va">self</span>._waiting.get(request_id)</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> future <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span> <span class="kw">and</span> <span class="kw">not</span> future.done():   <span class="co"># a second answer is ignored</span></span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>        future.set_result(allow)</span></code></pre></div>
+<p><strong>Local-only guard</strong>: other addresses, foreign
+<code>Origin</code> and wrong <code>Host</code> get 403 (R1, review
+finding A):</p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>LOCAL_HOSTS <span class="op">=</span> {<span class="st">&quot;127.0.0.1&quot;</span>, <span class="st">&quot;localhost&quot;</span>}</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="at">@app.middleware</span>(<span class="st">&quot;http&quot;</span>)</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> local_only(request: Request, call_next):</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    host <span class="op">=</span> request.headers.get(<span class="st">&quot;host&quot;</span>, <span class="st">&quot;&quot;</span>).split(<span class="st">&quot;:&quot;</span>)[<span class="dv">0</span>]</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    origin <span class="op">=</span> request.headers.get(<span class="st">&quot;origin&quot;</span>)</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> request.client.host <span class="op">!=</span> <span class="st">&quot;127.0.0.1&quot;</span> <span class="kw">or</span> host <span class="kw">not</span> <span class="kw">in</span> LOCAL_HOSTS:</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> PlainTextResponse(<span class="st">&quot;local only&quot;</span>, status_code<span class="op">=</span><span class="dv">403</span>)</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> origin <span class="kw">and</span> urlparse(origin).hostname <span class="kw">not</span> <span class="kw">in</span> LOCAL_HOSTS:</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> PlainTextResponse(<span class="st">&quot;foreign origin&quot;</span>, status_code<span class="op">=</span><span class="dv">403</span>)</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="cf">await</span> call_next(request)</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="co"># The WebSocket handshake runs the same check, plus the per-launch token from the page URL.</span></span></code></pre></div>
+<h2 id="5-new-files">5. New files</h2>
+<p>All <span class="tag new">NEW</span>. Paths are relative to the
+<code>product-desk</code> repo root.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Class</th>
+<th>Responsibility</th>
+<th>Methods</th>
+<th>Attributes</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pyproject.toml</code></td>
+<td>—</td>
+<td>package <code>product_desk</code>; pins
+<code>claude-agent-sdk</code>, <code>fastapi</code>,
+<code>uvicorn</code>, <code>pyyaml</code>, <code>pydantic</code></td>
+<td>—</td>
+<td>—</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>product_desk/__init__.py</code></td>
+<td>—</td>
+<td>package marker (empty)</td>
+<td>—</td>
+<td>—</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>product_desk/__main__.py</code></td>
+<td>—</td>
+<td><code>python -m product_desk [project]</code>: start the server on
+127.0.0.1, open the browser</td>
+<td><code>main</code></td>
+<td>—</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>product_desk/app.py</code></td>
+<td><code>DeskRoutes</code></td>
+<td>FastAPI app: projects, navigator, documents, sessions, prefs,
+actions, one WebSocket per project (chat, approvals, stop, file
+changes); local clients, local <code>Host</code> / <code>Origin</code>
+and the per-launch token only</td>
+<td><code>create_app</code>, <code>local_only</code></td>
+<td><code>registry</code>, <code>watcher</code>,
+<code>launch_token</code></td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>product_desk/config.py</code></td>
+<td><code>DeskConfig</code>, <code>NavSource</code>,
+<code>ActionSpec</code></td>
+<td>Read and validate <code>&lt;project&gt;/.desk/desk.yaml</code>;
+defaults when missing; plain error naming file + key</td>
+<td><code>load</code></td>
+<td><code>name</code>, <code>navigator</code>, <code>render</code>,
+<code>roles</code>, <code>actions</code></td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>product_desk/prefs.py</code></td>
+<td><code>Prefs</code></td>
+<td>Owner prefs in <code>~/.product_desk/prefs.json</code>: project
+list, layout, default role, pinned items</td>
+<td><code>load</code>, <code>save</code></td>
+<td><code>path</code>, <code>projects</code>, <code>layout</code></td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>product_desk/projects.py</code></td>
+<td><code>ProjectRegistry</code></td>
+<td>Known projects; the selected one; one <code>AgentSession</code> per
+project</td>
+<td><code>add</code>, <code>select</code>, <code>session_for</code></td>
+<td><code>prefs</code>, <code>_sessions</code></td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>product_desk/readers.py</code></td>
+<td><code>Reader</code>, <code>MdTableReader</code>,
+<code>CheckboxReader</code>, <code>MdHeadingsReader</code>,
+<code>SpecGlobReader</code></td>
+<td>Turn one project file (or glob) into navigator items</td>
+<td><code>read</code></td>
+<td><code>name</code></td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>product_desk/navigator.py</code></td>
+<td><code>NavigatorIndex</code></td>
+<td>Run each configured source through its reader; one result for the
+page</td>
+<td><code>build</code></td>
+<td><code>config</code></td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>product_desk/documents.py</code></td>
+<td><code>DocumentService</code></td>
+<td>Serve a document; render stale <code>.md</code> with the project's
+<code>render</code> command (no shell; OK'd once per project), else pass
+markdown to the page</td>
+<td><code>document</code>, <code>ensure_fresh</code></td>
+<td><code>render_cmd</code></td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>product_desk/watcher.py</code></td>
+<td><code>FileWatcher</code></td>
+<td>Poll the project's watched files; report changes; tell own edits
+from outside ones</td>
+<td><code>changes</code>, <code>mark_own</code></td>
+<td><code>roots</code>, <code>_mtimes</code></td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>product_desk/agent_session.py</code></td>
+<td><code>AgentSession</code></td>
+<td>One Claude Code session over <code>ClaudeSDKClient</code>: options,
+streaming events, interrupt with drain, turn summary</td>
+<td><code>start</code>, <code>send</code>, <code>events</code>,
+<code>interrupt</code></td>
+<td><code>project_root</code>, <code>session_id</code>,
+<code>client</code></td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>product_desk/permissions.py</code></td>
+<td><code>PermissionBroker</code></td>
+<td><code>can_use_tool</code> callback: park each request (tool call,
+question, plan) until the page or a channel answers or the timeout
+denies; <code>git_guard</code> hook forces "ask" on git changes</td>
+<td><code>ask</code>, <code>answer</code>, <code>pending</code>,
+<code>git_guard</code></td>
+<td><code>timeout_s</code>, <code>_waiting</code></td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>product_desk/channels/__init__.py</code></td>
+<td>—</td>
+<td><code>make_channel(prefs)</code>: build the channel named in prefs
+(<code>telegram</code> today), or none</td>
+<td><code>make_channel</code></td>
+<td>—</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>product_desk/channels/base.py</code></td>
+<td><code>MessageChannel</code>, <code>ApprovalRequest</code>,
+<code>ChannelReply</code></td>
+<td>The interface every message channel implements; <code>pump</code>
+routes replies to <code>PermissionBroker</code> and the project's
+agent</td>
+<td><code>pump</code></td>
+<td>—</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>product_desk/channels/telegram.py</code></td>
+<td><code>TelegramChannel</code></td>
+<td>First channel: approval message with Approve / Deny / Show diff
+buttons, turn-done note, <code>/ask</code> <code>/status</code>
+<code>/stop</code>; long-polls the Bot API (outbound only, no open
+port); obeys only the configured chat id</td>
+<td><code>send_approval</code>, <code>send_text</code>,
+<code>replies</code></td>
+<td><code>chat_id</code>, <code>_token</code></td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>product_desk/transcripts.py</code></td>
+<td><code>TranscriptStore</code></td>
+<td>Index of sessions per project (id, title, date) in
+<code>~/.product_desk/sessions/&lt;project&gt;.json</code>; transcripts
+stay with the SDK</td>
+<td><code>add</code>, <code>sessions</code></td>
+<td><code>root</code></td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>product_desk/actions.py</code></td>
+<td><code>ActionRunner</code></td>
+<td>Run a configured action: fill <code>{input}</code>, send the prompt
+to the project's agent</td>
+<td><code>run</code></td>
+<td><code>actions</code></td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>product_desk/static/index.html</code></td>
+<td><code>DeskPage</code></td>
+<td>Switcher + three panes</td>
+<td>—</td>
+<td>—</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>product_desk/static/desk.js</code></td>
+<td>—</td>
+<td>Panes, chat over WebSocket, Approve / Deny, role switch, layout
+prefs</td>
+<td>—</td>
+<td>—</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>product_desk/static/desk.css</code></td>
+<td>—</td>
+<td>Layout and both themes</td>
+<td>—</td>
+<td>—</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>examples/sim-bench.desk.yaml</code></td>
+<td>—</td>
+<td>The sim-bench config from README, used by R15</td>
+<td>—</td>
+<td>—</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>scripts/desk.bat</code></td>
+<td>—</td>
+<td>Start the desk and open the browser on Windows</td>
+<td>—</td>
+<td>—</td>
+<td>●</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-modified-files">6. Modified files</h2>
+<p>All <span class="tag chg">CHANGED</span>. The repo is new; only the
+docs written with this spec exist today.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Class / function</th>
+<th>Today</th>
+<th>After this spec</th>
+<th>Req</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>README.md</code></td>
+<td>—</td>
+<td>what the desk is; status "spec drafted, not built"</td>
+<td>+ install and start commands; status per stage</td>
+<td>R1 R15</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>CLAUDE.md</code></td>
+<td>Lint and render</td>
+<td>lint / render commands only</td>
+<td>+ start, test and e2e commands; entry point
+<code>product_desk/app.py</code></td>
+<td>R1</td>
+<td>○</td>
+</tr>
+<tr>
+<td><code>ROADMAP.md</code></td>
+<td>Specs table</td>
+<td>spec-001 Draft</td>
+<td>spec-001 status per stage, link to REVIEW.md</td>
+<td>R15</td>
+<td>○</td>
+</tr>
+</tbody>
+</table>
+<h2 id="decisions-risks-non-goals">Decisions, risks, non-goals</h2>
+<ul>
+<li><strong>Decision:</strong> FastAPI back end plus a plain HTML/JS
+page in the same process, WebSocket for chat events and file changes. No
+Streamlit, no build step.</li>
+<li><strong>Decision:</strong> the agent is Claude Code run through the
+Python <code>claude-agent-sdk</code>, so each project's CLAUDE.md,
+skills, hooks and permission rules apply as in the CLI.</li>
+<li><strong>Decision:</strong> everything project-specific lives in that
+project's <code>.desk/desk.yaml</code>; <code>product_desk/</code> has
+no project names (R15).</li>
+<li><strong>Risk:</strong> a project's <code>render</code> command is a
+shell command from a file in that repo. Mitigation: run it without a
+shell, and only after the owner OKs it once per project (R5).</li>
+<li><strong>Risk:</strong> the git guard matches command text, so an
+unusual spelling (an alias, a script that runs git) slips past.
+Mitigation: the project's own permission rules still apply; the guard is
+an extra layer, not the only one.</li>
+<li><strong>Risk:</strong> the desk and a terminal session editing the
+same files at once. Mitigation: R6 flags changes this session did not
+make.</li>
+<li><strong>Risk:</strong> approvals waiting unseen. Mitigation: pending
+approvals pinned on top of the chat; Telegram alert when set up; 10 min
+timeout denies (R9).</li>
+<li><strong>Decision (2026-11-28):</strong> phone use in Stage 1 is
+Telegram alerts (option a): the desk talks to the Telegram Bot API
+itself, outbound only, so it still listens on 127.0.0.1 alone. Bot token
+and chat id live in <code>~/.product_desk/prefs.json</code>, never in a
+repo or <code>desk.yaml</code>. The full desk on a phone (option c,
+private network + sign-in) is decided after the Stage 1 week; the mock
+has a phone view for that.</li>
+<li><strong>Decision (2026-11-28):</strong> phone messaging goes through
+one <code>MessageChannel</code> interface
+(<code>channels/base.py</code>); Telegram is the first channel. Prefs
+pick it:
+<code>"channel": {"kind": "telegram", "token": ..., "chat_id": ...}</code>.
+A channel must work outbound only (no open port): Discord and Slack
+Socket Mode fit later; WhatsApp does not.</li>
+<li><strong>Risk:</strong> Telegram's servers see tool names, file paths
+and short replies. Mitigation: messages carry only the tool, target and
+line counts; diffs and documents stay on the PC unless the owner taps
+Show diff.</li>
+<li><strong>Risk:</strong> a leaked bot token. Mitigation: only the
+configured chat id is obeyed (R9); revoke the token with BotFather.</li>
+<li>[NEEDS CLARIFICATION] Sign-in and billing: the SDK must find
+credentials on this PC; are desk turns on the owner's subscription or an
+API key, and billed the same as the terminal?</li>
+<li>[NEEDS CLARIFICATION] Does the CEO role hide the chat and show
+documents full width?</li>
+<li>[NEEDS CLARIFICATION] Which second project tests the config
+(R15)?</li>
+<li>[NEEDS CLARIFICATION] Default action list shipped in the example
+config (draft spec, code review, render docs, push branch,
+others?).</li>
+<li>[NEEDS CLARIFICATION] GitHub remote for this repo: public or
+private, and when (no remote until the owner says).</li>
+<li><strong>Non-goals:</strong> no cloud hosting, single user on one PC;
+no phone layout in Stage 1 (Telegram covers approvals away from the PC);
+no editing documents by hand in the page; no replacement for GitHub
+reviews.</li>
+</ul>
+</div><script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>
+document.querySelectorAll("pre.mermaid").forEach(function (pre) {
+  var div = document.createElement("div");
+  div.className = "mermaid";
+  div.textContent = pre.textContent;
+  pre.replaceWith(div);
+});
+mermaid.initialize({startOnLoad: false, securityLevel: "loose"});
+mermaid.run({querySelector: "div.mermaid"});
+</script>
+</body>
+</html>
