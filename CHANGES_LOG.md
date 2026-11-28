@@ -2,6 +2,11 @@
 
 Every change, newest first: date, tag ([FEATURE]/[BUGFIX]/[REFACTOR]/[DOCS]/[TEST]/[CONFIG]/[PERF]), files, change, reason.
 
+### 2026-11-28 [DOCS] spec-001: sign-in decided (subscription login)
+**Files**: `specs/001-desk-core/{spec,tasks,updates}.md`, `ROADMAP.md`, `HANDOFF.md`.
+**Change**: decision recorded; R11 extended (API key removed from the agent's environment, warning on another credential source); T3.1 ticked.
+**Reason**: owner chose the subscription login; the shell's `ANTHROPIC_API_KEY` would otherwise take precedence.
+
 ### 2026-11-28 [FEATURE] spec-001 W2: document pane and file watcher
 **Files**: `product_desk/documents.py`, `product_desk/watcher.py`, `product_desk/app.py`, `product_desk/static/index.html`, `pyproject.toml`, `tests/{test_documents,test_watcher,test_server}.py`, `tests/test_app.py`, `tests/helpers/fake_render.py`; docs: spec-001 spec/tasks/updates/brief, ROADMAP, README.
 **Change**: documents open in a sandboxed frame; `.md` rendered with the project's render command after a one-time OK (no shell), else in-browser markdown; file changes pushed over the project WebSocket within ~1 s, tagged own / turn / outside; pinned `websockets==16.0` (uvicorn refused every WebSocket without it). 65 tests pass.

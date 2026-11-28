@@ -32,7 +32,7 @@ Rough size (estimate, not measured): thin version W1-W3 about 4 days; W4-W7 abou
 **Checkpoint:** edit a spec in an editor; the open document refreshes within 3 s.
 
 ### W3 — Chat, approvals, stop (~1.5 days)
-- [ ] T3.1 Install `claude-agent-sdk`; confirm sign-in works on this PC (blocked on the sign-in question) — R7 R11
+- [x] T3.1 Install `claude-agent-sdk`; confirm sign-in works on this PC: subscription login, `ANTHROPIC_API_KEY` removed from the agent's environment (2026-11-28) — R7 R11
 - [ ] T3.2 `AgentSession` in `product_desk/agent_session.py`: `cwd` = project, `setting_sources` user + project + local, `include_partial_messages`, turn summary (cost, estimated context fill) — R7 R8
 - [ ] T3.3 `PermissionBroker` in `product_desk/permissions.py`: `can_use_tool` waits for the page, 10 min timeout denies, `bypassPermissions` refused — R9; `AskUserQuestion` options and `ExitPlanMode` plan shown and answered on the page
 - [ ] T3.4 Interrupt with drain; plain failure messages with Retry — R10 R11

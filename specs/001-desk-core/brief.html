@@ -126,9 +126,9 @@ footer{border-top:1px solid var(--line);padding-top:16px;display:grid;gap:6px;fo
     <span class="chip c-ok">Approved 2026-11-28 · In Progress</span>
     <span class="chip c-ok">W1-W2 done · 65 tests green</span>
     <span class="chip c-ok">Review fixes applied (2 High, 9 other)</span>
-    <span class="chip c-todo">W1 committed on a branch · no remote</span>
+    <span class="chip c-todo">W1-W2 committed on a branch · no remote</span>
     <span class="chip c-acc">Lint: 0 errors</span>
-    <span class="chip c-todo">5 open questions</span>
+    <span class="chip c-todo">4 open questions</span>
   </div>
   <p class="meta">Drafted 2026-11-27 · updated 2026-11-28 · source: <code>specs/001-desk-core/spec.md</code> in <code>D:\product-desk</code> · generalised from sim-bench spec-121 · <a href="https://claude.ai/artifact/UGoWStn6pFAZ2cpCgaFT9i">UI mock</a> · <a href="https://claude.ai/artifact/Jh3wMrdWcbeAdhPJFvaN6m">feedback page</a> (both private)</p>
 </header>
@@ -163,6 +163,7 @@ footer{border-top:1px solid var(--line);padding-top:16px;display:grid;gap:6px;fo
     <li><span class="d">2026-11-28</span><span>Architecture and code sketches added to the spec; all review fixes applied.</span></li>
     <li><span class="d">2026-11-28</span><span>Owner approved the spec. W1 built: server with the security guard, desk.yaml, four readers, project switcher; tried on sim-bench (113 specs listed).</span></li>
     <li><span class="d">2026-11-28</span><span>W2 built: document pane and live file refresh; outside edits are flagged. Found and fixed: live chat sockets were refused by the server.</span></li>
+    <li><span class="d">2026-11-28</span><span>Sign-in decided: the owner's subscription login. The API key set on this PC is kept out of desk sessions.</span></li>
     <li class="now"><span class="d">next</span><span>W2: document pane and file watcher. Nothing committed yet.</span></li>
   </ol>
 
@@ -256,7 +257,7 @@ footer{border-top:1px solid var(--line);padding-top:16px;display:grid;gap:6px;fo
     <div class="in"><div class="tw"><table>
       <thead><tr><th>Item</th><th>Why it matters</th><th>Next step</th></tr></thead>
       <tbody>
-      <tr><td>Open: sign-in and billing</td><td>The SDK needs credentials on this PC; desk turns may bill differently from the terminal</td><td>Owner confirms subscription or API key; blocks W3</td></tr>
+      <tr><td>Decided: subscription login</td><td>This PC has an API key in its environment, which would take precedence and bill desk turns to the API</td><td>The desk removes the key from the agent's environment and warns if a session reports another credential source</td></tr>
       <tr><td>Open: second project</td><td>R15 needs a real second project to prove the config is enough</td><td>Owner names one before W7</td></tr>
       <tr><td>Open: default actions</td><td>What ships in the example config</td><td>Owner picks; decide by W5</td></tr>
       <tr><td>Open: public or private repo</td><td>No GitHub remote until decided</td><td>Owner decides</td></tr>
@@ -533,7 +534,6 @@ footer{border-top:1px solid var(--line);padding-top:16px;display:grid;gap:6px;fo
     <summary>Product decisions needed <span class="s">6</span></summary>
     <div class="in"><ul>
       <li>Approve the spec, with the thin version first (option A), or the whole spec?</li>
-      <li>Sign-in and billing: are desk turns on the owner's subscription or an API key? Blocks W3.</li>
       <li>Default actions on day one: draft spec, code review, render docs, push branch. Anything else?</li>
       <li>Should the CEO role hide the chat and show documents full width?</li>
       <li>Which second project proves the desk is generic?</li>

@@ -2,6 +2,20 @@
 
 Newest first.
 
+## 2026-11-28 — W2 committed; sign-in decided (subscription login)
+
+Owner: "commit W2, use my subscription login". W2 committed as `57b6a27` on `spec/001-w1`. The sign-in question is resolved (Decisions); T3.1 done.
+
+Found: this PC's shell sets `ANTHROPIC_API_KEY`, and the agent uses it ahead of the subscription login, so desk turns would have been billed to the API key. The desk therefore removes it from the agent's environment.
+
+### How it was verified
+
+| Claim | Evidence |
+|---|---|
+| With the key in the environment the SDK uses it | real: one-turn `query()` with `ANTHROPIC_API_KEY` set: `init.apiKeySource` = `ANTHROPIC_API_KEY`, reported cost $0.11 (billed to the API key) |
+| With the key removed it uses the subscription login | real: same turn after `os.environ.pop("ANTHROPIC_API_KEY")` in that process: `apiKeySource` = `none`, result `ok`, no error |
+| Test for the env removal | to be written in W3: `tests/test_agent_session.py::test_api_key_removed_from_env` |
+
 ## 2026-11-28 — W2 done (document pane, file watcher)
 
 Owner: "yes" (commit W1, start W2). W1 committed as `e4b3210` on branch `spec/001-w1`.

@@ -362,9 +362,10 @@ document refreshes within 3 s.</p>
 <h3 id="w3--chat-approvals-stop-15-days">W3 — Chat, approvals, stop
 (~1.5 days)</h3>
 <ul class="task-list">
-<li><label><input type="checkbox" />T3.1 Install
-<code>claude-agent-sdk</code>; confirm sign-in works on this PC (blocked
-on the sign-in question) — R7 R11</label></li>
+<li><label><input type="checkbox" checked="" />T3.1 Install
+<code>claude-agent-sdk</code>; confirm sign-in works on this PC:
+subscription login, <code>ANTHROPIC_API_KEY</code> removed from the
+agent's environment (2026-11-28) — R7 R11</label></li>
 <li><label><input type="checkbox" />T3.2 <code>AgentSession</code> in
 <code>product_desk/agent_session.py</code>: <code>cwd</code> = project,
 <code>setting_sources</code> user + project + local,

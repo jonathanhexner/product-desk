@@ -17,7 +17,7 @@ Owner decision 2026-11-27: make it generic and a **separate repo** (this one). s
   one and whether public or private.
 - Generic from day one; thin first version recommended (navigator + document pane + chat with approvals), layouts
   and one-click actions after a week of real use. Owner has not yet picked thin vs full.
-- Still open: sign-in/billing for SDK turns (subscription vs API key); whether the CEO role hides the chat; which
+- Still open: whether the CEO role hides the chat; which
   second project to test the config against; default action list.
 
 ## Design (generic)

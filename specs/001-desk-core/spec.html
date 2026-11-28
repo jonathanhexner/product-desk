@@ -506,9 +506,14 @@ stopped turn's output</td>
 <td>○</td>
 <td>Failures are plain messages with Retry: agent fails to start,
 sign-in missing, agent process dies mid-turn, project folder gone; no
-stack traces on the page</td>
+stack traces on the page; the agent signs in with the owner's
+subscription (an API key in the environment is removed), and the page
+warns if a session reports another credential source</td>
 <td><code>tests/test_app.py::test_agent_start_failure_message</code>,
-<code>::test_missing_project_message</code></td>
+<code>::test_missing_project_message</code>;
+<code>tests/test_agent_session.py::test_api_key_removed_from_env</code>;
+real: session <code>init</code> reports <code>apiKeySource</code> =
+<code>none</code></td>
 </tr>
 <tr>
 <td>R12</td>
@@ -1205,9 +1210,18 @@ line counts; diffs and documents stay on the PC unless the owner taps
 Show diff.</li>
 <li><strong>Risk:</strong> a leaked bot token. Mitigation: only the
 configured chat id is obeyed (R9); revoke the token with BotFather.</li>
-<li>[NEEDS CLARIFICATION] Sign-in and billing: the SDK must find
-credentials on this PC; are desk turns on the owner's subscription or an
-API key, and billed the same as the terminal?</li>
+<li><strong>Decision (2026-11-28):</strong> desk turns use the owner's
+Claude subscription login, the same as the terminal. This PC's shell
+sets <code>ANTHROPIC_API_KEY</code>, which takes precedence over the
+login, so <code>AgentSession</code> removes
+<code>ANTHROPIC_API_KEY</code> and <code>ANTHROPIC_AUTH_TOKEN</code>
+from the agent's environment (the owner's shell is untouched). The page
+warns when the session's <code>init</code> message reports any
+<code>apiKeySource</code> other than <code>none</code> (R11). The
+per-turn cost (R8) is then labelled an estimate, since a subscription
+isn't billed per turn. Checked: with the key set,
+<code>apiKeySource</code> = <code>ANTHROPIC_API_KEY</code>; with it
+removed, <code>none</code>, and the turn succeeded.</li>
 <li>[NEEDS CLARIFICATION] Does the CEO role hide the chat and show
 documents full width?</li>
 <li>[NEEDS CLARIFICATION] Which second project tests the config

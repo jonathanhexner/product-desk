@@ -6,7 +6,7 @@ The one roadmap for this repo. Every spec gets a row in the Specs table; stage a
 
 | Stage | What | Gate | Status (2026-11-27) |
 |---|---|---|---|
-| 1 — Thin desk | spec-001 W1-W3: server, config, readers, project switcher; document pane + watcher; chat with approvals and stop | the owner uses it for a week on a real project | In progress: W1-W2 done 2026-11-28; W3 next (needs the sign-in answer) |
+| 1 — Thin desk | spec-001 W1-W3: server, config, readers, project switcher; document pane + watcher; chat with approvals and stop | the owner uses it for a week on a real project | In progress: W1-W2 done 2026-11-28; W3 next (sign-in decided: subscription login) |
 | 2 — Full desk | spec-001 W4-W7: sessions, actions, layouts and roles, second project, close-out | two projects work with only a `desk.yaml` each; REVIEW.md with no High finding | Not started |
 
 ## Specs
@@ -23,4 +23,4 @@ The one roadmap for this repo. Every spec gets a row in the Specs table; stage a
 
 ## Open questions
 
-Sign-in and billing for desk turns; whether the CEO role hides the chat; the second test project; default actions; public vs private repo. Tracked in [spec-001](specs/001-desk-core/spec.md).
+Whether the CEO role hides the chat; the second test project; default actions; public vs private repo. Tracked in [spec-001](specs/001-desk-core/spec.md).

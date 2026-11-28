@@ -267,6 +267,10 @@
 id="toc-spec-001--progress--verification-updates">spec-001 — Progress
 &amp; verification updates</a>
 <ul>
+<li><a
+href="#2026-11-28--w2-committed-sign-in-decided-subscription-login"
+id="toc-2026-11-28--w2-committed-sign-in-decided-subscription-login">2026-11-28
+— W2 committed; sign-in decided (subscription login)</a></li>
 <li><a href="#2026-11-28--w2-done-document-pane-file-watcher"
 id="toc-2026-11-28--w2-done-document-pane-file-watcher">2026-11-28 — W2
 done (document pane, file watcher)</a></li>
@@ -289,6 +293,46 @@ UI mock, Telegram option</a></li>
 <h1 id="spec-001--progress--verification-updates">spec-001 — Progress
 &amp; verification updates</h1>
 <p>Newest first.</p>
+<h2
+id="2026-11-28--w2-committed-sign-in-decided-subscription-login">2026-11-28
+— W2 committed; sign-in decided (subscription login)</h2>
+<p>Owner: "commit W2, use my subscription login". W2 committed as
+<code>57b6a27</code> on <code>spec/001-w1</code>. The sign-in question
+is resolved (Decisions); T3.1 done.</p>
+<p>Found: this PC's shell sets <code>ANTHROPIC_API_KEY</code>, and the
+agent uses it ahead of the subscription login, so desk turns would have
+been billed to the API key. The desk therefore removes it from the
+agent's environment.</p>
+<h3 id="how-it-was-verified">How it was verified</h3>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>With the key in the environment the SDK uses it</td>
+<td>real: one-turn <code>query()</code> with
+<code>ANTHROPIC_API_KEY</code> set: <code>init.apiKeySource</code> =
+<code>ANTHROPIC_API_KEY</code>, reported cost $0.11 (billed to the API
+key)</td>
+</tr>
+<tr>
+<td>With the key removed it uses the subscription login</td>
+<td>real: same turn after
+<code>os.environ.pop("ANTHROPIC_API_KEY")</code> in that process:
+<code>apiKeySource</code> = <code>none</code>, result <code>ok</code>,
+no error</td>
+</tr>
+<tr>
+<td>Test for the env removal</td>
+<td>to be written in W3:
+<code>tests/test_agent_session.py::test_api_key_removed_from_env</code></td>
+</tr>
+</tbody>
+</table>
 <h2 id="2026-11-28--w2-done-document-pane-file-watcher">2026-11-28 — W2
 done (document pane, file watcher)</h2>
 <p>Owner: "yes" (commit W1, start W2). W1 committed as
@@ -329,7 +373,7 @@ jsdelivr, so markdown without a render command needs internet.</li>
 is W6. Wiring of <code>mark_own</code> / <code>bash_started</code> to
 the agent's tools is W3.</li>
 </ul>
-<h3 id="how-it-was-verified">How it was verified</h3>
+<h3 id="how-it-was-verified-1">How it was verified</h3>
 <table>
 <thead>
 <tr>
@@ -429,7 +473,7 @@ on another local port (for example a dev server on localhost:3000) is
 refused too; a broken navigator source shows its error in its own
 section instead of failing the page; config paths that leave the project
 folder are refused.</p>
-<h3 id="how-it-was-verified-1">How it was verified</h3>
+<h3 id="how-it-was-verified-2">How it was verified</h3>
 <table>
 <thead>
 <tr>
@@ -581,7 +625,7 @@ drawn; CLAUDE.md row renamed</td>
 <p>Not applied: listing test files in the New files table. sim-bench's
 WORKFLOW.md puts test files in tasks.md per task, which tasks.md already
 does.</p>
-<h3 id="how-it-was-verified-2">How it was verified</h3>
+<h3 id="how-it-was-verified-3">How it was verified</h3>
 <table>
 <thead>
 <tr>
@@ -632,7 +676,7 @@ chat), <code>TelegramNotifier</code> in
 <code>product_desk/telegram_bot.py</code>, task T3.7, two risks, and an
 owner decision line. The phone layout stays out of Stage 1.</li>
 </ul>
-<h3 id="how-it-was-verified-3">How it was verified</h3>
+<h3 id="how-it-was-verified-4">How it was verified</h3>
 <table>
 <thead>
 <tr>
