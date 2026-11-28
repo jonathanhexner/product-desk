@@ -2,6 +2,17 @@
 
 Every change, newest first: date, tag ([FEATURE]/[BUGFIX]/[REFACTOR]/[DOCS]/[TEST]/[CONFIG]/[PERF]), files, change, reason.
 
+### 2026-11-28 [TEST] Browser tests with Playwright; page fixes they found
+**Files**: `tests/e2e/test_desk_e2e.py`, `tests/test_server.py`, `tests/test_app.py`, `pyproject.toml`, `product_desk/app.py`, `product_desk/static/{index.html,desk.js}`, `CLAUDE.md`; docs: spec-001 spec/tasks/updates/brief, ROADMAP.
+**Change**: 9 Chromium tests against a real server with a fake agent. Fixes found with them:
+- a missing-token socket is closed with 4403 after opening, so the page can say why;
+- panes fit the window and the navigator scrolls on its own;
+- wide markdown tables scroll inside the document;
+- question-card layout;
+- the phone-width navigator.
+120 tests pass.
+**Reason**: owner asked to install Playwright and check the page (2026-11-28).
+
 ### 2026-11-28 [FEATURE] spec-001 W3: chat, approvals (page + Telegram), stop
 **Files**: `product_desk/{agent_session,permissions}.py`, `product_desk/channels/{__init__,base,telegram}.py`, `product_desk/{app,projects,watcher}.py`, `product_desk/static/{index.html,desk.js}`, `pyproject.toml`, `tests/{test_agent_session,test_permissions,test_channels,test_telegram,test_chat_app}.py`, `tests/helpers/fake_sdk.py`, `tests/test_app.py`; docs: spec-001 spec/tasks/updates/brief, ROADMAP, README.
 **Change**: chat with the Claude Code agent per project over the Agent SDK (subscription login), streamed replies and tool rows, approvals on the page and through Telegram (first answer wins, 10-min deny), questions and plans, git guard, Stop with drain, plain failures with Retry; per-turn cost from the SDK's running total. 110 tests pass.

@@ -49,7 +49,7 @@ D:/sim-bench/.venv/Scripts/python D:/sim-bench-117/scripts/prd_lint.py <abs path
 ## Code
 - Python 3.10+, type hints, full imports (no relative), logging over prints. Package: `product_desk`.
 - Venv at `.venv/` (Python 3.13): always `.venv/Scripts/python`, never bare `python`.
-- Start: `scripts/desk.bat [project]` (entry `product_desk/__main__.py`, app `product_desk/app.py`). Tests: `.venv/Scripts/python -m pytest -q`.
+- Start: `scripts/desk.bat [project]` (entry `product_desk/__main__.py`, app `product_desk/app.py`). Tests: `.venv/Scripts/python -m pytest -q` (includes the browser tests in `tests/e2e/`; first time: `.venv/Scripts/python -m playwright install chromium`; set `DESK_E2E_SHOTS=<folder>` to save screenshots).
 - Tests must run on Windows; ASCII-only CLI output. No feature without a test.
 - Nothing project-specific in `product_desk/`; it belongs in the project's `.desk/desk.yaml`.
 - Local only: bind `127.0.0.1`; never `bypassPermissions`.

@@ -50,11 +50,15 @@ pre.text{white-space:pre-wrap;margin:0;color:var(--fg)}
 .card .muted{color:var(--muted);font-size:13px}
 .card pre.plan{white-space:pre-wrap;max-height:240px;overflow:auto;background:var(--bg);padding:8px;border-radius:6px;margin:0}
 .card fieldset{border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;gap:4px}
+.card label{display:flex;align-items:center;gap:6px}
+.card input[type=radio],.card input[type=checkbox]{min-height:0;padding:0;margin:0}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
 button:disabled{opacity:.5;cursor:default}
 textarea{width:100%;font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px;resize:vertical}
 #composer{display:flex;flex-direction:column;gap:6px}
+@media (min-width:701px){main{height:calc(100vh - 58px);flex-wrap:nowrap}nav{overflow-y:auto}#doc{overflow:hidden}#frame{min-height:0}}
+@media (max-width:700px){nav{max-width:none;border-right:0;border-bottom:1px solid var(--line)}#chat{max-width:none;border-left:0;border-top:1px solid var(--line);max-height:none}#log{max-height:60vh}}
 </style>
 </head>
 <body>

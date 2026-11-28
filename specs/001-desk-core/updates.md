@@ -2,6 +2,31 @@
 
 Newest first.
 
+## 2026-11-28 — W3 committed; the page checked in a real browser
+
+Owner: "commit W3 and install playwright to check the page". W3 committed as `fec4e96`. Installed `playwright==1.65.2` (dev dependency) and Chromium. Added `tests/e2e/test_desk_e2e.py`: 9 tests that drive the page in Chromium against a real uvicorn server, using the sample project and the fake agent (no real turns). I looked at the screenshots, and at one of your running desk with a sim-bench spec.
+
+Found and fixed in the browser:
+- **The "Live updates refused" message never showed.** A socket refused before it was opened reaches the browser as a bare 1006, so the page kept retrying silently. For a missing token only, the guard now opens the socket and closes it at once with 4403, sending nothing. Foreign origins are still refused before opening (`tests/test_server.py::test_real_server_refuses_foreign_origin_socket_before_accept`).
+- **With sim-bench's 161 navigator items, the whole page grew to the navigator's height.** The document frame stretched to thousands of pixels. Now the navigator scrolls on its own and the document and chat fit the window.
+- **Wide markdown tables overflowed the document frame;** they now scroll inside it.
+- **Question cards:** the radio buttons sat above their labels, and the "pick an option" note stayed after answering.
+- **On a phone-width screen** the navigator kept a 340 px column and a stray border.
+
+### How it was verified
+
+| Claim | Evidence |
+|---|---|
+| Navigator and document in a browser | `tests/e2e/test_desk_e2e.py::test_navigator_and_document` (no page errors) |
+| R6 open document and navigator refresh within 3 s, flagged | `tests/e2e/test_desk_e2e.py::test_doc_refreshes_after_edit` |
+| R8 / R9 chat stream, approval card, Approve, summary | `::test_chat_stream_and_approval`, `::test_question_card` |
+| R10 Stop in the page | `::test_stop_button` |
+| R5 render OK prompt in the page | `::test_render_needs_ok_on_page` |
+| Phone width, long navigator, missing token | `::test_phone_width_has_no_side_scroll`, `::test_long_navigator_scrolls_on_its_own`, `::test_page_without_token_says_so` |
+| Real content | real: running desk, sim-bench spec 115 as markdown: 2 mermaid diagrams drawn, 3 tables, no page errors |
+| Full suite | `.venv/Scripts/python -m pytest -q` → 120 passed (9 in Chromium) |
+| Still not done | Telegram real check (needs a bot token and chat id in prefs) |
+
 ## 2026-11-28 — W3 built: chat, approvals (page + Telegram), stop
 
 Owner: "commit the docs and start W3". The sign-in docs were committed as `79e5e14`.

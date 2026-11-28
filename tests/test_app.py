@@ -54,8 +54,8 @@ def test_same_origin_allowed(registry):
 def test_ws_without_token_rejected(registry, caplog):
     pid = registry.selected.id
     with pytest.raises(WebSocketDisconnect) as err:
-        with client(registry).websocket_connect(f"ws://127.0.0.1:8765/ws/{pid}"):
-            pass
+        with client(registry).websocket_connect(f"ws://127.0.0.1:8765/ws/{pid}") as ws:
+            ws.receive_json()                            # closed at once, nothing sent
     assert err.value.code == 4403
     assert "missing token" in caplog.text
 

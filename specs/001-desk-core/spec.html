@@ -445,15 +445,14 @@ only after the owner OKs it once per project</td>
 </tr>
 <tr>
 <td>R6</td>
-<td>◐</td>
+<td>●</td>
 <td>A file changed on disk refreshes the open document and navigator
 within 3 s; a change this session did not make is flagged (files the
 agent's Edit / Write tools touched count as its own; files changed
 during a Bash call show as "changed during the turn")</td>
 <td><code>tests/test_watcher.py::test_change_reported_within_3s</code>,
 <code>::test_bash_change_marked_during_turn</code>; Playwright
-<code>tests/e2e/test_desk_e2e.py::test_doc_refreshes_after_edit</code>
-(added in W6)</td>
+<code>tests/e2e/test_desk_e2e.py::test_doc_refreshes_after_edit</code></td>
 </tr>
 <tr>
 <td>R7</td>

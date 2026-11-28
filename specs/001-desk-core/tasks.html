@@ -362,43 +362,48 @@ document refreshes within 3 s.</p>
 <h3 id="w3--chat-approvals-stop-15-days">W3 — Chat, approvals, stop
 (~1.5 days)</h3>
 <ul class="task-list">
-<li><label><input type="checkbox" checked="" />T3.1 Install
+<li><p><label><input type="checkbox" checked="" />T3.1 Install
 <code>claude-agent-sdk</code>; confirm sign-in works on this PC:
 subscription login, <code>ANTHROPIC_API_KEY</code> removed from the
-agent's environment (2026-11-28) — R7 R11</label></li>
-<li><label><input type="checkbox" checked="" />T3.2
+agent's environment (2026-11-28) — R7 R11</label></p></li>
+<li><p><label><input type="checkbox" checked="" />T3.2
 <code>AgentSession</code> in <code>product_desk/agent_session.py</code>:
 <code>cwd</code> = project, <code>setting_sources</code> user + project
 + local, <code>include_partial_messages</code>, turn summary (cost,
-estimated context fill) — R7 R8</label></li>
-<li><label><input type="checkbox" checked="" />T3.3
+estimated context fill) — R7 R8</label></p></li>
+<li><p><label><input type="checkbox" checked="" />T3.3
 <code>PermissionBroker</code> in
 <code>product_desk/permissions.py</code>: <code>can_use_tool</code>
 waits for the page, 10 min timeout denies,
 <code>bypassPermissions</code> refused — R9;
 <code>AskUserQuestion</code> options and <code>ExitPlanMode</code> plan
-shown and answered on the page</label></li>
-<li><label><input type="checkbox" checked="" />T3.4 Interrupt with
-drain; plain failure messages with Retry — R10 R11</label></li>
-<li><label><input type="checkbox" checked="" />T3.5
+shown and answered on the page</label></p></li>
+<li><p><label><input type="checkbox" checked="" />T3.4 Interrupt with
+drain; plain failure messages with Retry — R10 R11</label></p></li>
+<li><p><label><input type="checkbox" checked="" />T3.5
 <code>product_desk/static/desk.js</code>: chat stream, tool rows,
-Approve / Deny card, Stop — R8 R9 R10</label></li>
-<li><label><input type="checkbox" checked="" />T3.6 Tests
+Approve / Deny card, Stop — R8 R9 R10</label></p></li>
+<li><p><label><input type="checkbox" checked="" />T3.6 Tests
 <code>tests/test_agent_session.py</code> (fake client),
 <code>tests/test_permissions.py</code>, failure cases in
-<code>tests/test_app.py</code> — R7-R11</label></li>
-<li><label><input type="checkbox" checked="" />T3.7
+<code>tests/test_app.py</code> — R7-R11</label></p></li>
+<li><p><label><input type="checkbox" checked="" />T3.7
 <code>MessageChannel</code>, <code>ApprovalRequest</code>,
 <code>ChannelReply</code>, <code>pump</code> in
 <code>product_desk/channels/base.py</code>; <code>make_channel</code> in
 <code>channels/__init__.py</code>; tests
-<code>tests/test_channels.py</code> (fake channel) — R9</label></li>
-<li><label><input type="checkbox" checked="" />T3.8
+<code>tests/test_channels.py</code> (fake channel) — R9</label></p></li>
+<li><p><label><input type="checkbox" checked="" />T3.8
 <code>TelegramChannel</code> in
 <code>product_desk/channels/telegram.py</code>: approval message with
 buttons, turn-done note, <code>/ask</code> <code>/status</code>
 <code>/stop</code>; token + chat id from prefs; tests
-<code>tests/test_telegram.py</code> (fake Bot API) — R9</label></li>
+<code>tests/test_telegram.py</code> (fake Bot API) — R9</label></p></li>
+<li><p><label><input type="checkbox" checked="" />T3.9 (added
+2026-11-28, ahead of W6) Browser tests
+<code>tests/e2e/test_desk_e2e.py</code> with Playwright + Chromium
+against a real server and a fake agent — R5 R6 R8 R9
+R10</label></p></li>
 </ul>
 <p><strong>Checkpoint:</strong> real: in sim-bench, ask a question about
 its CLAUDE.md, approve one file edit on the page and one from Telegram,

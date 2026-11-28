@@ -41,6 +41,8 @@ Rough size (estimate, not measured): thin version W1-W3 about 4 days; W4-W7 abou
 - [x] T3.7 `MessageChannel`, `ApprovalRequest`, `ChannelReply`, `pump` in `product_desk/channels/base.py`; `make_channel` in `channels/__init__.py`; tests `tests/test_channels.py` (fake channel) — R9
 - [x] T3.8 `TelegramChannel` in `product_desk/channels/telegram.py`: approval message with buttons, turn-done note, `/ask` `/status` `/stop`; token + chat id from prefs; tests `tests/test_telegram.py` (fake Bot API) — R9
 
+- [x] T3.9 (added 2026-11-28, ahead of W6) Browser tests `tests/e2e/test_desk_e2e.py` with Playwright + Chromium against a real server and a fake agent — R5 R6 R8 R9 R10
+
 **Checkpoint:** real: in sim-bench, ask a question about its CLAUDE.md, approve one file edit on the page and one from Telegram, stop one turn.
 
 **Stage 1 gate:** owner uses the thin desk for a week; findings go in updates.md before W4.

@@ -267,6 +267,10 @@
 id="toc-spec-001--progress--verification-updates">spec-001 — Progress
 &amp; verification updates</a>
 <ul>
+<li><a
+href="#2026-11-28--w3-committed-the-page-checked-in-a-real-browser"
+id="toc-2026-11-28--w3-committed-the-page-checked-in-a-real-browser">2026-11-28
+— W3 committed; the page checked in a real browser</a></li>
 <li><a href="#2026-11-28--w3-built-chat-approvals-page--telegram-stop"
 id="toc-2026-11-28--w3-built-chat-approvals-page--telegram-stop">2026-11-28
 — W3 built: chat, approvals (page + Telegram), stop</a></li>
@@ -296,6 +300,88 @@ UI mock, Telegram option</a></li>
 <h1 id="spec-001--progress--verification-updates">spec-001 — Progress
 &amp; verification updates</h1>
 <p>Newest first.</p>
+<h2
+id="2026-11-28--w3-committed-the-page-checked-in-a-real-browser">2026-11-28
+— W3 committed; the page checked in a real browser</h2>
+<p>Owner: "commit W3 and install playwright to check the page". W3
+committed as <code>fec4e96</code>. Installed
+<code>playwright==1.65.2</code> (dev dependency) and Chromium. Added
+<code>tests/e2e/test_desk_e2e.py</code>: 9 tests that drive the page in
+Chromium against a real uvicorn server, using the sample project and the
+fake agent (no real turns). I looked at the screenshots, and at one of
+your running desk with a sim-bench spec.</p>
+<p>Found and fixed in the browser:</p>
+<ul>
+<li><strong>The "Live updates refused" message never showed.</strong> A
+socket refused before it was opened reaches the browser as a bare 1006,
+so the page kept retrying silently. For a missing token only, the guard
+now opens the socket and closes it at once with 4403, sending nothing.
+Foreign origins are still refused before opening
+(<code>tests/test_server.py::test_real_server_refuses_foreign_origin_socket_before_accept</code>).</li>
+<li><strong>With sim-bench's 161 navigator items, the whole page grew to
+the navigator's height.</strong> The document frame stretched to
+thousands of pixels. Now the navigator scrolls on its own and the
+document and chat fit the window.</li>
+<li><strong>Wide markdown tables overflowed the document frame;</strong>
+they now scroll inside it.</li>
+<li><strong>Question cards:</strong> the radio buttons sat above their
+labels, and the "pick an option" note stayed after answering.</li>
+<li><strong>On a phone-width screen</strong> the navigator kept a 340 px
+column and a stray border.</li>
+</ul>
+<h3 id="how-it-was-verified">How it was verified</h3>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Navigator and document in a browser</td>
+<td><code>tests/e2e/test_desk_e2e.py::test_navigator_and_document</code>
+(no page errors)</td>
+</tr>
+<tr>
+<td>R6 open document and navigator refresh within 3 s, flagged</td>
+<td><code>tests/e2e/test_desk_e2e.py::test_doc_refreshes_after_edit</code></td>
+</tr>
+<tr>
+<td>R8 / R9 chat stream, approval card, Approve, summary</td>
+<td><code>::test_chat_stream_and_approval</code>,
+<code>::test_question_card</code></td>
+</tr>
+<tr>
+<td>R10 Stop in the page</td>
+<td><code>::test_stop_button</code></td>
+</tr>
+<tr>
+<td>R5 render OK prompt in the page</td>
+<td><code>::test_render_needs_ok_on_page</code></td>
+</tr>
+<tr>
+<td>Phone width, long navigator, missing token</td>
+<td><code>::test_phone_width_has_no_side_scroll</code>,
+<code>::test_long_navigator_scrolls_on_its_own</code>,
+<code>::test_page_without_token_says_so</code></td>
+</tr>
+<tr>
+<td>Real content</td>
+<td>real: running desk, sim-bench spec 115 as markdown: 2 mermaid
+diagrams drawn, 3 tables, no page errors</td>
+</tr>
+<tr>
+<td>Full suite</td>
+<td><code>.venv/Scripts/python -m pytest -q</code> → 120 passed (9 in
+Chromium)</td>
+</tr>
+<tr>
+<td>Still not done</td>
+<td>Telegram real check (needs a bot token and chat id in prefs)</td>
+</tr>
+</tbody>
+</table>
 <h2
 id="2026-11-28--w3-built-chat-approvals-page--telegram-stop">2026-11-28
 — W3 built: chat, approvals (page + Telegram), stop</h2>
@@ -348,7 +434,7 @@ the phone; others say "answer on the desk".</li>
 <li><code>desk.css</code> was not split out; the styles stay in
 <code>index.html</code> (small; one file fewer).</li>
 </ul>
-<h3 id="how-it-was-verified">How it was verified</h3>
+<h3 id="how-it-was-verified-1">How it was verified</h3>
 <table>
 <thead>
 <tr>
@@ -473,7 +559,7 @@ is resolved (Decisions); T3.1 done.</p>
 agent uses it ahead of the subscription login, so desk turns would have
 been billed to the API key. The desk therefore removes it from the
 agent's environment.</p>
-<h3 id="how-it-was-verified-1">How it was verified</h3>
+<h3 id="how-it-was-verified-2">How it was verified</h3>
 <table>
 <thead>
 <tr>
@@ -543,7 +629,7 @@ jsdelivr, so markdown without a render command needs internet.</li>
 is W6. Wiring of <code>mark_own</code> / <code>bash_started</code> to
 the agent's tools is W3.</li>
 </ul>
-<h3 id="how-it-was-verified-2">How it was verified</h3>
+<h3 id="how-it-was-verified-3">How it was verified</h3>
 <table>
 <thead>
 <tr>
@@ -643,7 +729,7 @@ on another local port (for example a dev server on localhost:3000) is
 refused too; a broken navigator source shows its error in its own
 section instead of failing the page; config paths that leave the project
 folder are refused.</p>
-<h3 id="how-it-was-verified-3">How it was verified</h3>
+<h3 id="how-it-was-verified-4">How it was verified</h3>
 <table>
 <thead>
 <tr>
@@ -795,7 +881,7 @@ drawn; CLAUDE.md row renamed</td>
 <p>Not applied: listing test files in the New files table. sim-bench's
 WORKFLOW.md puts test files in tasks.md per task, which tasks.md already
 does.</p>
-<h3 id="how-it-was-verified-4">How it was verified</h3>
+<h3 id="how-it-was-verified-5">How it was verified</h3>
 <table>
 <thead>
 <tr>
@@ -846,7 +932,7 @@ chat), <code>TelegramNotifier</code> in
 <code>product_desk/telegram_bot.py</code>, task T3.7, two risks, and an
 owner decision line. The phone layout stays out of Stage 1.</li>
 </ul>
-<h3 id="how-it-was-verified-5">How it was verified</h3>
+<h3 id="how-it-was-verified-6">How it was verified</h3>
 <table>
 <thead>
 <tr>

@@ -80,6 +80,11 @@ class LocalOnly:
             return await self.app(scope, receive, send)
         logger.warning("refused %s %s: %s", scope["type"], scope.get("path"), reason)
         if scope["type"] == "websocket":
+            if reason == "missing token":
+                # The origin is the desk's own page, so accept and close with 4403 (sending nothing):
+                # a close before accept reaches the browser as a bare 1006 and the page can't say why.
+                await receive()                                  # websocket.connect
+                await send({"type": "websocket.accept"})
             await send({"type": "websocket.close", "code": 4403})
             return
         await PlainTextResponse(reason, status_code=403)(scope, receive, send)

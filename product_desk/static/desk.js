@@ -61,7 +61,7 @@
   function markdownPage(text){
     var data = JSON.stringify(text).replace(/</g, '\\u003c');
     return '<!doctype html><meta charset="utf-8"><style>body{font:15px/1.6 system-ui,sans-serif;max-width:920px;margin:24px auto;padding:0 16px;color:#1c1b19}' +
-      'table{border-collapse:collapse}td,th{border:1px solid #ddd;padding:4px 8px}pre{background:#f5f4f0;padding:10px;overflow:auto}</style>' +
+      'table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%}td,th{border:1px solid #ddd;padding:4px 8px}pre{background:#f5f4f0;padding:10px;overflow:auto}</style>' +
       MD_LIBS + '<div id="out"></div><script>var md=' + data + ';' +
       'document.getElementById("out").innerHTML = window.marked ? marked.parse(md) : "<pre>" + md.replace(/&/g,"&amp;").replace(/</g,"&lt;") + "</pre>";' +
       'document.querySelectorAll("code.language-mermaid").forEach(function(c){var d=document.createElement("div");d.className="mermaid";d.textContent=c.textContent;c.parentNode.replaceWith(d);});' +
@@ -180,7 +180,7 @@
       (q.options || []).forEach(function(o){
         var lab = el('label'); var inp = el('input');
         inp.type = q.multiSelect ? 'checkbox' : 'radio'; inp.name = m.request_id + '-' + qi; inp.value = o.label;
-        lab.appendChild(inp); lab.appendChild(document.createTextNode(' ' + o.label + (o.description ? ' - ' + o.description : '')));
+        lab.appendChild(inp); lab.appendChild(document.createTextNode(o.label + (o.description ? ' - ' + o.description : '')));
         box.appendChild(lab);
       });
       picks.push({q: q.question, name: m.request_id + '-' + qi});
@@ -198,6 +198,7 @@
           if (!chosen.length) missing = true;
           answers[p.q] = chosen.join(', ');
         });
+        var oldNote = c.querySelector('.err'); if (oldNote) oldNote.remove();
         if (missing){ c.appendChild(el('div', 'Pick an option for each question.', 'err')); return; }
         extra.answers = answers;
       }

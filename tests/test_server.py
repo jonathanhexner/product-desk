@@ -54,5 +54,17 @@ def test_real_server_refuses_socket_without_token(server):
         async with websockets.connect(url) as ws:
             await ws.recv()
 
+    with pytest.raises(websockets.exceptions.ConnectionClosed) as err:
+        asyncio.run(scenario())
+    assert err.value.rcvd.code == 4403                  # the page can tell the owner why
+
+
+def test_real_server_refuses_foreign_origin_socket_before_accept(server):
+    url, _ = server
+
+    async def scenario():
+        async with websockets.connect(f"{url}?t={TOKEN}", origin="https://evil.example") as ws:
+            await ws.recv()
+
     with pytest.raises(websockets.exceptions.InvalidStatus, match="403"):
         asyncio.run(scenario())
