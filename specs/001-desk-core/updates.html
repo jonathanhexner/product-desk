@@ -267,6 +267,9 @@
 id="toc-spec-001--progress--verification-updates">spec-001 — Progress
 &amp; verification updates</a>
 <ul>
+<li><a href="#2026-11-28--w2-done-document-pane-file-watcher"
+id="toc-2026-11-28--w2-done-document-pane-file-watcher">2026-11-28 — W2
+done (document pane, file watcher)</a></li>
 <li><a
 href="#2026-11-28--approved-w1-done-server-config-readers-project-switcher"
 id="toc-2026-11-28--approved-w1-done-server-config-readers-project-switcher">2026-11-28
@@ -286,6 +289,121 @@ UI mock, Telegram option</a></li>
 <h1 id="spec-001--progress--verification-updates">spec-001 — Progress
 &amp; verification updates</h1>
 <p>Newest first.</p>
+<h2 id="2026-11-28--w2-done-document-pane-file-watcher">2026-11-28 — W2
+done (document pane, file watcher)</h2>
+<p>Owner: "yes" (commit W1, start W2). W1 committed as
+<code>e4b3210</code> on branch <code>spec/001-w1</code>.</p>
+<p>Built: <code>product_desk/documents.py</code>
+(<code>DocumentService</code>), <code>product_desk/watcher.py</code>
+(<code>FileWatcher</code>, <code>Change</code>), routes
+<code>GET /api/doc</code>,
+<code>POST /api/projects/{pid}/render-ok</code>,
+<code>GET /doc/{pid}/{path}</code> and a live project WebSocket in
+<code>app.py</code>; document pane and live refresh in
+<code>static/index.html</code>; tests
+<code>tests/test_documents.py</code>,
+<code>tests/test_watcher.py</code>, <code>tests/test_server.py</code>,
+<code>tests/helpers/fake_render.py</code>.</p>
+<p>Found on the real server: every WebSocket got HTTP 404, in W1 too.
+uvicorn needs the <code>websockets</code> package to accept a socket
+upgrade, and the test client never does an upgrade, so the W1 tests
+passed without it. Fixed by pinning <code>websockets==16.0</code>;
+<code>tests/test_server.py</code> now runs a real uvicorn server so this
+can't come back unnoticed.</p>
+<p>Choices made in W2, not in the spec text:</p>
+<ul>
+<li>Project documents load in a sandboxed frame
+(<code>sandbox allow-scripts allow-popups</code>, sent as a CSP header
+too). A spec page's own scripts (mermaid) run, but they can't reach the
+desk's API, its page or the launch token.</li>
+<li>The render OK is stored as folder + command, so a changed
+<code>render</code> line in desk.yaml asks again.</li>
+<li>The watcher polls only desk.yaml, the navigator's files and globs,
+and the open document. A full walk of sim-bench takes about 6 s; this
+set (114 files) takes 18 ms.</li>
+<li>Files under dot folders (<code>.git</code>, <code>.venv</code>)
+aren't served; <code>.desk/</code> is.</li>
+<li>In-browser markdown uses marked 12.0.2 and mermaid 10.9.1 from
+jsdelivr, so markdown without a render command needs internet.</li>
+<li>R6 is ◐: the 3 s refresh is tested, and the Playwright browser test
+is W6. Wiring of <code>mark_own</code> / <code>bash_started</code> to
+the agent's tools is W3.</li>
+</ul>
+<h3 id="how-it-was-verified">How it was verified</h3>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R5 stale .md rendered; fresh not re-rendered; no command = markdown;
+first use needs OK; failure plain; no shell</td>
+<td><code>tests/test_documents.py::test_stale_markdown_uses_render_command</code>,
+<code>::test_fresh_html_is_not_rendered_again</code>,
+<code>::test_markdown_without_render_command</code>,
+<code>::test_render_needs_first_use_ok</code>,
+<code>::test_render_failure_is_plain</code>,
+<code>::test_render_runs_without_shell</code>,
+<code>::test_split_command_appends_path_and_keeps_spaces</code></td>
+</tr>
+<tr>
+<td>R5 paths outside the project, in dot folders, missing: refused
+plainly</td>
+<td><code>tests/test_documents.py::test_refused_paths_are_plain</code>;
+<code>tests/test_app.py::test_raw_document_outside_project_refused</code></td>
+</tr>
+<tr>
+<td>R5 OK flow and sandbox over HTTP</td>
+<td><code>tests/test_app.py::test_render_ok_flow</code>,
+<code>::test_raw_document_is_sandboxed</code>,
+<code>::test_doc_route_returns_markdown</code></td>
+</tr>
+<tr>
+<td>R5 real</td>
+<td>real: copy of sim-bench spec 115 with <code>render:</code> set to
+sim-bench's md2html: 409 before the OK; after the OK it rendered in 0.6
+s; second open not re-rendered; served with the sandbox header, 34 KB
+with mermaid; foreign Origin 403. sim-bench itself (no desk.yaml): spec
+115 returned as markdown, 17,507 chars</td>
+</tr>
+<tr>
+<td>R6 change within 3 s; own vs outside vs during-turn; created /
+deleted under a glob</td>
+<td><code>tests/test_watcher.py::test_change_reported_within_3s</code>,
+<code>::test_own_edit_is_not_flagged</code>,
+<code>::test_bash_change_marked_during_turn</code>,
+<code>::test_created_and_deleted_under_glob</code>,
+<code>::test_watch_adds_open_document_quietly</code>,
+<code>::test_patterns_follow_desk_yaml</code></td>
+</tr>
+<tr>
+<td>R6 pushed over the socket</td>
+<td><code>tests/test_app.py::test_ws_pushes_file_change</code>;
+<code>tests/test_server.py::test_real_server_pushes_file_change</code>,
+<code>::test_real_server_refuses_socket_without_token</code></td>
+</tr>
+<tr>
+<td>R6 real</td>
+<td>real: socket to the running desk: outside edit of spec.md reported
+after 0.33 s as <code>outside</code>; the desk's re-render of spec.html
+reported as <code>own</code>; socket without token refused with 403.
+sim-bench rescan 18 ms</td>
+</tr>
+<tr>
+<td>Full suite</td>
+<td><code>.venv/Scripts/python -m pytest -q</code> → 65 passed</td>
+</tr>
+<tr>
+<td>Not done</td>
+<td>the page itself not tried in a browser by me (Playwright browsers
+not installed): clicking, the frame and the flag are untested by a
+browser; the JS was syntax-checked with node. No commit for W2 yet</td>
+</tr>
+</tbody>
+</table>
 <h2
 id="2026-11-28--approved-w1-done-server-config-readers-project-switcher">2026-11-28
 — Approved; W1 done (server, config, readers, project switcher)</h2>
@@ -311,7 +429,7 @@ on another local port (for example a dev server on localhost:3000) is
 refused too; a broken navigator source shows its error in its own
 section instead of failing the page; config paths that leave the project
 folder are refused.</p>
-<h3 id="how-it-was-verified">How it was verified</h3>
+<h3 id="how-it-was-verified-1">How it was verified</h3>
 <table>
 <thead>
 <tr>
@@ -463,7 +581,7 @@ drawn; CLAUDE.md row renamed</td>
 <p>Not applied: listing test files in the New files table. sim-bench's
 WORKFLOW.md puts test files in tasks.md per task, which tasks.md already
 does.</p>
-<h3 id="how-it-was-verified-1">How it was verified</h3>
+<h3 id="how-it-was-verified-2">How it was verified</h3>
 <table>
 <thead>
 <tr>
@@ -514,7 +632,7 @@ chat), <code>TelegramNotifier</code> in
 <code>product_desk/telegram_bot.py</code>, task T3.7, two risks, and an
 owner decision line. The phone layout stays out of Stage 1.</li>
 </ul>
-<h3 id="how-it-was-verified-2">How it was verified</h3>
+<h3 id="how-it-was-verified-3">How it was verified</h3>
 <table>
 <thead>
 <tr>

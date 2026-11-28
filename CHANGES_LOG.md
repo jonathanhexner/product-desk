@@ -2,6 +2,11 @@
 
 Every change, newest first: date, tag ([FEATURE]/[BUGFIX]/[REFACTOR]/[DOCS]/[TEST]/[CONFIG]/[PERF]), files, change, reason.
 
+### 2026-11-28 [FEATURE] spec-001 W2: document pane and file watcher
+**Files**: `product_desk/documents.py`, `product_desk/watcher.py`, `product_desk/app.py`, `product_desk/static/index.html`, `pyproject.toml`, `tests/{test_documents,test_watcher,test_server}.py`, `tests/test_app.py`, `tests/helpers/fake_render.py`; docs: spec-001 spec/tasks/updates/brief, ROADMAP, README.
+**Change**: documents open in a sandboxed frame; `.md` rendered with the project's render command after a one-time OK (no shell), else in-browser markdown; file changes pushed over the project WebSocket within ~1 s, tagged own / turn / outside; pinned `websockets==16.0` (uvicorn refused every WebSocket without it). 65 tests pass.
+**Reason**: owner said yes to W2 (2026-11-28).
+
 ### 2026-11-28 [FEATURE] spec-001 W1: server, config, readers, project switcher
 **Files**: `pyproject.toml`, `.gitignore`, `product_desk/{__init__,__main__,app,config,prefs,projects,readers,navigator}.py`, `product_desk/static/index.html`, `scripts/desk.bat`, `tests/{conftest,test_app,test_config,test_readers,test_projects,test_prefs,test_generic}.py`, `tests/fixtures/sample_project/`; docs: spec-001 spec/tasks/updates, ROADMAP, README, CLAUDE.md.
 **Change**: `python -m product_desk [project]` serves a switcher + navigator on 127.0.0.1 behind a guard (address, Host, Origin, per-launch WebSocket token); desk.yaml schema with plain errors and defaults; four readers; prefs with bypassPermissions refused; one session slot per project. 41 tests pass. Real run on sim-bench: 113 specs listed.

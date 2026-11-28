@@ -2,6 +2,36 @@
 
 Newest first.
 
+## 2026-11-28 — W2 done (document pane, file watcher)
+
+Owner: "yes" (commit W1, start W2). W1 committed as `e4b3210` on branch `spec/001-w1`.
+
+Built: `product_desk/documents.py` (`DocumentService`), `product_desk/watcher.py` (`FileWatcher`, `Change`), routes `GET /api/doc`, `POST /api/projects/{pid}/render-ok`, `GET /doc/{pid}/{path}` and a live project WebSocket in `app.py`; document pane and live refresh in `static/index.html`; tests `tests/test_documents.py`, `tests/test_watcher.py`, `tests/test_server.py`, `tests/helpers/fake_render.py`.
+
+Found on the real server: every WebSocket got HTTP 404, in W1 too. uvicorn needs the `websockets` package to accept a socket upgrade, and the test client never does an upgrade, so the W1 tests passed without it. Fixed by pinning `websockets==16.0`; `tests/test_server.py` now runs a real uvicorn server so this can't come back unnoticed.
+
+Choices made in W2, not in the spec text:
+- Project documents load in a sandboxed frame (`sandbox allow-scripts allow-popups`, sent as a CSP header too). A spec page's own scripts (mermaid) run, but they can't reach the desk's API, its page or the launch token.
+- The render OK is stored as folder + command, so a changed `render` line in desk.yaml asks again.
+- The watcher polls only desk.yaml, the navigator's files and globs, and the open document. A full walk of sim-bench takes about 6 s; this set (114 files) takes 18 ms.
+- Files under dot folders (`.git`, `.venv`) aren't served; `.desk/` is.
+- In-browser markdown uses marked 12.0.2 and mermaid 10.9.1 from jsdelivr, so markdown without a render command needs internet.
+- R6 is ◐: the 3 s refresh is tested, and the Playwright browser test is W6. Wiring of `mark_own` / `bash_started` to the agent's tools is W3.
+
+### How it was verified
+
+| Claim | Evidence |
+|---|---|
+| R5 stale .md rendered; fresh not re-rendered; no command = markdown; first use needs OK; failure plain; no shell | `tests/test_documents.py::test_stale_markdown_uses_render_command`, `::test_fresh_html_is_not_rendered_again`, `::test_markdown_without_render_command`, `::test_render_needs_first_use_ok`, `::test_render_failure_is_plain`, `::test_render_runs_without_shell`, `::test_split_command_appends_path_and_keeps_spaces` |
+| R5 paths outside the project, in dot folders, missing: refused plainly | `tests/test_documents.py::test_refused_paths_are_plain`; `tests/test_app.py::test_raw_document_outside_project_refused` |
+| R5 OK flow and sandbox over HTTP | `tests/test_app.py::test_render_ok_flow`, `::test_raw_document_is_sandboxed`, `::test_doc_route_returns_markdown` |
+| R5 real | real: copy of sim-bench spec 115 with `render:` set to sim-bench's md2html: 409 before the OK; after the OK it rendered in 0.6 s; second open not re-rendered; served with the sandbox header, 34 KB with mermaid; foreign Origin 403. sim-bench itself (no desk.yaml): spec 115 returned as markdown, 17,507 chars |
+| R6 change within 3 s; own vs outside vs during-turn; created / deleted under a glob | `tests/test_watcher.py::test_change_reported_within_3s`, `::test_own_edit_is_not_flagged`, `::test_bash_change_marked_during_turn`, `::test_created_and_deleted_under_glob`, `::test_watch_adds_open_document_quietly`, `::test_patterns_follow_desk_yaml` |
+| R6 pushed over the socket | `tests/test_app.py::test_ws_pushes_file_change`; `tests/test_server.py::test_real_server_pushes_file_change`, `::test_real_server_refuses_socket_without_token` |
+| R6 real | real: socket to the running desk: outside edit of spec.md reported after 0.33 s as `outside`; the desk's re-render of spec.html reported as `own`; socket without token refused with 403. sim-bench rescan 18 ms |
+| Full suite | `.venv/Scripts/python -m pytest -q` → 65 passed |
+| Not done | the page itself not tried in a browser by me (Playwright browsers not installed): clicking, the frame and the flag are untested by a browser; the JS was syntax-checked with node. No commit for W2 yet |
+
 ## 2026-11-28 — Approved; W1 done (server, config, readers, project switcher)
 
 Owner: "approve spec-001, start W1". Status Draft → In Progress. The open questions don't block W1 (sign-in blocks W3, default actions W5, second project W7).

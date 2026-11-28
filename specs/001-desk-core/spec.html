@@ -356,9 +356,9 @@ id="toc-decisions-risks-non-goals">Decisions, risks, non-goals</a></li>
 id="spec-001--desk-core-product-development-for-any-project-from-a-local-web-page">spec-001
 — Desk core: product development for any project from a local web
 page</h1>
-<p><strong>Status:</strong> In Progress (approved 2026-11-28; W1 done) ·
-<strong>Created:</strong> 2026-11-27 · <strong>Roadmap:</strong> Stage 1
-(thin desk, W1-W3) then Stage 2 (full desk, W4-W7) ·
+<p><strong>Status:</strong> In Progress (approved 2026-11-28; W1-W2
+done) · <strong>Created:</strong> 2026-11-27 · <strong>Roadmap:</strong>
+Stage 1 (thin desk, W1-W3) then Stage 2 (full desk, W4-W7) ·
 <strong>Brief:</strong> <a href="brief.html">brief.html</a> ·
 <strong>Origin:</strong> sim-bench spec-121, made generic (owner
 decision 2026-11-27) · <strong>UI mock:</strong> <a
@@ -432,7 +432,7 @@ badge in the switcher</td>
 </tr>
 <tr>
 <td>R5</td>
-<td>○</td>
+<td>●</td>
 <td>The document pane shows <code>.html</code> as is and
 <code>.md</code> through the project's <code>render</code> command when
 set, else in-browser markdown with mermaid; a stale <code>.md</code> is
@@ -444,7 +444,7 @@ only after the owner OKs it once per project</td>
 </tr>
 <tr>
 <td>R6</td>
-<td>○</td>
+<td>◐</td>
 <td>A file changed on disk refreshes the open document and navigator
 within 3 s; a change this session did not make is flagged (files the
 agent's Edit / Write tools touched count as its own; files changed
@@ -562,7 +562,7 @@ updates.md; <code>/code-review</code> → REVIEW.md with no High finding;
 before W4-W7 start.</p>
 <pre class="mermaid"><code>flowchart TD
   S1[&quot;&lt;b&gt;● W1 Server, config, readers, project switcher&lt;/b&gt;&lt;br/&gt;&lt;i&gt;product_desk/app.py, config.py, prefs.py, projects.py, readers.py, navigator.py; pyproject.toml&lt;/i&gt;&quot;] --&gt; C1{{&quot;check R1 R2 R3 R4&quot;}}
-  C1 --&gt; S2[&quot;&lt;b&gt;○ W2 Document pane + file watcher&lt;/b&gt;&lt;br/&gt;&lt;i&gt;product_desk/documents.py, watcher.py; static/index.html&lt;/i&gt;&quot;] --&gt; C2{{&quot;check R5 R6&quot;}}
+  C1 --&gt; S2[&quot;&lt;b&gt;● W2 Document pane + file watcher&lt;/b&gt;&lt;br/&gt;&lt;i&gt;product_desk/documents.py, watcher.py; static/index.html&lt;/i&gt;&quot;] --&gt; C2{{&quot;check R5 R6&quot;}}
   C2 --&gt; S3[&quot;&lt;b&gt;○ W3 Chat, approvals (page + Telegram), stop&lt;/b&gt;&lt;br/&gt;&lt;i&gt;product_desk/agent_session.py, permissions.py, channels/base.py, channels/telegram.py; static/desk.js; claude-agent-sdk&lt;/i&gt;&quot;] --&gt; C3{{&quot;check R7 R8 R9 R10 R11&quot;}}
   C3 --&gt; G1{{&quot;Stage 1 gate: owner uses the thin desk for a week&quot;}}
   G1 --&gt; S4[&quot;&lt;b&gt;○ W4 Sessions&lt;/b&gt;&lt;br/&gt;&lt;i&gt;product_desk/transcripts.py&lt;/i&gt;&quot;] --&gt; C4{{&quot;check R12&quot;}}
@@ -572,8 +572,8 @@ before W4-W7 start.</p>
   classDef todo fill:#FFFFFF,stroke:#A89F92,stroke-width:1px,stroke-dasharray:5 4,color:#4A4239
   classDef check fill:#F7F4EE,stroke:#A89F92,color:#1B1714
   classDef done fill:#E3F3E5,stroke:#3E8A4B,color:#1B1714
-  class S1 done
-  class S2,S3,S4,S5,S6,S7 todo
+  class S1,S2 done
+  class S3,S4,S5,S6,S7 todo
   class C1,C2,C3,C4,C5,C6,C7,G1 check</code></pre>
 <h2 id="3a-architecture">3a. Architecture</h2>
 <p>One Python process on the owner's PC. Arrows are calls or messages;
@@ -677,13 +677,17 @@ context.</p>
   }
   class DocumentService {
     ✚ render_cmd: str
-    ✚ document(path) Path
+    ✚ render_ok: bool
+    ✚ document(path) Document
     ✚ ensure_fresh(md_path) Path
   }
   class FileWatcher {
-    ✚ roots: List~Path~
+    ✚ patterns: Set~str~
     ✚ changes() List~Change~
+    ✚ watch(path)
     ✚ mark_own(path)
+    ✚ bash_started()
+    ✚ bash_finished()
   }
   class AgentSession {
     ✚ project_root: Path
@@ -895,7 +899,8 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a hr
 <td>—</td>
 <td>package <code>product_desk</code>; pins
 <code>claude-agent-sdk</code>, <code>fastapi</code>,
-<code>uvicorn</code>, <code>pyyaml</code>, <code>pydantic</code></td>
+<code>uvicorn</code>, <code>websockets</code>, <code>pyyaml</code>,
+<code>pydantic</code></td>
 <td>—</td>
 <td>—</td>
 <td>●</td>
@@ -985,16 +990,18 @@ page</td>
 markdown to the page</td>
 <td><code>document</code>, <code>ensure_fresh</code></td>
 <td><code>render_cmd</code></td>
-<td>○</td>
+<td>●</td>
 </tr>
 <tr>
 <td><code>product_desk/watcher.py</code></td>
 <td><code>FileWatcher</code></td>
 <td>Poll the project's watched files; report changes; tell own edits
 from outside ones</td>
-<td><code>changes</code>, <code>mark_own</code></td>
-<td><code>roots</code>, <code>_mtimes</code></td>
-<td>○</td>
+<td><code>changes</code>, <code>watch</code>, <code>mark_own</code>,
+<code>bash_started</code>, <code>bash_finished</code>,
+<code>run</code></td>
+<td><code>patterns</code>, <code>_mtimes</code></td>
+<td>●</td>
 </tr>
 <tr>
 <td><code>product_desk/agent_session.py</code></td>

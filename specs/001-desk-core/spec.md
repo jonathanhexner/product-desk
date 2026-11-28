@@ -1,6 +1,6 @@
 # spec-001 — Desk core: product development for any project from a local web page
 
-**Status:** In Progress (approved 2026-11-28; W1 done) · **Created:** 2026-11-27 · **Roadmap:** Stage 1 (thin desk, W1-W3) then Stage 2 (full desk, W4-W7) · **Brief:** [brief.html](brief.html) · **Origin:** sim-bench spec-121, made generic (owner decision 2026-11-27) · **UI mock:** [canvas](https://claude.ai/artifact/UGoWStn6pFAZ2cpCgaFT9i) (private, 2026-11-28)
+**Status:** In Progress (approved 2026-11-28; W1-W2 done) · **Created:** 2026-11-27 · **Roadmap:** Stage 1 (thin desk, W1-W3) then Stage 2 (full desk, W4-W7) · **Brief:** [brief.html](brief.html) · **Origin:** sim-bench spec-121, made generic (owner decision 2026-11-27) · **UI mock:** [canvas](https://claude.ai/artifact/UGoWStn6pFAZ2cpCgaFT9i) (private, 2026-11-28)
 
 <p class="legend">Colour = type of change: <span class="tag new">NEW</span> <span class="tag chg">CHANGED</span> <span class="tag del">REMOVED</span>. Progress = ● done · ◐ partly done · ○ planned. In the class diagram: ✚ new member · ✎ changed · ✖ removed · unmarked = unchanged.</p>
 
@@ -18,8 +18,8 @@ Thin first (W1-W3: navigator, live documents, chat with approvals), then session
 | R2 | ● | `<project>/.desk/desk.yaml` is read and checked against a schema; a bad file gives a plain error naming the file and the key; no file means defaults (README + `specs/*/spec.md`) | `tests/test_config.py::test_bad_key_is_named`, `::test_missing_config_uses_defaults` |
 | R3 | ● | Four navigator readers: `md_table` (one table of a markdown file), `checkboxes` (open `[ ]` items), `md_headings` (headings, optional `open` filter), `spec_glob` (`specs/*/spec.md` with its Status line) | `tests/test_readers.py` (one test per reader on `tests/fixtures/sample_project/`) |
 | R4 | ◐ | Project switcher: the owner adds projects by folder; switching changes navigator, documents and chat; each project has its own agent session and they never mix; a project with an approval waiting shows a badge in the switcher | `tests/test_projects.py::test_switch_keeps_sessions_apart`, `::test_pending_badge_other_project` |
-| R5 | ○ | The document pane shows `.html` as is and `.md` through the project's `render` command when set, else in-browser markdown with mermaid; a stale `.md` is rendered before it is shown; the render command runs without a shell and only after the owner OKs it once per project | `tests/test_documents.py::test_stale_markdown_uses_render_command`, `::test_markdown_without_render_command`, `::test_render_needs_first_use_ok` |
-| R6 | ○ | A file changed on disk refreshes the open document and navigator within 3 s; a change this session did not make is flagged (files the agent's Edit / Write tools touched count as its own; files changed during a Bash call show as "changed during the turn") | `tests/test_watcher.py::test_change_reported_within_3s`, `::test_bash_change_marked_during_turn`; Playwright `tests/e2e/test_desk_e2e.py::test_doc_refreshes_after_edit` (added in W6) |
+| R5 | ● | The document pane shows `.html` as is and `.md` through the project's `render` command when set, else in-browser markdown with mermaid; a stale `.md` is rendered before it is shown; the render command runs without a shell and only after the owner OKs it once per project | `tests/test_documents.py::test_stale_markdown_uses_render_command`, `::test_markdown_without_render_command`, `::test_render_needs_first_use_ok` |
+| R6 | ◐ | A file changed on disk refreshes the open document and navigator within 3 s; a change this session did not make is flagged (files the agent's Edit / Write tools touched count as its own; files changed during a Bash call show as "changed during the turn") | `tests/test_watcher.py::test_change_reported_within_3s`, `::test_bash_change_marked_during_turn`; Playwright `tests/e2e/test_desk_e2e.py::test_doc_refreshes_after_edit` (added in W6) |
 | R7 | ○ | The agent runs with `cwd` = the selected project and user + project + local settings loaded, so the owner's own skills and rules plus that project's CLAUDE.md, skills and slash commands work as in the CLI | `tests/test_agent_session.py::test_options_use_project`; real: ask "what does CLAUDE.md say first?" in two projects, get two different answers |
 | R8 | ○ | Replies stream as they are written; each tool call shows name, target and running / done / failed; each turn ends with its cost (`ResultMessage.total_cost_usd`) and an estimated context fill (usage tokens / the model's window, labelled "estimate") | `tests/test_agent_session.py::test_events_from_fake_client`, `::test_turn_summary_has_cost` |
 | R9 | ○ | Every tool call the CLI would ask about shows Approve / Deny on the page and, when a message channel is set up in prefs, in the owner's chat through the `MessageChannel` interface, Telegram the first one (buttons; the first answer wins; other chats are ignored); questions the agent asks (`AskUserQuestion`) show their options and plan approvals (`ExitPlanMode`) show the plan, answered the same way; no answer in 10 min means deny; the desk refuses `bypassPermissions` from config or prefs | `tests/test_permissions.py::test_timeout_denies`, `::test_bypass_mode_refused`, `::test_question_shows_options`, `::test_plan_approval`; `tests/test_channels.py::test_first_answer_wins` (fake channel), `tests/test_telegram.py::test_other_chat_ignored`; real: approve one edit from the phone |
@@ -39,7 +39,7 @@ W1-W3 are the thin version (Stage 1). The owner uses it for a week before W4-W7 
 ```mermaid
 flowchart TD
   S1["<b>● W1 Server, config, readers, project switcher</b><br/><i>product_desk/app.py, config.py, prefs.py, projects.py, readers.py, navigator.py; pyproject.toml</i>"] --> C1{{"check R1 R2 R3 R4"}}
-  C1 --> S2["<b>○ W2 Document pane + file watcher</b><br/><i>product_desk/documents.py, watcher.py; static/index.html</i>"] --> C2{{"check R5 R6"}}
+  C1 --> S2["<b>● W2 Document pane + file watcher</b><br/><i>product_desk/documents.py, watcher.py; static/index.html</i>"] --> C2{{"check R5 R6"}}
   C2 --> S3["<b>○ W3 Chat, approvals (page + Telegram), stop</b><br/><i>product_desk/agent_session.py, permissions.py, channels/base.py, channels/telegram.py; static/desk.js; claude-agent-sdk</i>"] --> C3{{"check R7 R8 R9 R10 R11"}}
   C3 --> G1{{"Stage 1 gate: owner uses the thin desk for a week"}}
   G1 --> S4["<b>○ W4 Sessions</b><br/><i>product_desk/transcripts.py</i>"] --> C4{{"check R12"}}
@@ -49,8 +49,8 @@ flowchart TD
   classDef todo fill:#FFFFFF,stroke:#A89F92,stroke-width:1px,stroke-dasharray:5 4,color:#4A4239
   classDef check fill:#F7F4EE,stroke:#A89F92,color:#1B1714
   classDef done fill:#E3F3E5,stroke:#3E8A4B,color:#1B1714
-  class S1 done
-  class S2,S3,S4,S5,S6,S7 todo
+  class S1,S2 done
+  class S3,S4,S5,S6,S7 todo
   class C1,C2,C3,C4,C5,C6,C7,G1 check
 ```
 
@@ -161,13 +161,17 @@ classDiagram
   }
   class DocumentService {
     ✚ render_cmd: str
-    ✚ document(path) Path
+    ✚ render_ok: bool
+    ✚ document(path) Document
     ✚ ensure_fresh(md_path) Path
   }
   class FileWatcher {
-    ✚ roots: List~Path~
+    ✚ patterns: Set~str~
     ✚ changes() List~Change~
+    ✚ watch(path)
     ✚ mark_own(path)
+    ✚ bash_started()
+    ✚ bash_finished()
   }
   class AgentSession {
     ✚ project_root: Path
@@ -372,7 +376,7 @@ All <span class="tag new">NEW</span>. Paths are relative to the `product-desk` r
 
 | File | Class | Responsibility | Methods | Attributes | Status |
 |---|---|---|---|---|---|
-| `pyproject.toml` | — | package `product_desk`; pins `claude-agent-sdk`, `fastapi`, `uvicorn`, `pyyaml`, `pydantic` | — | — | ● |
+| `pyproject.toml` | — | package `product_desk`; pins `claude-agent-sdk`, `fastapi`, `uvicorn`, `websockets`, `pyyaml`, `pydantic` | — | — | ● |
 | `product_desk/__init__.py` | — | package marker (empty) | — | — | ● |
 | `product_desk/__main__.py` | — | `python -m product_desk [project]`: start the server on 127.0.0.1, open the browser | `main` | — | ● |
 | `product_desk/app.py` | `DeskRoutes` | FastAPI app: projects, navigator, documents, sessions, prefs, actions, one WebSocket per project (chat, approvals, stop, file changes); local clients, local `Host` / `Origin` and the per-launch token only | `create_app`, `local_only` | `registry`, `watcher`, `launch_token` | ● |
@@ -381,8 +385,8 @@ All <span class="tag new">NEW</span>. Paths are relative to the `product-desk` r
 | `product_desk/projects.py` | `ProjectRegistry` | Known projects; the selected one; one `AgentSession` per project | `add`, `select`, `session_for` | `prefs`, `_sessions` | ● |
 | `product_desk/readers.py` | `Reader`, `MdTableReader`, `CheckboxReader`, `MdHeadingsReader`, `SpecGlobReader` | Turn one project file (or glob) into navigator items | `read` | `name` | ● |
 | `product_desk/navigator.py` | `NavigatorIndex` | Run each configured source through its reader; one result for the page | `build` | `config` | ● |
-| `product_desk/documents.py` | `DocumentService` | Serve a document; render stale `.md` with the project's `render` command (no shell; OK'd once per project), else pass markdown to the page | `document`, `ensure_fresh` | `render_cmd` | ○ |
-| `product_desk/watcher.py` | `FileWatcher` | Poll the project's watched files; report changes; tell own edits from outside ones | `changes`, `mark_own` | `roots`, `_mtimes` | ○ |
+| `product_desk/documents.py` | `DocumentService` | Serve a document; render stale `.md` with the project's `render` command (no shell; OK'd once per project), else pass markdown to the page | `document`, `ensure_fresh` | `render_cmd` | ● |
+| `product_desk/watcher.py` | `FileWatcher` | Poll the project's watched files; report changes; tell own edits from outside ones | `changes`, `watch`, `mark_own`, `bash_started`, `bash_finished`, `run` | `patterns`, `_mtimes` | ● |
 | `product_desk/agent_session.py` | `AgentSession` | One Claude Code session over `ClaudeSDKClient`: options, streaming events, interrupt with drain, turn summary | `start`, `send`, `events`, `interrupt` | `project_root`, `session_id`, `client` | ○ |
 | `product_desk/permissions.py` | `PermissionBroker` | `can_use_tool` callback: park each request (tool call, question, plan) until the page or a channel answers or the timeout denies; `git_guard` hook forces "ask" on git changes | `ask`, `answer`, `pending`, `git_guard` | `timeout_s`, `_waiting` | ○ |
 | `product_desk/channels/__init__.py` | — | `make_channel(prefs)`: build the channel named in prefs (`telegram` today), or none | `make_channel` | — | ○ |

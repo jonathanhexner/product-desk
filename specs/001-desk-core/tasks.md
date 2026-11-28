@@ -1,6 +1,6 @@
 # spec-001 — Tasks
 
-**Spec:** [spec.md](spec.html) · **Brief:** [brief.html](brief.html) · **Status:** In Progress: approved 2026-11-28; W1 done 2026-11-28
+**Spec:** [spec.md](spec.html) · **Brief:** [brief.html](brief.html) · **Status:** In Progress: approved 2026-11-28; W1 and W2 done 2026-11-28
 
 Rough size (estimate, not measured): thin version W1-W3 about 4 days; W4-W7 about 3-4 more. Each W merges on its own.
 
@@ -24,10 +24,10 @@ Rough size (estimate, not measured): thin version W1-W3 about 4 days; W4-W7 abou
 **Checkpoint:** `.venv/Scripts/python -m pytest tests/ -k "config or readers or projects or app"` green; `scripts/desk.bat D:\sim-bench` shows the sim-bench navigator.
 
 ### W2 — Document pane and file watcher (~1 day)
-- [ ] T2.1 `DocumentService` in `product_desk/documents.py`: `.html` as is, `.md` via `render` command (no shell, OK'd once per project) or in-browser markdown + mermaid — R5
-- [ ] T2.2 `FileWatcher` in `product_desk/watcher.py`, pushed over the project WebSocket; own vs outside edits — R6; Bash-time changes marked "changed during the turn"
-- [ ] T2.3 First `product_desk/static/index.html` (switcher + three panes, plain) — R5 R6
-- [ ] T2.4 Tests `tests/test_documents.py`, `tests/test_watcher.py` — R5 R6
+- [x] T2.1 `DocumentService` in `product_desk/documents.py`: `.html` as is, `.md` via `render` command (no shell, OK'd once per project) or in-browser markdown + mermaid — R5
+- [x] T2.2 `FileWatcher` in `product_desk/watcher.py`, pushed over the project WebSocket; own vs outside edits — R6; Bash-time changes marked "changed during the turn"
+- [x] T2.3 First `product_desk/static/index.html` (switcher + three panes, plain) — R5 R6
+- [x] T2.4 Tests `tests/test_documents.py`, `tests/test_watcher.py` — R5 R6
 
 **Checkpoint:** edit a spec in an editor; the open document refreshes within 3 s.
 

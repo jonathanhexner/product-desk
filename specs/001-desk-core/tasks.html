@@ -277,8 +277,8 @@ full desk</a></li>
 <h1 id="spec-001--tasks">spec-001 — Tasks</h1>
 <p><strong>Spec:</strong> <a href="spec.html">spec.md</a> ·
 <strong>Brief:</strong> <a href="brief.html">brief.html</a> ·
-<strong>Status:</strong> In Progress: approved 2026-11-28; W1 done
-2026-11-28</p>
+<strong>Status:</strong> In Progress: approved 2026-11-28; W1 and W2
+done 2026-11-28</p>
 <p>Rough size (estimate, not measured): thin version W1-W3 about 4 days;
 W4-W7 about 3-4 more. Each W merges on its own.</p>
 <h2 id="design-notes">Design notes</h2>
@@ -341,18 +341,19 @@ navigator.</p>
 <h3 id="w2--document-pane-and-file-watcher-1-day">W2 — Document pane and
 file watcher (~1 day)</h3>
 <ul class="task-list">
-<li><label><input type="checkbox" />T2.1 <code>DocumentService</code> in
-<code>product_desk/documents.py</code>: <code>.html</code> as is,
-<code>.md</code> via <code>render</code> command (no shell, OK'd once
-per project) or in-browser markdown + mermaid — R5</label></li>
-<li><label><input type="checkbox" />T2.2 <code>FileWatcher</code> in
-<code>product_desk/watcher.py</code>, pushed over the project WebSocket;
-own vs outside edits — R6; Bash-time changes marked "changed during the
-turn"</label></li>
-<li><label><input type="checkbox" />T2.3 First
+<li><label><input type="checkbox" checked="" />T2.1
+<code>DocumentService</code> in <code>product_desk/documents.py</code>:
+<code>.html</code> as is, <code>.md</code> via <code>render</code>
+command (no shell, OK'd once per project) or in-browser markdown +
+mermaid — R5</label></li>
+<li><label><input type="checkbox" checked="" />T2.2
+<code>FileWatcher</code> in <code>product_desk/watcher.py</code>, pushed
+over the project WebSocket; own vs outside edits — R6; Bash-time changes
+marked "changed during the turn"</label></li>
+<li><label><input type="checkbox" checked="" />T2.3 First
 <code>product_desk/static/index.html</code> (switcher + three panes,
 plain) — R5 R6</label></li>
-<li><label><input type="checkbox" />T2.4 Tests
+<li><label><input type="checkbox" checked="" />T2.4 Tests
 <code>tests/test_documents.py</code>, <code>tests/test_watcher.py</code>
 — R5 R6</label></li>
 </ul>
