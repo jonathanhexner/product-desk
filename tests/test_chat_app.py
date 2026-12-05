@@ -129,3 +129,19 @@ def test_ask_from_phone_approves_on_phone(sample_project, prefs_path):
     kinds = [s[0] for s in phone.sent]
     assert kinds[:2] == ["text", "approval"] and phone.sent[1][2] == "a.md"
     assert phone.sent[-1] == ("text", "[Sample] Turn done (~$0.30 estimate)")
+
+
+def test_ask_message_starts_turn(sample_project, prefs_path):
+    """spec-003 R6, R7: an `ask` from the page becomes one turn; the server names the .md source, not the page."""
+    (sample_project / "specs" / "001-alpha" / "spec.html").write_text("<body>x</body>", encoding="utf-8")
+    registry, client = desk(sample_project, prefs_path, [[init(), delta("ok"), result()]])
+    pid = registry.selected.id
+    target = {"file": "specs/001-alpha/spec.html", "source": "evil.md", "heading": "Objective", "kind": "paragraph", "text": "Alpha does a thing."}
+    with client, client.websocket_connect(f"ws://127.0.0.1:8765/ws/{pid}?t={TOKEN}") as ws:
+        until(ws, "hello")
+        ws.send_json({"type": "ask", "mode": "edit", "words": "say two things", "target": target})
+        prompt = until(ws, "turn_start")["prompt"]
+        assert 'specs/001-alpha/spec.html, section "Objective"' in prompt and "> Alpha does a thing." in prompt
+        assert "Edit specs/001-alpha/spec.md" in prompt and "evil.md" not in prompt
+        assert prompt.rstrip().endswith("say two things")
+        until(ws, "turn_done")

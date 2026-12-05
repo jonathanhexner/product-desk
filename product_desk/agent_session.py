@@ -63,7 +63,9 @@ def plain_failure(exc: BaseException) -> str:
 class AgentSession:
     def __init__(self, project_root: Path, project_name: str, emit: Emit,
                  watcher: Optional[FileWatcher] = None, permission_mode: str = "default",
-                 client_factory: ClientFactory = ClaudeSDKClient, timeout_s: float = 600.0) -> None:
+                 client_factory: ClientFactory = ClaudeSDKClient, timeout_s: float = 600.0,
+                 cli_path: Optional[str] = None) -> None:
+        self.cli_path = cli_path                       # None: the SDK's bundled CLI
         self.project_root = project_root
         self.emit = emit
         self.watcher = watcher
@@ -98,6 +100,7 @@ class AgentSession:
             resume=resume,
             hooks=hooks,
             stderr=lambda line: logger.debug("agent: %s", line),
+            cli_path=self.cli_path,
         )
 
     # --- hooks feeding the file watcher (R6) -----------------------------

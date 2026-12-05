@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>REVIEW</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+  /* Stylesheet for generated HTML views of Markdown docs (scripts/md2html.py).
+     Palette matches the Albumify HTML docs (specs/106 plan/architecture). */
+  :root{
+    --ground:#F5F0E7; --surface:#FFFFFF; --surface-2:#FBF6EC; --line:#E4DACB;
+    --ink:#1B1714; --ink-dim:#4A4239; --muted:#766B5C; --accent:#A96E12; --eng:#2A7288;
+    --good:#3E7A46; --warn:#B0791B; --crit:#B25B3C;
+    --sans:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+      --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+      --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+    --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+    --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  /* override pandoc's default template (max-width:36em, side padding) */
+  body{margin:0;max-width:none;background:var(--ground);color:var(--ink);font-family:var(--sans);line-height:1.6;
+    -webkit-font-smoothing:antialiased;padding:0 16px;font-size:16px;}
+  header#title-block-header{display:none;}
+  .md-wrap{max-width:960px;margin:0 auto;padding:40px 0 80px;}
+  .md-banner{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted);border:1px solid var(--line);background:var(--surface-2);border-radius:8px;
+    padding:8px 12px;margin-bottom:28px;}
+  .md-banner a{color:var(--accent);}
+  h1,h2,h3,h4{letter-spacing:-0.02em;font-weight:800;line-height:1.15;margin:1.6em 0 .5em;}
+  h1{font-size:clamp(28px,4.5vw,44px);margin-top:0;}
+  h2{font-size:clamp(20px,2.6vw,28px);padding-bottom:.25em;border-bottom:1px solid var(--line);}
+  h3{font-size:18px;}
+  h4{font-size:15px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--accent);}
+  p,li{color:var(--ink);}
+  a{color:var(--accent);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  code{font-family:var(--mono);font-size:.88em;background:var(--surface-2);border:1px solid var(--line);
+    border-radius:4px;padding:1px 5px;}
+  pre{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;
+    overflow-x:auto;font-size:13px;line-height:1.5;}
+  pre code{background:none;border:0;padding:0;}
+  blockquote{margin:1em 0;padding:8px 18px;border-left:3px solid var(--accent);background:var(--surface-2);
+    color:var(--ink-dim);border-radius:0 8px 8px 0;}
+  hr{border:0;border-top:1px solid var(--line);margin:2.2em 0;}
+  .table-wrap,table{max-width:100%;}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:1.2em 0;table-layout:auto;}
+  td,th{overflow-wrap:anywhere;}
+  td code{white-space:normal;overflow-wrap:anywhere;}
+  thead th{text-align:left;font-family:var(--mono);font-size:12px;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--muted);border-bottom:2px solid var(--line);padding:8px 10px;background:var(--surface-2);}
+  td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+  tbody tr:nth-child(even) td{background:var(--surface);}
+  input[type=checkbox]{accent-color:var(--accent);margin-right:6px;}
+  nav#TOC{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 20px;margin:0 0 32px;}
+  nav#TOC ul{margin:0;padding-left:18px;}
+  nav#TOC li{font-size:14px;margin:3px 0;}
+  img{max-width:100%;}
+  strong{color:var(--ink);}
+  /* PRD change marking (WORKFLOW.md, 2026-10-23). Hue = type of change only: NEW green, CHANGED amber,
+     EXISTING grey, REMOVED red. Progress never uses hue: "●" done, "○" planned, "◐" partly done. */
+  :root{--new-fg:#1F6B2E;--new-bg:#E3F3E5;--new-bd:#8CC497;--chg-fg:#7A4A00;--chg-bg:#FFF1D6;--chg-bd:#E2B866;
+    --same-fg:#5A5248;--same-bg:#F1EEE9;--same-bd:#CFC6B8;--del-fg:#8E2F1C;--del-bg:#FBE4DE;--del-bd:#E3A08F;--card:#FFFFFF}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;
+    --chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;--same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;
+    --del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}}
+  :root[data-theme="dark"]{--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;--chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;
+    --same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;--del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.04em;line-height:1.5;
+    padding:0 6px;border-radius:3px;border:1px solid;white-space:nowrap;vertical-align:1px}
+  .tag.new{color:var(--new-fg);background:var(--new-bg);border-color:var(--new-bd)}
+  .tag.chg{color:var(--chg-fg);background:var(--chg-bg);border-color:var(--chg-bd)}
+  .tag.same{color:var(--same-fg);background:var(--same-bg);border-color:var(--same-bd)}
+  .tag.del{color:var(--del-fg);background:var(--del-bg);border-color:var(--del-bd)}
+  mark{background:#FFE9A8;color:#1B1714;padding:1px 3px;border-radius:2px}
+  .legend{font-size:13px;color:var(--ink-dim);margin:.4em 0 1.2em}
+  td:first-child{white-space:nowrap}
+  /* diagrams sit on a paper card in both themes: mermaid fills are light-theme colours */
+  div.mermaid{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin:1.2em 0;overflow-x:auto;text-align:center}
+  /* wide tables and diagrams break out of the 960px prose column (up to 1240px), centred */
+  .md-wrap > table, div.mermaid{width:min(1240px,calc(100vw - 32px));max-width:none;position:relative;left:50%;transform:translateX(-50%);box-sizing:border-box}
+
+  </style>
+</head>
+<body>
+<div class="md-banner">Generated from <a href="REVIEW.md">REVIEW.md</a> by scripts/md2html.py &middot; do not edit this HTML by hand</div><div class="md-wrap">
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#spec-003--code-review"
+id="toc-spec-003--code-review">spec-003 — Code review</a>
+<ul>
+<li><a href="#part-1-how-it-works" id="toc-part-1-how-it-works">Part 1:
+How it works</a></li>
+<li><a href="#part-2-findings" id="toc-part-2-findings">Part 2:
+Findings</a></li>
+<li><a href="#part-3-verdict-per-area"
+id="toc-part-3-verdict-per-area">Part 3: Verdict per area</a></li>
+<li><a href="#part-4-persona-views" id="toc-part-4-persona-views">Part
+4: Persona views</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="spec-003--code-review">spec-003 — Code review</h1>
+<p><strong>Status:</strong> Passed (0 High findings) ·
+<strong>Date:</strong> 2026-12-04 · <strong>Base:</strong>
+<code>spec/001-w1</code> HEAD <code>6c39505</code> + uncommitted
+spec-003 changes · <strong>Checklist:</strong>
+<code>docs/CODE_REVIEW_CHECKLIST.md</code> · <strong>Reviewer:</strong>
+self-review (the agent that built it), plus persona views in Part 4.</p>
+<p>Tests run now: <code>.venv/Scripts/python -m pytest -q</code> →
+<strong>140 passed</strong> (after the Part 4 fixes) (Windows, Chromium
+for <code>tests/e2e</code>).</p>
+<h2 id="part-1-how-it-works">Part 1: How it works</h2>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>product_desk/ask.py</code> (new, ~100 lines)</td>
+<td><code>AskTarget</code> (page input, cleaned and capped,
+<code>extra="forbid"</code>, <code>kind</code> from a fixed list),
+<code>inject_bridge</code>, <code>bridge_script</code>,
+<code>build_prompt</code></td>
+</tr>
+<tr>
+<td><code>product_desk/static/ask_bridge.js</code> (new, 95 lines)</td>
+<td>Runs inside the sandboxed document frame: outline on hover, pick on
+click (capture phase), <code>describe</code>, posts <code>pick</code> /
+<code>esc</code> / <code>ready</code> to the parent; obeys
+<code>mode</code> only from the parent</td>
+</tr>
+<tr>
+<td><code>product_desk/app.py</code> (changed)</td>
+<td><code>raw_document</code> adds the picker to served HTML (bytes kept
+with <code>surrogateescape</code>); <code>ask_prompt</code> checks the
+target, resolves the file inside the project, fills <code>source</code>;
+socket message <code>ask</code></td>
+</tr>
+<tr>
+<td><code>product_desk/static/desk.js</code>, <code>index.html</code>
+(changed)</td>
+<td>Ask toggle on the document bar, Esc, frame-source check, About chip,
+Ask / Edit buttons; picker inlined into markdown pages</td>
+</tr>
+</tbody>
+</table>
+<p>Dependency direction: <code>app.py</code> → <code>ask.py</code> →
+pydantic only. <code>ask.py</code> imports nothing from the desk.
+Nothing imports <code>app.py</code>.</p>
+<p>Data flow: frame <code>pick</code> (postMessage) → desk page checks
+<code>ev.source</code> → chip → owner presses Ask / Edit → WebSocket
+<code>ask</code> {mode, words, target} → <code>ask_prompt</code>
+(validate, resolve, source <code>.md</code>) → <code>build_prompt</code>
+→ <code>AgentSession.send</code> → the usual approvals → FileWatcher →
+page refresh.</p>
+<h2 id="part-2-findings">Part 2: Findings</h2>
+<h3 id="high">High</h3>
+<p>None.</p>
+<h3 id="medium">Medium</h3>
+<p>None open. Three found during this review and fixed before writing it
+(tests added):</p>
+<ul>
+<li><code>AskTarget.file</code> was capped at 120 characters, so a deep
+path would fail to resolve → <code>MAX_PATH = 500</code>
+(<code>tests/test_ask.py::test_target_rejects_unknown_fields_and_keeps_long_paths</code>).</li>
+<li><code>AskTarget</code> ignored unknown fields →
+<code>extra="forbid"</code> (same test).</li>
+<li>The <code>ask</code> error handling first wrapped every socket
+message; a <code>ValueError</code> from any message would have been
+reported as "Ask: …" → narrowed to the <code>ask</code> branch
+(<code>product_desk/app.py</code> <code>handle</code>).</li>
+</ul>
+<h3 id="low-follow-up-todomd">Low (follow-up, TODO.md)</h3>
+<ul>
+<li><strong>L1</strong> <code>product_desk/app.py</code> is 424 lines
+(&gt;300). It was 394 before this spec; the routes could move to a
+<code>routes/</code> package. Already over before spec-003.</li>
+<li><strong>L2</strong> Ask mode stays on when the owner switches
+documents or projects (<code>desk.js:9</code> <code>askOn</code> is
+page-wide). This is deliberate so a refresh after Edit keeps it on, but
+it may surprise. Decide after a week of use.</li>
+<li><strong>L3</strong> If <code>/static/ask_bridge.js</code> fails to
+load, markdown pages show the Ask toggle but picking does nothing, with
+no message (<code>desk.js:10</code>).</li>
+<li><strong>L4</strong> Markdown rendered in the page (marked) has no
+heading ids, so prompts about markdown documents carry no
+<code>#anchor</code>; the heading text is still named.</li>
+<li><strong>L5</strong> (architect) "Don't change any files" in an Ask
+turn is asked for in the prompt, not enforced; an edit attempt still
+needs Approve. Possible fix: deny Edit / Write during an
+<code>ask</code> turn in <code>PermissionBroker</code>.</li>
+<li><strong>L6</strong> (app designer) A phone has no hover, so the
+first tap picks without the hover outline; the dashed outline and the
+chip show what was picked. Decide after use whether Ask mode is hidden
+below 700 px.</li>
+</ul>
+<h2 id="part-3-verdict-per-area">Part 3: Verdict per area</h2>
+<table>
+<thead>
+<tr>
+<th>§</th>
+<th>Area</th>
+<th>Verdict</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Structure</td>
+<td>pass-with-followup</td>
+<td>New modules are small and single-purpose; L1 (app.py size,
+pre-existing)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Code quality</td>
+<td>pass</td>
+<td>try/except only around page input; no prints; ASCII CLI output
+unchanged</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Naming, packages</td>
+<td>pass</td>
+<td>Full imports; <code>ask.py</code> / <code>ask_bridge.js</code> named
+after the feature</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Layering</td>
+<td>pass</td>
+<td>No reverse imports; nothing project-specific
+(<code>tests/test_generic.py</code> covers the new files)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Testability</td>
+<td>pass</td>
+<td>Inventory below; real agent on real documents (updates.md)</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Boundary contracts</td>
+<td>pass</td>
+<td><code>ask</code> message validated by <code>AskTarget</code>
+(<code>extra="forbid"</code>), file resolved inside the project, plain
+"Ask: …" errors, no stack traces</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Documentation</td>
+<td>pass</td>
+<td>spec, tasks, brief, updates, REVIEW, CHANGES_LOG, ROADMAP
+updated</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Risk register</td>
+<td>pass-with-followup</td>
+<td>L2-L4 in TODO.md; hot path: one small file read per HTML document
+served (not on the watcher loop)</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Security</td>
+<td>pass</td>
+<td>See below</td>
+</tr>
+</tbody>
+</table>
+<p><strong>§5 Test inventory:</strong> unit 9
+(<code>tests/test_ask.py</code>), fake-agent over a real socket 2
+(<code>test_ask.py::test_ask_message_server_fills_source</code>,
+<code>test_chat_app.py::test_ask_message_starts_turn</code>), browser
+end-to-end 9 (<code>tests/e2e/test_ask_e2e.py</code>, including Edit →
+Approve → refresh), real agent 5 checks (updates.md). Fakes: the agent
+is faked in the automated tests so they run offline and free; the
+real-agent runs cover it.</p>
+<p><strong>§5 Failure-mode walk-through:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Failure the feature must prevent</th>
+<th>Test that fails if it comes back</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ask mode breaks normal clicks in briefs (tabs, links)</td>
+<td><code>test_off_leaves_clicks_alone</code>,
+<code>test_esc_leaves_ask_mode</code></td>
+</tr>
+<tr>
+<td>A pick follows a link or presses a button</td>
+<td><code>test_click_picks_not_follows</code></td>
+</tr>
+<tr>
+<td>Another window forges a pick</td>
+<td><code>test_message_from_other_window_ignored</code></td>
+</tr>
+<tr>
+<td>A pick sends a turn by itself</td>
+<td><code>test_pick_does_not_send</code></td>
+</tr>
+<tr>
+<td>An Edit skips Approve or the page doesn't refresh</td>
+<td><code>test_edit_goes_through_approve</code></td>
+</tr>
+<tr>
+<td>A forged <code>kind</code> or heading shapes the prompt</td>
+<td><code>test_ask.py::test_forged_kind_and_quotes_cannot_shape_the_prompt</code></td>
+</tr>
+<tr>
+<td>The page chooses which file the agent edits</td>
+<td><code>test_chat_app.py::test_ask_message_starts_turn</code> (a
+page-sent <code>source</code> is ignored)</td>
+</tr>
+<tr>
+<td>A path outside the project</td>
+<td><code>test_ask.py::test_ask_message_server_fills_source</code></td>
+</tr>
+<tr>
+<td>Document text read as instructions / too long</td>
+<td><code>test_target_text_is_quoted_and_capped</code></td>
+</tr>
+<tr>
+<td>Served file changed on disk, or bytes mangled</td>
+<td><code>test_file_on_disk_unchanged</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>§9 Security:</strong></p>
+<ul>
+<li><strong>127.0.0.1, Host, Origin and token:</strong> unchanged;
+<code>ask</code> arrives only on the token-checked socket.</li>
+<li><strong>Sandbox:</strong> documents stay in the sandboxed frame
+(<code>allow-scripts allow-popups</code>, no
+<code>allow-same-origin</code>). The picker runs with the document's
+opaque origin, never the desk's.</li>
+<li><strong>Forged picks:</strong> a document's own script can post a
+pick (accepted risk, spec risk 1). It only fills the chip, which the
+owner reads before pressing, and the text is quoted as content.</li>
+<li><strong>No <code>bypassPermissions</code>:</strong> edits go through
+approvals; the real check showed a denied Edit leaving the file
+unchanged.</li>
+<li><strong>Paths:</strong> <code>ask_prompt</code> resolves through
+<code>DocumentService.resolve</code> (rejects <code>..</code>, hidden
+folders).</li>
+<li><strong>No new subprocess or secret.</strong></li>
+</ul>
+<p><strong>Follow-up tickets:</strong> L1-L6 → <code>TODO.md</code>.</p>
+<h2 id="part-4-persona-views">Part 4: Persona views</h2>
+<p>Each persona read the spec, REVIEW.md and the code (read-only) on
+2026-12-04. Their points were then fixed the same day, except those
+marked open.</p>
+<p><strong>Architect: Concerns.</strong></p>
+<ul>
+<li>Likes: the server, not the page, picks the file to edit; the trust
+layers are right (sandbox, frame-source check, the picker obeys only its
+parent, unknown fields rejected, a pick never sends).</li>
+<li>Concerns:
+<ul>
+<li><em><code>kind</code>, heading and label reach the unquoted prompt
+line, and a <code>"</code> in a heading could close the quotes:</em>
+fixed (<code>kind</code> from a fixed list, <code>"</code> replaced;
+<code>test_forged_kind_and_quotes_cannot_shape_the_prompt</code>);</li>
+<li><em>the chip cut the quote at 140 characters while 200 reach the
+agent:</em> fixed (shows all of it);</li>
+<li><em>the spec's diagram and tables missed <code>ask_prompt</code>,
+<code>bridge_script</code> and the limits:</em> fixed.</li>
+</ul></li>
+<li>Questions: enforce "no edits" in Ask turns → L5, open. Does the chip
+clear on project switch? Yes, it already did
+(<code>setTarget(null)</code> on switch).</li>
+</ul>
+<p><strong>Head of SW engineering: Concerns.</strong></p>
+<ul>
+<li>Likes: every risky case has a browser test that fails if it breaks;
+the server chooses the file; the estimate held (about a day, built in
+one session; the real checks cost about $1.17).</li>
+<li>Concerns:
+<ul>
+<li><em>the docs still said Draft:</em> fixed (spec, tasks, updates,
+ROADMAP);</li>
+<li><em>no automated test for Edit:</em> fixed
+(<code>test_edit_goes_through_approve</code>);</li>
+<li><em>R9 had no product-desk Edit:</em> fixed (real check 5, on a copy
+of <code>docs/roadmap.html</code>).</li>
+</ul></li>
+<li>Question: should Ask mode turn off on document switch? → L2, open;
+the bar now reads "Ask mode on … (Esc leaves)".</li>
+</ul>
+<p><strong>App designer: Concerns.</strong></p>
+<ul>
+<li>Likes: a real toggle with <code>aria-pressed</code> plus a text
+note; the solid and dashed outlines differ by line style, not only
+colour; focus goes to the chat box after a pick.</li>
+<li>Concerns, all fixed:
+<ul>
+<li><em>picking needs a pointer:</em> Enter on a focused element now
+picks (<code>test_enter_picks_focused_element</code>), and the chip is
+<code>aria-live</code>;</li>
+<li><em>Ask and Send were both main buttons:</em> Send is plain while a
+target is picked, and Edit comes last;</li>
+<li><em>dark-mode contrast:</em> dark text on the light blue;</li>
+<li><em>touch targets:</em> 44 px below 700 px wide;</li>
+<li><em>"type first" was placeholder text only:</em> it now shows in a
+visible status line.</li>
+</ul></li>
+<li>Question: phones (no hover) → L6, open.</li>
+</ul>
+</div>
+</body>
+</html>

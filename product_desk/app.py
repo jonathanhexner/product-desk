@@ -13,12 +13,14 @@ from typing import Any, Deque, Dict, Iterable, List, Optional, Set
 from urllib.parse import parse_qs, urlsplit
 
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from product_desk.agent_session import AgentSession, SessionBusy
+from product_desk.ask import AskTarget, bridge_script, build_prompt, inject_bridge
 from product_desk.channels import ChannelError, make_channel
+from product_desk.claude_cli import resolve as resolve_cli
 from product_desk.channels.base import ApprovalRequest, ChannelReply, MessageChannel, pump
 from product_desk.config import CONFIG_RELPATH, DeskConfigError
 from product_desk.documents import Document, DocumentError, DocumentService, RenderNeedsOk, render_key
@@ -174,8 +176,9 @@ def create_app(registry: ProjectRegistry, launch_token: str, watch_interval: flo
 
     def make_session(project: Project) -> AgentSession:
         hub = hub_for(project)
+        cli_path, _ = resolve_cli(registry.prefs.cli)
         return AgentSession(project.root, project.name, hub.emit, watcher=hub.watcher,
-                            permission_mode=registry.prefs.permission_mode)
+                            permission_mode=registry.prefs.permission_mode, cli_path=cli_path)
 
     registry.set_session_factory(session_factory or make_session)
 
@@ -328,7 +331,7 @@ def create_app(registry: ProjectRegistry, launch_token: str, watch_interval: flo
         return {"ok": True, "command": p.config.render}
 
     @app.get("/doc/{pid}/{path:path}")
-    def raw_document(pid: str, path: str) -> FileResponse:
+    def raw_document(pid: str, path: str) -> Response:
         try:
             p = registry.get(pid)
             file = documents_for(p).resolve(path)
@@ -337,11 +340,32 @@ def create_app(registry: ProjectRegistry, launch_token: str, watch_interval: flo
         except DocumentError as exc:
             raise plain(exc, 404)
         headers = {"Content-Security-Policy": DOC_SANDBOX, "Cache-Control": "no-store"}
+        if file.suffix.lower() in (".html", ".htm"):
+            # The Ask picker is added on the way out (spec-003 R4); surrogateescape keeps every byte as it was.
+            html = file.read_bytes().decode("utf-8", errors="surrogateescape")
+            body = inject_bridge(html, bridge_script()).encode("utf-8", errors="surrogateescape")
+            return Response(body, headers=headers, media_type="text/html")
         media = "text/plain; charset=utf-8" if file.suffix.lower() == ".md" else None
         return FileResponse(file, headers=headers, media_type=media)
 
+    def ask_prompt(project: Project, msg: Dict[str, Any]) -> str:
+        """The prompt for an `ask` message: target checked, source .md found by the server (spec-003 R6-R8)."""
+        mode = msg.get("mode")
+        words = str(msg.get("words", "")).strip()
+        if mode not in ("ask", "edit") or not words:
+            raise ValueError("type a question or a change first")
+        raw = msg.get("target") if isinstance(msg.get("target"), dict) else {}
+        target = AskTarget(**{k: v for k, v in raw.items() if k != "source"})
+        docs = documents_for(project)
+        shown = docs.resolve(target.file)              # inside the project, or DocumentError
+        target.file = shown.relative_to(docs.project_root).as_posix()
+        md = shown.with_suffix(".md")
+        if shown.suffix.lower() in (".html", ".htm") and md.is_file():
+            target.source = md.relative_to(docs.project_root).as_posix()
+        return build_prompt(target, mode, words)
+
     async def handle(project: Project, msg: Dict[str, Any], ws: WebSocket) -> None:
-        """One message from the page: prompt, approve / deny, stop, retry."""
+        """One message from the page: prompt, ask (spec-003), approve / deny, stop, retry."""
         kind = msg.get("type")
         try:
             if kind == "prompt" and str(msg.get("text", "")).strip():
@@ -356,6 +380,14 @@ def create_app(registry: ProjectRegistry, launch_token: str, watch_interval: flo
                     await session.interrupt()
             elif kind == "retry":
                 await registry.session_for(project.id).retry()
+            elif kind == "ask":
+                try:
+                    prompt = ask_prompt(project, msg)
+                except (ValidationError, DocumentError, ValueError) as exc:
+                    detail = "the picked target isn't valid" if isinstance(exc, ValidationError) else str(exc)
+                    await ws.send_json({"type": "error", "message": f"Ask: {detail}", "retry": False})
+                    return
+                await registry.session_for(project.id).send(prompt)
         except SessionBusy as exc:
             await ws.send_json({"type": "error", "message": str(exc), "retry": False})
         except ProjectError as exc:

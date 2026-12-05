@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 from typing import Dict, List, Optional
@@ -154,4 +155,32 @@ class SpecGlobReader(Reader):
         return items
 
 
-READERS: Dict[str, Reader] = {r.name: r for r in (MdTableReader(), CheckboxReader(), MdHeadingsReader(), SpecGlobReader())}
+class RunsReader(Reader):
+    """Persona pipeline runs (`.desk/runs/<run>/`), newest first: the request, and the run's status."""
+
+    name = "runs"
+
+    def read(self, project_root: Path, source: NavSource) -> List[NavItem]:
+        pattern = source.glob or ".desk/runs/*/run.yaml"
+        items = []
+        for path in sorted(project_root.glob(pattern), reverse=True):
+            page = path.parent / "index.html"
+            if not page.is_file():
+                continue
+            request = ""
+            for line in path.read_text(encoding="utf-8").splitlines():
+                if line.startswith("request:"):
+                    request = line.split(":", 1)[1].strip().strip("'\"")
+                    break
+            status = ""
+            state = path.parent / "state.json"
+            if state.is_file():
+                try:
+                    status = json.loads(state.read_text(encoding="utf-8")).get("status", "")
+                except ValueError:
+                    status = "unreadable"
+            items.append(NavItem(label=(request or path.parent.name)[:90], path=_rel(project_root, page), status=status))
+        return items
+
+
+READERS: Dict[str, Reader] = {r.name: r for r in (MdTableReader(), CheckboxReader(), MdHeadingsReader(), SpecGlobReader(), RunsReader())}

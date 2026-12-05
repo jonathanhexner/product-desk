@@ -2,6 +2,89 @@
 
 Every change, newest first: date, tag ([FEATURE]/[BUGFIX]/[REFACTOR]/[DOCS]/[TEST]/[CONFIG]/[PERF]), files, change, reason.
 
+### 2026-12-05 [CONFIG] Agent runs the installed Claude Code CLI by default
+**Files**: new `product_desk/claude_cli.py`, `tests/test_claude_cli.py`; changed `product_desk/{prefs,agent_session,app,__main__}.py`, `product_desk/pipeline/{agent,__main__}.py`, `docs/PIPELINE.md`.
+**Change**:
+- New `cli` setting in prefs.json: `installed` (default), `bundled`, or a path to claude.exe. The pipeline also takes `--cli`.
+- `installed` finds `claude` on PATH. npm's `claude.cmd` is resolved to the `claude.exe` it starts, because the SDK refuses batch files.
+- If no installed CLI is found, the SDK's bundled copy is used, with a warning.
+- Both the desk chat and the pipeline pass it as `cli_path`, and the CLI in use is printed at startup.
+- **Real check:** "installed" reports version 2.1.295 and "bundled" 2.1.332, both with key source "none" (subscription login). The pipeline planner ran through the installed CLI.
+- 170 tests pass.
+
+**Reason**: the owner asked to use the Claude Code CLI installed on the PC, by default (2026-12-05).
+
+### 2026-12-05 [FEATURE] Pipeline POC: fixes from the newcomer trial; runs in the desk navigator
+**Files**: `product_desk/pipeline/{config,runner,agent,plan,page,__main__}.py`, `product_desk/{config,readers}.py`, `.claude/skills/desk-{planner,integrator,cartographer}/SKILL.md`, `docs/PIPELINE.md`, `tests/test_pipeline.py`, `tests/test_readers.py`, `tests/test_config.py`.
+**Change**:
+- **Trial:** a fresh agent with only the guide took 5 requests through the pipeline on a clone of Albumify, for about $20.
+- **Running order:** cheap stops come first (intake, then the program manager), so the other personas aren't paid for after a stop.
+- **After a stop:** the product lead always runs and explains it. `--override` overrules a stop; `--answer` alone re-asks the stage that stopped.
+- **Final status:** runs end as done / stopped / failed (a build or verify "fail" fails the run), and the graph shows verdict colours.
+- **Page:** the summary comes first.
+- **Test command:** `--test-command` sets it, it is checked to exist before the run, and plan, build and verify are told the exact allowed command.
+- **Worktrees:** created under `~/.product_desk/wt/<id>`, with git's long-path option, because the Windows path limit broke builds. Git's own error is shown.
+- **Shared map:** `.desk/context/map.json` is shared between runs.
+- **CLI:** per-stage progress lines, less log noise.
+- **Desk:** a `runs` navigator reader lists runs, by default for projects without a desk.yaml.
+- **Planner:** chooses the full ceremony less often.
+- **Tests:** 162 pass.
+- **Real build check:** the export tool was built and verified in a worktree; its 6 tests pass.
+
+**Reason**: the newcomer trial found that build couldn't run tests, a "done" status hid failures, Windows path limits broke worktrees, stops were wasteful and silent, and some commands were undocumented.
+
+### 2026-12-05 [FEATURE] Persona pipeline POC: DAG of skills, one page per run
+**Files**: new `product_desk/pipeline/{__init__,__main__,config,plan,runner,agent,output,page,skills}.py`, `.claude/skills/desk-*/SKILL.md` (13), `docs/PIPELINE.md`, `tests/test_pipeline.py`.
+**Change**:
+- `python -m product_desk.pipeline go "<request>" --project <folder>`.
+- A planner stage picks a template (understand / change / full). The desk writes and checks `run.yaml`: no cycles, required stages kept, only `full` builds.
+- The runner runs stages in parallel where their inputs allow, through Claude Code (Agent SDK, subscription login).
+- Each stage follows a skill and returns a verdict, 5-10 bullets of at most 20 words, questions and mermaid diagrams. The limits are enforced with one retry, then trimmed.
+- Outputs are written once by the runner. Gates pause for the owner; a drop / park verdict stops the run; a cache skips unchanged stages.
+- Build stages work only in a git worktree, may run only the test command, and are never allowed to push.
+- `index.html` per run: the stage graph, the product lead's summary, a tab per persona, all diagrams.
+- 14 tests with a fake agent; 154 pass in total.
+- First real run: an "understand" run on a clone of Albumify, 6 stages, about $3.58. Diagrams now render at full size.
+
+**Reason**: the owner asked (2026-12-05) for a working POC of a skills-per-persona pipeline, run from a config file the AI writes, focused on helping the user understand the project. The owner waived the spec for the POC ("not critical the specs now").
+
+### 2026-12-04 [FEATURE] spec-003 built: ask and edit from the page (Code Review)
+**Files**:
+- new: `product_desk/ask.py`, `product_desk/static/ask_bridge.js`, `tests/test_ask.py`, `tests/e2e/test_ask_e2e.py`, `specs/003-ask-from-page/REVIEW.md`, `TODO.md`;
+- changed: `product_desk/app.py`, `product_desk/static/{desk.js,index.html}`, `tests/test_chat_app.py`, `specs/003-ask-from-page/{spec,tasks,updates}.md` (+ HTML), `specs/003-ask-from-page/brief.html`, `ROADMAP.md` (+ HTML), `docs/roadmap.html`.
+
+**Change**:
+- An Ask toggle on the document bar. In Ask mode a click (or Enter) on any element picks it, and the About chip names the file, section, kind and text.
+- Ask and Edit send one agent turn. The server checks the target, keeps the path inside the project and names the `.md` source for edits.
+- The picker is added to HTML when it is served and inlined into markdown pages; files on disk are unchanged.
+- 22 new tests; 140 pass. Real agent checks:
+  - Asks on sim-bench and product-desk documents;
+  - Edits with approval and refresh on copies of a sim-bench spec and `docs/roadmap.html`.
+- `/code-review`: 0 High. Persona concerns fixed: a fixed list of kinds, no quote marks in headings and labels, the chip shows all the text sent, Enter picks, contrast, touch sizes.
+- Follow-ups L1-L6 are in `TODO.md`.
+
+**Reason**: owner approved spec-003 and asked to build it (2026-12-04).
+
+### 2026-12-04 [DOCS] spec-003 drafted: ask and edit from the page
+**Files**: `specs/003-ask-from-page/{spec,tasks,updates}.md` (+ HTML), `specs/003-ask-from-page/brief.html`, `ROADMAP.md` (+ HTML), `docs/roadmap.html`.
+**Change**: new spec (9 requirements, ~1 day): Ask mode in the document pane; click any element to ask the agent or request an edit; picker added when documents are served; server builds the prompt. Lint 0 errors, 0 warnings. Added to the roadmap table and the roadmap page.
+**Reason**: owner asked to click any element to ask or edit, and to write the required spec first (2026-12-04).
+
+### 2026-12-04 [DOCS] Roadmap page: drill-down and Ask / Edit on diagrams
+**Files**: `docs/roadmap.html`.
+**Change**: System design tab: click a box to open its lower-level design below (level 1 -> level 2). Every box at both levels opens an Ask / Edit panel that copies a prompt naming the element for Claude Code. Checked in Chromium: drill-down, panel, clipboard text, no page errors.
+**Reason**: owner asked for system then lower-level diagrams, clickable to ask and edit.
+
+### 2026-12-04 [DOCS] Interactive roadmap page
+**Files**: `docs/roadmap.html` (new), `ROADMAP.md` (+ HTML).
+**Change**: hand-written page with six tabs: Overview, Product mock (today / finished toggle, status-coloured parts), System design, Subsystems (A-G), Roadmap (PRD steps in order; one-agent vs parallel-agents view), Work breakdown. All tabs drawn from one feature list. Checked in Chromium: no page errors, no side scroll at 390 px.
+**Reason**: owner asked for a roadmap that looks like the product: tabs, mock, system and subsystem diagrams, PRD steps in order.
+
+### 2026-12-04 [DOCS] ROADMAP status refresh
+**Files**: `ROADMAP.md` (+ HTML).
+**Change**: rewritten as a work breakdown: one row per feature, colour key (done / built / partly / to do / waiting on owner), mermaid breakdown tree, parallel-agent plan with time and cost; specs, decisions and open questions kept. Test suite re-run: 120 passed.
+**Reason**: owner asked for an updated roadmap and the status.
+
 ### 2026-11-28 [TEST] Browser tests with Playwright; page fixes they found
 **Files**: `tests/e2e/test_desk_e2e.py`, `tests/test_server.py`, `tests/test_app.py`, `pyproject.toml`, `product_desk/app.py`, `product_desk/static/{index.html,desk.js}`, `CLAUDE.md`; docs: spec-001 spec/tasks/updates/brief, ROADMAP.
 **Change**: 9 Chromium tests against a real server with a fake agent. Fixes found with them:

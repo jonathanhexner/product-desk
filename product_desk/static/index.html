@@ -57,6 +57,19 @@ button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
 button:disabled{opacity:.5;cursor:default}
 textarea{width:100%;font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px;resize:vertical}
 #composer{display:flex;flex-direction:column;gap:6px}
+#docbar .asktoggle{min-height:28px;padding:0 10px}
+#docbar .asktoggle[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+#docbar .asknote{color:var(--accent)}
+#about{border:1px dashed var(--accent);border-radius:8px;padding:6px 8px;display:flex;flex-direction:column;gap:2px;font-size:13px}
+#about[hidden],button[hidden]{display:none}
+#about .top{display:flex;gap:6px;align-items:baseline}
+#about .top span{flex:1;overflow-wrap:anywhere}
+#about button{min-height:24px;padding:0 6px;border:0;background:transparent;color:var(--muted)}
+#aboutquote{color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere;max-height:7.5em;overflow-y:auto}
+#askmsg{color:var(--bad);font-size:13px}
+#askmsg:empty{display:none}
+@media (prefers-color-scheme:dark){button.primary,#docbar .asktoggle[aria-pressed=true]{color:#141412}}
+@media (max-width:700px){#docbar .asktoggle,#about button,.row button{min-height:44px;min-width:44px}}
 @media (min-width:701px){main{height:calc(100vh - 58px);flex-wrap:nowrap}nav{overflow-y:auto}#doc{overflow:hidden}#frame{min-height:0}}
 @media (max-width:700px){nav{max-width:none;border-right:0;border-bottom:1px solid var(--line)}#chat{max-width:none;border-left:0;border-top:1px solid var(--line);max-height:none}#log{max-height:60vh}}
 </style>
@@ -78,8 +91,10 @@ textarea{width:100%;font:inherit;color:inherit;background:var(--surface);border:
     <div id="log" aria-live="polite"></div>
     <div id="cards" aria-live="assertive"></div>
     <div id="composer">
+      <div id="about" hidden aria-live="polite"><div class="top"><b>About:</b><span id="aboutwhat"></span><button id="aboutclear" type="button" aria-label="Clear the picked target">&#x2715;</button></div><div id="aboutquote"></div></div>
+      <div id="askmsg" role="status"></div>
       <textarea id="prompt" rows="3" placeholder="Ask Claude about this project (Ctrl+Enter sends)" aria-label="Message to Claude"></textarea>
-      <div class="row"><button id="send" type="button" class="primary">Send</button><button id="stop" type="button" disabled>Stop</button></div>
+      <div class="row"><button id="askbtn" type="button" class="primary" hidden>Ask</button><button id="send" type="button" class="primary">Send</button><button id="editbtn" type="button" hidden>Edit</button><button id="stop" type="button" disabled>Stop</button></div>
     </div>
   </section>
 </main>

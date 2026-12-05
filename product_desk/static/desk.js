@@ -1,4 +1,4 @@
-/* product-desk page: switcher, navigator, documents (R4-R6), chat and approvals (R8-R10). */
+/* product-desk page: switcher, navigator, documents (R4-R6), chat and approvals (R8-R10), Ask from the page (spec-003). */
 (function(){
   var sel = document.getElementById('proj'), nav = document.getElementById('nav'), msg = document.getElementById('msg');
   var docPane = document.getElementById('doc');
@@ -6,6 +6,8 @@
   var current = {pid: '', path: '', shown: ''}, socket = null;
   var MD_LIBS = '<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"><\/script>' +
     '<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"><\/script>';
+  var askOn = false, askTarget = null, docFrame = null;
+  var bridge = fetch('/static/ask_bridge.js').then(function(r){ return r.ok ? r.text() : ''; }).catch(function(){ return ''; });
   function el(tag, text, cls){ var e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; }
   async function json(url, opts){
     var r = await fetch(url, opts);
@@ -56,25 +58,78 @@
   function frame(){
     var f = el('iframe'); f.id = 'frame'; f.title = 'Document';
     f.setAttribute('sandbox', 'allow-scripts allow-popups');
+    f.addEventListener('load', sendMode);
+    docFrame = f;
     return f;
   }
-  function markdownPage(text){
+  function markdownPage(text, picker){
     var data = JSON.stringify(text).replace(/</g, '\\u003c');
     return '<!doctype html><meta charset="utf-8"><style>body{font:15px/1.6 system-ui,sans-serif;max-width:920px;margin:24px auto;padding:0 16px;color:#1c1b19}' +
       'table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%}td,th{border:1px solid #ddd;padding:4px 8px}pre{background:#f5f4f0;padding:10px;overflow:auto}</style>' +
       MD_LIBS + '<div id="out"></div><script>var md=' + data + ';' +
       'document.getElementById("out").innerHTML = window.marked ? marked.parse(md) : "<pre>" + md.replace(/&/g,"&amp;").replace(/</g,"&lt;") + "</pre>";' +
       'document.querySelectorAll("code.language-mermaid").forEach(function(c){var d=document.createElement("div");d.className="mermaid";d.textContent=c.textContent;c.parentNode.replaceWith(d);});' +
-      'if (window.mermaid){mermaid.initialize({startOnLoad:false});mermaid.run();}<\/script>';
+      'if (window.mermaid){mermaid.initialize({startOnLoad:false});mermaid.run();}<\/script>' +
+      (picker ? '<script>' + picker.replace(/<\/(script)/gi, '<\\/$1') + '<\/script>' : '');
   }
-  function bar(path, note){
+  var ASK_NOTE = 'Ask mode on: click a heading, row or diagram box (Esc leaves)';
+  function bar(path, note, pickable){
     var b = el('div'); b.id = 'docbar';
+    if (pickable){
+      var t = el('button', 'Ask', 'asktoggle'); t.type = 'button'; t.id = 'asktoggle';
+      t.title = 'Ask mode: click any part of the document to ask about it or change it (Esc leaves)';
+      t.setAttribute('aria-pressed', String(askOn));
+      t.addEventListener('click', function(){ setAsk(!askOn); });
+      b.appendChild(t);
+    }
     b.appendChild(el('code', path));
     if (note) b.appendChild(el('span', note));
+    if (pickable && askOn) b.appendChild(el('span', ASK_NOTE, 'asknote'));
     return b;
   }
+  // Ask mode (spec-003): the frame's picker outlines and picks; the desk listens only to the frame it shows (R5).
+  function sendMode(){
+    if (docFrame && docFrame.contentWindow) docFrame.contentWindow.postMessage({deskAsk: 'mode', on: askOn}, '*');
+  }
+  function setAsk(on){
+    askOn = !!on;
+    var t = document.getElementById('asktoggle'), note = document.querySelector('#docbar .asknote');
+    if (t) t.setAttribute('aria-pressed', String(askOn));
+    if (askOn && t && !note) document.getElementById('docbar').appendChild(el('span', ASK_NOTE, 'asknote'));
+    if (!askOn && note) note.remove();
+    sendMode();
+  }
+  function setTarget(t){
+    askTarget = t;
+    var about = document.getElementById('about'), what = document.getElementById('aboutwhat');
+    about.hidden = !t;
+    document.getElementById('askbtn').hidden = !t;
+    document.getElementById('editbtn').hidden = !t;
+    sendBtn.classList.toggle('primary', !t);         // one main button at a time: Ask while a target is picked
+    document.getElementById('askmsg').textContent = '';
+    if (!t){ what.textContent = ''; promptBox.placeholder = defaultPlaceholder; return; }
+    var bits = [t.file];
+    if (t.heading) bits.push(t.heading);
+    bits.push(t.kind + (t.label ? ' "' + t.label + '"' : ''));
+    what.textContent = bits.join(' \u203a ');
+    document.getElementById('aboutquote').textContent = t.text;     // exactly what the agent gets (up to 200 characters)
+    promptBox.placeholder = 'Your question or the change you want (Ctrl+Enter asks)';
+    promptBox.focus();
+  }
+  window.addEventListener('message', function(ev){
+    if (!docFrame || ev.source !== docFrame.contentWindow || !ev.data) return;
+    if (ev.data.deskAsk === 'ready') sendMode();
+    else if (ev.data.deskAsk === 'esc') setAsk(false);
+    else if (ev.data.deskAsk === 'pick' && askOn && ev.data.target){
+      var t = ev.data.target, s = function(v, n){ return String(v || '').slice(0, n); };
+      setTarget({file: current.shown, heading: s(t.heading, 120), anchor: s(t.anchor, 120), kind: s(t.kind, 40) || 'element',
+                 text: s(t.text, 200), label: s(t.label, 120)});
+    }
+  });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && askOn) setAsk(false); });
   async function openDoc(pid, path, flag){
     current = {pid: pid, path: path, shown: ''};
+    docFrame = null;
     nav.querySelectorAll('li.doc').forEach(function(li){
       if (li.dataset.path === path) li.setAttribute('aria-current', 'true'); else li.removeAttribute('aria-current');
     });
@@ -86,12 +141,14 @@
     if (r.status === 409){ return askRender(pid, path, body); }
     if (!r.ok){ docPane.appendChild(bar(path)); docPane.appendChild(el('p', body.detail || ('failed: ' + r.status), 'err')); return; }
     current.shown = body.shown;
-    docPane.appendChild(bar(path, body.rendered ? 'rendered just now' : (body.shown !== path ? 'showing ' + body.shown : '')));
+    var picker = body.kind === 'markdown' ? await bridge : '';
+    if (current.path !== path) return;
+    docPane.appendChild(bar(path, body.rendered ? 'rendered just now' : (body.shown !== path ? 'showing ' + body.shown : ''), body.kind !== 'text'));
     if (body.kind === 'html'){
       var f = frame(); f.src = '/doc/' + encodeURIComponent(pid) + '/' + body.shown.split('/').map(encodeURIComponent).join('/');
       docPane.appendChild(f);
     } else if (body.kind === 'markdown'){
-      var m = frame(); m.srcdoc = markdownPage(body.text); docPane.appendChild(m);
+      var m = frame(); m.srcdoc = markdownPage(body.text, picker); docPane.appendChild(m);
     } else {
       docPane.appendChild(el('pre', body.text, 'text'));
     }
@@ -132,7 +189,7 @@
   sel.addEventListener('change', async function(){
     try {
       await json('/api/projects/' + encodeURIComponent(sel.value) + '/select', {method:'POST'});
-      current = {pid: '', path: '', shown: ''};
+      current = {pid: '', path: '', shown: ''}; docFrame = null; setTarget(null);
       docPane.textContent = ''; docPane.appendChild(el('p', 'Pick a document in the navigator.'));
       loadNav(sel.value); connect(sel.value);
     }
@@ -151,7 +208,7 @@
   var log = document.getElementById('log'), cards = document.getElementById('cards');
   var promptBox = document.getElementById('prompt'), sendBtn = document.getElementById('send');
   var stopBtn = document.getElementById('stop'), stateChip = document.getElementById('state');
-  var bubble = null, tools = {};
+  var bubble = null, tools = {}, defaultPlaceholder = promptBox.placeholder;
   function setState(s){
     stateChip.textContent = s === 'running' ? 'working' : (s === 'stopping' ? 'stopping' : 'ready');
     stateChip.className = 'chip ' + s;
@@ -257,8 +314,20 @@
     if (!text) return;
     if (send('prompt', {text: text})) promptBox.value = '';
   }
+  // Ask / Edit about the picked target (R6, R7): the server builds the prompt; a pick alone never sends (R5).
+  function askAbout(mode){
+    var words = promptBox.value.trim();
+    if (!askTarget) return;
+    if (!words){ promptBox.focus(); document.getElementById('askmsg').textContent = mode === 'edit' ? 'Type the change you want first.' : 'Type your question first.'; return; }
+    if (send('ask', {mode: mode, words: words, target: askTarget})){ promptBox.value = ''; setTarget(null); }
+  }
   sendBtn.addEventListener('click', submit);
-  promptBox.addEventListener('keydown', function(e){ if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); submit(); } });
+  document.getElementById('askbtn').addEventListener('click', function(){ askAbout('ask'); });
+  document.getElementById('editbtn').addEventListener('click', function(){ askAbout('edit'); });
+  document.getElementById('aboutclear').addEventListener('click', function(){ setTarget(null); });
+  promptBox.addEventListener('keydown', function(e){
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); if (askTarget) askAbout('ask'); else submit(); }
+  });
   stopBtn.addEventListener('click', function(){ if (send('stop', {})) setState('stopping'); });
   loadProjects().catch(function(e){ msg.textContent = e.message; });
 })();

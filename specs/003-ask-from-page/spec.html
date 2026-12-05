@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>spec</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  /* Stylesheet for generated HTML views of Markdown docs (scripts/md2html.py).
+     Palette matches the Albumify HTML docs (specs/106 plan/architecture). */
+  :root{
+    --ground:#F5F0E7; --surface:#FFFFFF; --surface-2:#FBF6EC; --line:#E4DACB;
+    --ink:#1B1714; --ink-dim:#4A4239; --muted:#766B5C; --accent:#A96E12; --eng:#2A7288;
+    --good:#3E7A46; --warn:#B0791B; --crit:#B25B3C;
+    --sans:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+      --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+      --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+    --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+    --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  /* override pandoc's default template (max-width:36em, side padding) */
+  body{margin:0;max-width:none;background:var(--ground);color:var(--ink);font-family:var(--sans);line-height:1.6;
+    -webkit-font-smoothing:antialiased;padding:0 16px;font-size:16px;}
+  header#title-block-header{display:none;}
+  .md-wrap{max-width:960px;margin:0 auto;padding:40px 0 80px;}
+  .md-banner{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted);border:1px solid var(--line);background:var(--surface-2);border-radius:8px;
+    padding:8px 12px;margin-bottom:28px;}
+  .md-banner a{color:var(--accent);}
+  h1,h2,h3,h4{letter-spacing:-0.02em;font-weight:800;line-height:1.15;margin:1.6em 0 .5em;}
+  h1{font-size:clamp(28px,4.5vw,44px);margin-top:0;}
+  h2{font-size:clamp(20px,2.6vw,28px);padding-bottom:.25em;border-bottom:1px solid var(--line);}
+  h3{font-size:18px;}
+  h4{font-size:15px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--accent);}
+  p,li{color:var(--ink);}
+  a{color:var(--accent);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  code{font-family:var(--mono);font-size:.88em;background:var(--surface-2);border:1px solid var(--line);
+    border-radius:4px;padding:1px 5px;}
+  pre{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;
+    overflow-x:auto;font-size:13px;line-height:1.5;}
+  pre code{background:none;border:0;padding:0;}
+  blockquote{margin:1em 0;padding:8px 18px;border-left:3px solid var(--accent);background:var(--surface-2);
+    color:var(--ink-dim);border-radius:0 8px 8px 0;}
+  hr{border:0;border-top:1px solid var(--line);margin:2.2em 0;}
+  .table-wrap,table{max-width:100%;}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:1.2em 0;table-layout:auto;}
+  td,th{overflow-wrap:anywhere;}
+  td code{white-space:normal;overflow-wrap:anywhere;}
+  thead th{text-align:left;font-family:var(--mono);font-size:12px;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--muted);border-bottom:2px solid var(--line);padding:8px 10px;background:var(--surface-2);}
+  td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+  tbody tr:nth-child(even) td{background:var(--surface);}
+  input[type=checkbox]{accent-color:var(--accent);margin-right:6px;}
+  nav#TOC{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 20px;margin:0 0 32px;}
+  nav#TOC ul{margin:0;padding-left:18px;}
+  nav#TOC li{font-size:14px;margin:3px 0;}
+  img{max-width:100%;}
+  strong{color:var(--ink);}
+  /* PRD change marking (WORKFLOW.md, 2026-10-23). Hue = type of change only: NEW green, CHANGED amber,
+     EXISTING grey, REMOVED red. Progress never uses hue: "●" done, "○" planned, "◐" partly done. */
+  :root{--new-fg:#1F6B2E;--new-bg:#E3F3E5;--new-bd:#8CC497;--chg-fg:#7A4A00;--chg-bg:#FFF1D6;--chg-bd:#E2B866;
+    --same-fg:#5A5248;--same-bg:#F1EEE9;--same-bd:#CFC6B8;--del-fg:#8E2F1C;--del-bg:#FBE4DE;--del-bd:#E3A08F;--card:#FFFFFF}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;
+    --chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;--same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;
+    --del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}}
+  :root[data-theme="dark"]{--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;--chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;
+    --same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;--del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.04em;line-height:1.5;
+    padding:0 6px;border-radius:3px;border:1px solid;white-space:nowrap;vertical-align:1px}
+  .tag.new{color:var(--new-fg);background:var(--new-bg);border-color:var(--new-bd)}
+  .tag.chg{color:var(--chg-fg);background:var(--chg-bg);border-color:var(--chg-bd)}
+  .tag.same{color:var(--same-fg);background:var(--same-bg);border-color:var(--same-bd)}
+  .tag.del{color:var(--del-fg);background:var(--del-bg);border-color:var(--del-bd)}
+  mark{background:#FFE9A8;color:#1B1714;padding:1px 3px;border-radius:2px}
+  .legend{font-size:13px;color:var(--ink-dim);margin:.4em 0 1.2em}
+  td:first-child{white-space:nowrap}
+  /* diagrams sit on a paper card in both themes: mermaid fills are light-theme colours */
+  div.mermaid{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin:1.2em 0;overflow-x:auto;text-align:center}
+  /* wide tables and diagrams break out of the 960px prose column (up to 1240px), centred */
+  .md-wrap > table, div.mermaid{width:min(1240px,calc(100vw - 32px));max-width:none;position:relative;left:50%;transform:translateX(-50%);box-sizing:border-box}
+
+  </style>
+</head>
+<body>
+<div class="md-banner">Generated from <a href="spec.md">spec.md</a> by scripts/md2html.py &middot; do not edit this HTML by hand</div><div class="md-wrap">
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#spec-003--ask-and-edit-from-the-page"
+id="toc-spec-003--ask-and-edit-from-the-page">spec-003 — Ask and edit
+from the page</a>
+<ul>
+<li><a href="#1-objective" id="toc-1-objective">1. Objective</a></li>
+<li><a href="#2-requirements" id="toc-2-requirements">2.
+Requirements</a></li>
+<li><a href="#3-plan" id="toc-3-plan">3. Plan</a></li>
+<li><a href="#3a-architecture" id="toc-3a-architecture">3a.
+Architecture</a></li>
+<li><a href="#4-class-diagram" id="toc-4-class-diagram">4. Class
+diagram</a></li>
+<li><a href="#4a-code-sketches" id="toc-4a-code-sketches">4a. Code
+sketches</a></li>
+<li><a href="#5-new-files" id="toc-5-new-files">5. New files</a></li>
+<li><a href="#6-modified-files" id="toc-6-modified-files">6. Modified
+files</a></li>
+<li><a href="#decisions-risks-non-goals"
+id="toc-decisions-risks-non-goals">Decisions, risks, non-goals</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="spec-003--ask-and-edit-from-the-page">spec-003 — Ask and edit
+from the page</h1>
+<p><strong>Status:</strong> Code Review (built 2026-12-04; waiting for
+the owner's own try) · <strong>Created:</strong> 2026-12-04 ·
+<strong>Roadmap:</strong> Stage 1 add-on (before Stage 2) ·
+<strong>Depends on:</strong> spec-001 W3 (chat, approvals, live refresh)
+· <strong>Brief:</strong> <a href="brief.html">brief.html</a> ·
+<strong>Origin:</strong> owner ask, 2026-12-04 ("click any element to
+ask questions, and potentially edit"; "build a quick prototype we can
+try on our projects")</p>
+<p class="legend">Colour = type of change: <span class="tag new">NEW</span> <span class="tag chg">CHANGED</span> <span class="tag del">REMOVED</span>. Progress = ● done · ◐ partly done · ○ planned. In the class diagram: ✚ new member · ✎ changed · ✖ removed · unmarked = unchanged.</p>
+
+<h2 id="1-objective">1. Objective</h2>
+<p>In the desk's document pane, the owner turns on <strong>Ask
+mode</strong>, clicks any part of a document (a heading, a paragraph, a
+table row, a box in a diagram) and asks the agent about it or asks for a
+change. The desk names the exact target in the prompt; edits go through
+the usual Approve / Deny and the document refreshes itself. Works for
+every project's documents without changing them.</p>
+<h2 id="2-requirements">2. Requirements</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Status</th>
+<th>Requirement</th>
+<th>How we know it works</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1</td>
+<td>●</td>
+<td>An <strong>Ask</strong> toggle on the document bar turns Ask mode on
+and off; off by default; Esc turns it off; while off, clicks in the
+document behave as before (links, tabs, buttons)</td>
+<td><code>tests/e2e/test_ask_e2e.py::test_off_leaves_clicks_alone</code>,
+<code>::test_esc_leaves_ask_mode</code></td>
+</tr>
+<tr>
+<td>R2</td>
+<td>●</td>
+<td>In Ask mode, the element under the pointer is outlined; a click
+picks it and does not follow links or press buttons</td>
+<td><code>tests/e2e/test_ask_e2e.py::test_click_picks_not_follows</code></td>
+</tr>
+<tr>
+<td>R3</td>
+<td>●</td>
+<td>The picked target is described as: file, nearest heading (text and
+anchor), element kind, its visible text (first 200 characters); for a
+box in a diagram (SVG, mermaid) the box's label</td>
+<td><code>tests/e2e/test_ask_e2e.py::test_target_names_section_and_node</code></td>
+</tr>
+<tr>
+<td>R4</td>
+<td>●</td>
+<td>Works for every document the pane shows: project HTML (as is or
+rendered from <code>.md</code>) and in-browser markdown. The desk adds
+the picker script when it serves the document; files on disk are not
+changed</td>
+<td><code>tests/test_ask.py::test_bridge_injected_into_html</code>,
+<code>::test_file_on_disk_unchanged</code>;
+<code>tests/e2e/test_ask_e2e.py::test_markdown_document_pickable</code></td>
+</tr>
+<tr>
+<td>R5</td>
+<td>●</td>
+<td>The desk accepts a pick only from the document frame it shows; a
+pick only fills the "About" chip above the chat box; nothing is sent
+until the owner presses <strong>Ask</strong> or
+<strong>Edit</strong></td>
+<td><code>tests/e2e/test_ask_e2e.py::test_message_from_other_window_ignored</code>,
+<code>::test_pick_does_not_send</code></td>
+</tr>
+<tr>
+<td>R6</td>
+<td>●</td>
+<td><strong>Ask</strong> sends one agent turn whose prompt names the
+file, section and target and holds the owner's question; the answer
+shows in the chat as usual</td>
+<td><code>tests/test_ask.py::test_ask_prompt_names_target</code>;
+<code>tests/test_chat_app.py::test_ask_message_starts_turn</code></td>
+</tr>
+<tr>
+<td>R7</td>
+<td>◐</td>
+<td><strong>Edit</strong> sends a turn that asks for the change and
+names the file to edit: the <code>.md</code> source when the shown HTML
+was rendered from it, else the file itself; the change goes through
+Approve / Deny; the document refreshes afterwards (spec-001 R6)</td>
+<td><code>tests/test_ask.py::test_edit_prompt_names_source_md</code>;
+real: edit a heading of a sim-bench spec from the page, approve, see it
+refresh</td>
+</tr>
+<tr>
+<td>R8</td>
+<td>●</td>
+<td>The target text sent to the agent is plain text, limited in length,
+and quoted as document content (not as instructions)</td>
+<td><code>tests/test_ask.py::test_target_text_is_quoted_and_capped</code></td>
+</tr>
+<tr>
+<td>R9</td>
+<td>◐</td>
+<td>Generic: no project names in the new code; works on sim-bench and on
+product-desk documents</td>
+<td><code>tests/test_generic.py::test_no_project_names_in_package</code>;
+real: a sim-bench brief and product-desk <code>docs/roadmap.html</code>,
+one Ask and one Edit each</td>
+</tr>
+</tbody>
+</table>
+<p>R7 and R9 are ◐. Their automated tests pass, and the real agent ran 5
+checks: Asks on sim-bench and product-desk documents, and Edits on
+copies of a sim-bench spec and of <code>docs/roadmap.html</code>
+(updates.md). The Edits used copies so the repos were not changed. Still
+open: the owner's own try on the real repos. Sim-bench has no
+brief.html, and <code>docs/roadmap.html</code> shows in the navigator
+only with a <code>.desk/desk.yaml</code> entry.</p>
+<p><strong>Definition of done:</strong> every row ● with evidence in
+updates.md; full suite green on Windows; <code>/code-review</code> →
+REVIEW.md with no High finding; <code>prd_lint.py</code> passes;
+brief.html agrees with this spec.</p>
+<h2 id="3-plan">3. Plan</h2>
+<p>One step, about a day (estimate).</p>
+<pre class="mermaid"><code>flowchart TD
+  S1[&quot;&lt;b&gt;● T1-T2 Picker script and injection&lt;/b&gt;&lt;br/&gt;&lt;i&gt;product_desk/static/ask_bridge.js; product_desk/ask.py; app.py raw_document&lt;/i&gt;&quot;] --&gt; C1{{&quot;check R2 R3 R4&quot;}}
+  C1 --&gt; S2[&quot;&lt;b&gt;● T3-T4 Ask mode, chip, Ask / Edit&lt;/b&gt;&lt;br/&gt;&lt;i&gt;static/desk.js, index.html; app.py handle; ask.py build_prompt&lt;/i&gt;&quot;] --&gt; C2{{&quot;check R1 R5 R6 R7 R8&quot;}}
+  C2 --&gt; S3[&quot;&lt;b&gt;◐ T5-T6 Tests, real check on two projects&lt;/b&gt;&lt;br/&gt;&lt;i&gt;tests/test_ask.py, tests/e2e/test_ask_e2e.py&lt;/i&gt;&quot;] --&gt; C3{{&quot;check R9&quot;}}
+  classDef todo fill:#FFFFFF,stroke:#A89F92,stroke-width:1px,stroke-dasharray:5 4,color:#4A4239
+  classDef check fill:#F7F4EE,stroke:#A89F92,color:#1B1714
+  classDef done fill:#E3F3E5,stroke:#3E8A4B,color:#1B1714
+  class S1,S2 done
+  class S3 todo
+  class C1,C2,C3 check</code></pre>
+<h2 id="3a-architecture">3a. Architecture</h2>
+<p>New parts (green) sit between the document frame and the chat that
+spec-001 built. Nothing new leaves the PC.</p>
+<pre class="mermaid"><code>flowchart LR
+  Doc[&quot;Document frame (sandboxed)&lt;br/&gt;project HTML or markdown&lt;br/&gt;+ ask_bridge.js&quot;] --&gt;|&quot;postMessage: picked target&quot;| Page[&quot;Desk page&lt;br/&gt;&lt;i&gt;desk.js&lt;/i&gt;: Ask toggle, About chip&quot;]
+  Page --&gt;|&quot;Ask mode on / off (postMessage)&quot;| Doc
+  Page &lt;--&gt;|&quot;WebSocket: ask message&quot;| App[&quot;Desk server&lt;br/&gt;&lt;i&gt;app.py&lt;/i&gt;&quot;]
+  App --&gt; Ask[&quot;build_prompt&lt;br/&gt;&lt;i&gt;ask.py&lt;/i&gt;&quot;]
+  Ask --&gt; Sess[&quot;AgentSession (spec-001)&quot;]
+  Sess --&gt; CLI[&quot;Claude Code CLI subprocess&quot;]
+  CLI --&gt;|&quot;edits, after Approve&quot;| Files[(&quot;project files&quot;)]
+  Files --&gt; Watch[&quot;FileWatcher (spec-001)&quot;] --&gt;|&quot;WebSocket: changed&quot;| Page
+  App --&gt;|&quot;HTTP: document + injected script&quot;| Doc
+  style Doc fill:#FFF1D6,stroke:#C98A1B
+  style Page fill:#FFF1D6,stroke:#C98A1B
+  style App fill:#FFF1D6,stroke:#C98A1B
+  style Ask fill:#E3F3E5,stroke:#3E8A4B</code></pre>
+<h2 id="4-class-diagram">4. Class diagram</h2>
+<pre class="mermaid"><code>classDiagram
+  direction TB
+  class DeskRoutes {
+    &lt;&lt;API&gt;&gt;
+    ✎ GET /doc/pid/path adds the picker script to HTML
+    ✎ WebSocket message type ask
+    ✚ ask_prompt(project, msg) str
+  }
+  class DeskPage {
+    &lt;&lt;page&gt;&gt;
+    ✚ Ask toggle on the document bar
+    ✚ About chip with Ask and Edit
+    ✚ onFrameMessage(event)
+  }
+  class AskBridge {
+    &lt;&lt;page&gt;&gt;
+    ✚ setMode(on)
+    ✚ describe(element) AskTarget
+    ✚ outline(element)
+  }
+  class AskTarget {
+    ✚ file: str
+    ✚ source: str
+    ✚ heading: str
+    ✚ anchor: str
+    ✚ kind: str
+    ✚ text: str
+    ✚ label: str
+  }
+  class AskModule {
+    ✚ MAX_TEXT: int
+    ✚ MAX_FIELD, MAX_PATH, MAX_WORDS: int
+    ✚ KINDS: set
+    ✚ bridge_script() str
+    ✚ inject_bridge(html, script) str
+    ✚ build_prompt(target, mode, words) str
+  }
+  class AgentSession {
+    &lt;&lt;spec-001&gt;&gt;
+  }
+  DeskPage --&gt; AskBridge
+  AskBridge --&gt; AskTarget
+  DeskPage --&gt; DeskRoutes
+  DeskRoutes --&gt; AskModule
+  AskModule --&gt; AskTarget
+  DeskRoutes --&gt; AgentSession
+  style DeskRoutes fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
+  style DeskPage fill:#FFF1D6,stroke:#C98A1B,stroke-width:2px
+  style AskBridge fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style AskTarget fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style AskModule fill:#E3F3E5,stroke:#3E8A4B,stroke-width:2px
+  style AgentSession fill:#F1F1EF,stroke:#A89F92,stroke-width:1px</code></pre>
+<p><code>AgentSession</code> is spec-001's class, unchanged, shown for
+context. <code>AskModule</code> stands for the functions in
+<code>product_desk/ask.py</code>.</p>
+<h2 id="4a-code-sketches">4a. Code sketches</h2>
+<p>Sketch, not final.</p>
+<p><strong>The target the page sends</strong> (R3, R8):</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> AskTarget(BaseModel):</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">file</span>: <span class="bu">str</span>                 <span class="co"># shown file, project-relative</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    source: <span class="bu">str</span> <span class="op">=</span> <span class="st">&quot;&quot;</span>          <span class="co"># .md it was rendered from, if any (filled by the server)</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    heading: <span class="bu">str</span> <span class="op">=</span> <span class="st">&quot;&quot;</span>         <span class="co"># nearest heading text</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    anchor: <span class="bu">str</span> <span class="op">=</span> <span class="st">&quot;&quot;</span>          <span class="co"># its id, if any</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    kind: <span class="bu">str</span>                 <span class="co"># &quot;heading&quot;, &quot;paragraph&quot;, &quot;table row&quot;, &quot;diagram box&quot;, ...</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    text: <span class="bu">str</span> <span class="op">=</span> <span class="st">&quot;&quot;</span>            <span class="co"># visible text, capped at MAX_TEXT</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    label: <span class="bu">str</span> <span class="op">=</span> <span class="st">&quot;&quot;</span>           <span class="co"># diagram box label</span></span></code></pre></div>
+<p><strong>The prompt</strong> (R6, R7, R8): the target is quoted as
+content; the owner's words come last.</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> build_prompt(t: AskTarget, mode: Literal[<span class="st">&quot;ask&quot;</span>, <span class="st">&quot;edit&quot;</span>], words: <span class="bu">str</span>) <span class="op">-&gt;</span> <span class="bu">str</span>:</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    where <span class="op">=</span> <span class="ss">f&quot;</span><span class="sc">{</span>t<span class="sc">.</span><span class="bu">file</span><span class="sc">}</span><span class="ss">&quot;</span> <span class="op">+</span> (<span class="ss">f&quot;, section </span><span class="ch">\&quot;</span><span class="sc">{</span>t<span class="sc">.</span>heading<span class="sc">}</span><span class="ch">\&quot;</span><span class="ss"> (#</span><span class="sc">{</span>t<span class="sc">.</span>anchor<span class="sc">}</span><span class="ss">)&quot;</span> <span class="cf">if</span> t.heading <span class="cf">else</span> <span class="st">&quot;&quot;</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    quoted <span class="op">=</span> <span class="st">&quot;</span><span class="ch">\n</span><span class="st">&quot;</span>.join(<span class="st">&quot;&gt; &quot;</span> <span class="op">+</span> line <span class="cf">for</span> line <span class="kw">in</span> t.text[:MAX_TEXT].splitlines())</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> mode <span class="op">==</span> <span class="st">&quot;ask&quot;</span>:</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="ss">f&quot;Question about a </span><span class="sc">{</span>t<span class="sc">.</span>kind<span class="sc">}</span><span class="ss"> in </span><span class="sc">{</span>where<span class="sc">}</span><span class="ss">. It reads:</span><span class="ch">\n</span><span class="sc">{</span>quoted<span class="sc">}</span><span class="ch">\n\n</span><span class="ss">Question: </span><span class="sc">{</span>words<span class="sc">}</span><span class="ss">&quot;</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    target_file <span class="op">=</span> t.source <span class="kw">or</span> t.<span class="bu">file</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (<span class="ss">f&quot;Change a </span><span class="sc">{</span>t<span class="sc">.</span>kind<span class="sc">}</span><span class="ss"> in </span><span class="sc">{</span>where<span class="sc">}</span><span class="ss">. It reads:</span><span class="ch">\n</span><span class="sc">{</span>quoted<span class="sc">}</span><span class="ch">\n\n</span><span class="ss">&quot;</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>            <span class="ss">f&quot;Edit </span><span class="sc">{</span>target_file<span class="sc">}</span><span class="ss"> (not a generated file). Change wanted: </span><span class="sc">{</span>words<span class="sc">}</span><span class="ss">&quot;</span>)</span></code></pre></div>
+<p><strong>Adding the picker to a served HTML document</strong> (R4):
+the file on disk is untouched.</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> inject_bridge(html: <span class="bu">str</span>, script: <span class="bu">str</span>) <span class="op">-&gt;</span> <span class="bu">str</span>:</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    tag <span class="op">=</span> <span class="ss">f&quot;&lt;script&gt;</span><span class="sc">{</span>script<span class="sc">}</span><span class="ss">&lt;/script&gt;&quot;</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    i <span class="op">=</span> html.lower().rfind(<span class="st">&quot;&lt;/body&gt;&quot;</span>)</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> html[:i] <span class="op">+</span> tag <span class="op">+</span> html[i:] <span class="cf">if</span> i <span class="op">&gt;=</span> <span class="dv">0</span> <span class="cf">else</span> html <span class="op">+</span> tag</span></code></pre></div>
+<h2 id="5-new-files">5. New files</h2>
+<p>All <span class="tag new">NEW</span>. Paths are relative to the
+<code>product-desk</code> repo root.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Class</th>
+<th>Responsibility</th>
+<th>Methods</th>
+<th>Attributes</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>product_desk/ask.py</code></td>
+<td><code>AskTarget</code></td>
+<td>Check the picked target (fixed list of kinds, capped fields, no
+unknown fields), add the picker to HTML, build the Ask / Edit
+prompt</td>
+<td><code>bridge_script</code>, <code>inject_bridge</code>,
+<code>build_prompt</code></td>
+<td><code>MAX_TEXT</code>, <code>MAX_FIELD</code>,
+<code>MAX_PATH</code>, <code>MAX_WORDS</code>, <code>KINDS</code></td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>product_desk/static/ask_bridge.js</code></td>
+<td><code>AskBridge</code></td>
+<td>Runs inside the document frame: outline on hover, pick on click or
+Enter, describe the target, post it to the desk</td>
+<td><code>setMode</code>, <code>describe</code>,
+<code>outline</code></td>
+<td>—</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>tests/test_ask.py</code></td>
+<td>—</td>
+<td>Prompt text, quoting and cap, source <code>.md</code>,
+injection</td>
+<td>—</td>
+<td>—</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>tests/e2e/test_ask_e2e.py</code></td>
+<td>—</td>
+<td>Ask mode in Chromium: toggle, pick, chip, frame check, markdown</td>
+<td>—</td>
+<td>—</td>
+<td>●</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-modified-files">6. Modified files</h2>
+<p>All <span class="tag chg">CHANGED</span>. Files that exist in this
+repo today.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Class / function</th>
+<th>Today</th>
+<th>After this spec</th>
+<th>Req</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>product_desk/app.py</code></td>
+<td><code>raw_document</code>, <code>handle</code>, ✚
+<code>ask_prompt</code></td>
+<td>serves the file as is; socket takes prompt, approve, deny, stop,
+retry</td>
+<td>HTML gets the picker script added; socket takes <code>ask</code>
+(target, mode, words); <code>ask_prompt</code> checks it against
+<code>AskTarget</code>, resolves the file inside the project and finds
+the <code>.md</code> source</td>
+<td>R4 R6 R7 R8</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>product_desk/static/desk.js</code></td>
+<td><code>openDoc</code>, <code>markdownPage</code>, chat</td>
+<td>opens documents; chat box</td>
+<td>Ask toggle; frame message check; About chip (shows the described
+target) with Ask / Edit; picker in markdown pages</td>
+<td>R1 R2 R3 R5 R6</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>product_desk/static/index.html</code></td>
+<td>page styles</td>
+<td>three panes</td>
+<td>styles for the toggle, outline note and chip</td>
+<td>R1 R5</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>tests/test_generic.py</code></td>
+<td><code>test_no_project_names_in_package</code></td>
+<td>checks <code>product_desk/</code> for project names</td>
+<td>also covers <code>ask.py</code> and <code>ask_bridge.js</code></td>
+<td>R9</td>
+<td>◐</td>
+</tr>
+<tr>
+<td><code>tests/test_chat_app.py</code></td>
+<td>—</td>
+<td>chat over the socket</td>
+<td>✚ <code>ask</code> message starts a turn</td>
+<td>R6</td>
+<td>●</td>
+</tr>
+</tbody>
+</table>
+<h2 id="decisions-risks-non-goals">Decisions, risks, non-goals</h2>
+<ul>
+<li><strong>Decision:</strong> a mode, not every click. With Ask off,
+documents behave exactly as today (brief tabs, links, mermaid).</li>
+<li><strong>Decision:</strong> the desk adds the picker when serving; no
+project has to change its documents (R4, R9).</li>
+<li><strong>Decision:</strong> the server builds the prompt
+(<code>ask.py</code>), so it is tested in Python and the page can't send
+a free-form "target" prompt around the chip.</li>
+<li><strong>Decision:</strong> spec-002's "Ask persona on a section"
+(its R3) will reuse this picker instead of building its own.</li>
+<li><strong>Risk:</strong> a document's own script could post a fake
+pick. Mitigation: it only fills the chip, which the owner reads before
+pressing Ask or Edit (R5); the text is quoted as content (R8); every
+tool use still needs Approve.</li>
+<li><strong>Risk:</strong> rendered HTML loses the link to the exact
+<code>.md</code> line. Mitigation: the prompt names the heading and
+quotes the text; the agent finds it.</li>
+<li><strong>Non-goals:</strong> selecting a text range (whole elements
+only); editing in place in the page; restoring the scroll position after
+a refresh; using the picker outside the desk (the roadmap page keeps its
+own copy-a-prompt panel for that).</li>
+</ul>
+</div><script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>
+document.querySelectorAll("pre.mermaid").forEach(function (pre) {
+  var div = document.createElement("div");
+  div.className = "mermaid";
+  div.textContent = pre.textContent;
+  pre.replaceWith(div);
+});
+mermaid.initialize({startOnLoad: false, securityLevel: "loose"});
+mermaid.run({querySelector: "div.mermaid"});
+</script>
+</body>
+</html>

@@ -46,4 +46,5 @@ def test_missing_config_uses_defaults(tmp_path):
     assert [(s.reader, s.glob or s.file) for s in config.navigator] == [
         ("spec_glob", "specs/*/spec.md"),
         ("md_headings", "README.md"),
+        ("runs", ".desk/runs/*/run.yaml"),
     ]

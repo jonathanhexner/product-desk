@@ -12,7 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 logger = logging.getLogger(__name__)
 
 CONFIG_RELPATH = Path(".desk") / "desk.yaml"
-ReaderName = Literal["md_table", "checkboxes", "md_headings", "spec_glob"]
+ReaderName = Literal["md_table", "checkboxes", "md_headings", "spec_glob", "runs"]
 
 
 class DeskConfigError(ValueError):
@@ -42,6 +42,7 @@ def default_navigator() -> List[NavSource]:
     return [
         NavSource(title="Specs", reader="spec_glob", glob="specs/*/spec.md"),
         NavSource(title="README", reader="md_headings", file="README.md"),
+        NavSource(title="Pipeline runs", reader="runs", glob=".desk/runs/*/run.yaml"),
     ]
 
 

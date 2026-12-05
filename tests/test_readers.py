@@ -72,3 +72,18 @@ def test_navigator_shows_broken_source_without_failing(sample_project):
     by_title = {s.title: s for s in result.sections}
     assert "TODO.md not found" in by_title["TODO"].error
     assert len(by_title["Roadmap"].items) == 2
+
+
+def test_runs_reader_lists_pipeline_runs(tmp_path):
+    import json as _json
+    from product_desk.config import NavSource
+    from product_desk.readers import READERS
+    run = tmp_path / ".desk" / "runs" / "20261205-1-how-does-it-work"
+    run.mkdir(parents=True)
+    (run / "run.yaml").write_text("request: How does it work?\nproject: x\n", encoding="utf-8")
+    (run / "index.html").write_text("<p>page</p>", encoding="utf-8")
+    (run / "state.json").write_text(_json.dumps({"status": "waiting"}), encoding="utf-8")
+    (tmp_path / ".desk" / "runs" / "no-page").mkdir()
+    (tmp_path / ".desk" / "runs" / "no-page" / "run.yaml").write_text("request: x\n", encoding="utf-8")
+    items = READERS["runs"].read(tmp_path, NavSource(title="Runs", reader="runs", glob=".desk/runs/*/run.yaml"))
+    assert [(i.label, i.path, i.status) for i in items] == [("How does it work?", ".desk/runs/20261205-1-how-does-it-work/index.html", "waiting")]

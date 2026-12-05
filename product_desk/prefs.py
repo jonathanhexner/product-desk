@@ -29,6 +29,8 @@ class Prefs(BaseModel):
     permission_mode: Literal["default", "acceptEdits", "plan"] = "default"
     channel: Optional[Dict[str, Any]] = None
     render_ok: List[str] = Field(default_factory=list)
+    # Which Claude Code CLI runs the agent: "installed" (on PATH), "bundled" (the SDK's copy) or a path to claude.exe.
+    cli: str = "installed"
 
     @classmethod
     def load(cls, path: Path = DEFAULT_PATH) -> "Prefs":

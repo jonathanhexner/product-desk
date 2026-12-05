@@ -13,6 +13,7 @@ from pathlib import Path
 import uvicorn
 
 from product_desk.app import create_app
+from product_desk.claude_cli import resolve as resolve_cli
 from product_desk.config import DeskConfigError
 from product_desk.prefs import Prefs, PrefsError
 from product_desk.projects import ProjectError, ProjectRegistry
@@ -36,6 +37,11 @@ def main(argv: list[str] | None = None) -> int:
         logger.error("%s", exc)
         return 2
 
+    try:
+        logger.info("Claude Code CLI: %s", resolve_cli(registry.prefs.cli)[1])
+    except ValueError as exc:
+        logger.error("prefs.json %s", exc)
+        return 2
     token = secrets.token_urlsafe(24)
     url = f"http://127.0.0.1:{args.port}/?t={token}"
     logger.info("desk at %s", url)
