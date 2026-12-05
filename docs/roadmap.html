@@ -1,0 +1,856 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Product Desk Roadmap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700;800&family=Source+Sans+3:wght@400;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* One page, six tabs. Every tab is drawn from the FEATURES / STEPS data at the bottom, so they can't disagree. */
+:root{
+  --bg:#f3f5f8; --surface:#fff; --sunk:#e8ecf2; --fg:#16202e; --muted:#566377; --line:#d3dae4;
+  --accent:#2448a8; --accent-soft:#e1e8f8;
+  --done:#22744a; --done-bg:#dcf1e3;
+  --built:#2e64b4; --built-bg:#dce8fa;
+  --part:#9a6200; --part-bg:#fbefd2;
+  --todo:#6c7686; --todo-bg:#eceef2;
+  --need:#b3261e; --need-bg:#fbe0de;
+  --sub:#6b4fbf; --file:#1d7f86; --ext:#b5540f;
+  --display:"Schibsted Grotesk",system-ui,"Segoe UI",sans-serif;
+  --body:"Source Sans 3",system-ui,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#10151d; --surface:#171e29; --sunk:#1e2734; --fg:#e4e9f1; --muted:#97a3b6; --line:#2c3746;
+  --accent:#8eaaf5; --accent-soft:#1f2b45;
+  --done:#6cc595; --done-bg:#163325; --built:#86b0f0; --built-bg:#1a2a45;
+  --part:#e2ad55; --part-bg:#3a2f17; --todo:#8a95a6; --todo-bg:#232b37;
+  --need:#f08a84; --need-bg:#3f1e1d; --sub:#b4a2f0; --file:#6cc9cf; --ext:#f0a465; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10151d; --surface:#171e29; --sunk:#1e2734; --fg:#e4e9f1; --muted:#97a3b6; --line:#2c3746;
+  --accent:#8eaaf5; --accent-soft:#1f2b45;
+  --done:#6cc595; --done-bg:#163325; --built:#86b0f0; --built-bg:#1a2a45;
+  --part:#e2ad55; --part-bg:#3a2f17; --todo:#8a95a6; --todo-bg:#232b37;
+  --need:#f08a84; --need-bg:#3f1e1d; --sub:#b4a2f0; --file:#6cc9cf; --ext:#f0a465; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 var(--body)}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
+h1{font-size:clamp(24px,3.6vw,32px);font-weight:800;letter-spacing:-.01em}
+h2{font-size:20px;font-weight:700}
+h3{font-size:15px;font-weight:700}
+p{margin:0;max-width:72ch}
+code,.mono{font-family:var(--mono);font-size:.85em}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:16px}
+.muted{color:var(--muted)}
+.eyebrow{font:600 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+
+/* header + tabs */
+header.top{background:var(--surface);border-bottom:1px solid var(--line)}
+.hrow{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;padding-block:22px 14px}
+.legend{display:flex;flex-wrap:wrap;gap:6px}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav.tabs button{font:600 14px/1 var(--body);color:var(--muted);background:none;border:0;border-bottom:3px solid transparent;padding:14px 12px 11px;cursor:pointer;white-space:nowrap}
+nav.tabs button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
+main{padding-block:24px 64px}
+section.tab{display:grid;gap:24px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:18px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+
+/* status pills */
+.pill{display:inline-flex;align-items:center;gap:6px;font:600 12px/1 var(--mono);padding:5px 8px;border-radius:4px;white-space:nowrap;border:1px solid transparent}
+.pill::before{content:"";width:8px;height:8px;border-radius:2px;background:currentColor}
+.st-done{color:var(--done);background:var(--done-bg)}
+.st-built{color:var(--built);background:var(--built-bg)}
+.st-part{color:var(--part);background:var(--part-bg)}
+.st-todo{color:var(--todo);background:var(--todo-bg)}
+.st-need{color:var(--need);background:var(--need-bg)}
+.need{display:inline-flex;align-items:center;gap:4px;font:600 11px/1 var(--mono);color:var(--need);border:1px solid var(--need);border-radius:4px;padding:4px 6px;white-space:nowrap}
+.chip{font:600 11px/1 var(--mono);padding:4px 6px;border-radius:3px;background:var(--sunk);color:var(--muted);white-space:nowrap}
+
+/* overview */
+.answer{display:grid;gap:10px;border-left:4px solid var(--accent)}
+.answer p.big{font-size:19px;line-height:1.45}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.tile{background:var(--surface);padding:14px 16px;display:grid;gap:2px}
+.tile b{font:800 28px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.tile span{font-size:13px;color:var(--muted)}
+.bars{display:grid;gap:14px}
+.barrow{display:grid;grid-template-columns:minmax(150px,230px) 1fr;gap:12px;align-items:center}
+.bar{display:flex;height:26px;border-radius:4px;overflow:hidden;background:var(--sunk)}
+.bar i{display:flex;align-items:center;justify-content:center;font:600 11px/1 var(--mono);color:#fff;min-width:0}
+.bar i.b-done{background:var(--done)} .bar i.b-built{background:var(--built)} .bar i.b-part{background:var(--part)} .bar i.b-todo{background:var(--todo)}
+.asks{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.ask{border:1px solid var(--need);background:var(--need-bg);border-radius:6px;padding:14px;display:grid;gap:6px;align-content:start}
+.ask b{font-family:var(--display)}
+.ask small{color:var(--muted)}
+ol.tl{list-style:none;margin:0;padding:0;border-left:2px solid var(--line);display:grid;gap:12px}
+ol.tl li{position:relative;padding-left:18px}
+ol.tl li::before{content:"";position:absolute;left:-6px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--accent)}
+ol.tl time{font:600 12px/1 var(--mono);color:var(--muted);display:block;margin-bottom:2px}
+
+/* product mock */
+.mockbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{font:600 13px/1 var(--body);padding:9px 12px;border:0;background:var(--surface);color:var(--muted);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.browser{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface);box-shadow:0 8px 28px rgb(0 0 0 / .08)}
+.chrome{display:flex;gap:6px;align-items:center;padding:8px 12px;background:var(--sunk);border-bottom:1px solid var(--line)}
+.chrome i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.chrome span{margin-left:10px;font:12px var(--mono);color:var(--muted);background:var(--surface);padding:4px 10px;border-radius:4px;flex:1;max-width:420px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.app{font-size:13px;line-height:1.4}
+.appbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line)}
+.appbar .logo{font:800 14px var(--display);margin-right:6px}
+.ctl{border:1px solid var(--line);border-radius:5px;padding:4px 8px;background:var(--surface);white-space:nowrap;display:inline-flex;gap:6px;align-items:center}
+.ctl.on{border-color:var(--accent);color:var(--accent)}
+.badge{background:var(--need);color:#fff;border-radius:9px;font:600 10px/1 var(--mono);padding:2px 5px}
+.panes{display:grid;grid-template-columns:220px 1fr 300px;min-height:470px}
+.panes>div{min-width:0;padding:10px;display:flex;flex-direction:column;gap:8px}
+.navp{border-right:1px solid var(--line);background:var(--bg)}
+.chatp{border-left:1px solid var(--line);background:var(--bg)}
+.navp h4{margin:4px 0 0;font:600 10px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ni{display:flex;justify-content:space-between;gap:6px;padding:4px 6px;border-radius:4px}
+.ni.sel{background:var(--accent-soft)}
+.ni em{font-style:normal;font:10px var(--mono);color:var(--muted);white-space:nowrap}
+.docp h5{font:700 17px var(--display);margin:2px 0}
+.doch{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:8px;font-weight:600}
+.fb{display:inline-flex;gap:4px}
+.fb span{border:1px solid var(--line);border-radius:4px;padding:1px 6px;font-size:11px}
+.flag{background:var(--part-bg);color:var(--part);border-radius:4px;padding:6px 8px;font-size:12px}
+.minidia{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font:11px var(--mono)}
+.minidia b{border:1px solid var(--line);border-radius:4px;padding:6px 8px;font-weight:400;background:var(--sunk)}
+.findings{border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.findings div{display:grid;grid-template-columns:40px 1fr auto;gap:8px;padding:6px 8px;border-top:1px solid var(--line);align-items:center;font-size:12px}
+.findings div:first-child{border-top:0;background:var(--sunk);font:600 10px var(--mono);text-transform:uppercase;color:var(--muted)}
+.msg{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:7px 9px}
+.msg.me{background:var(--accent-soft);border-color:transparent;align-self:flex-end;max-width:90%}
+.tool{font:11px var(--mono);color:var(--muted);display:flex;justify-content:space-between;gap:6px}
+.appr{border:2px solid var(--accent);border-radius:6px;padding:8px;background:var(--surface);display:grid;gap:6px}
+.appr .btns{display:flex;gap:6px}
+.btn{border-radius:4px;padding:4px 10px;font-weight:600;border:1px solid var(--line);background:var(--surface)}
+.btn.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+.sum{font:11px var(--mono);color:var(--muted)}
+.actions{display:flex;flex-wrap:wrap;gap:4px}
+.input{display:flex;gap:6px;margin-top:auto}
+.input span{flex:1;border:1px solid var(--line);border-radius:5px;padding:6px 8px;color:var(--muted);background:var(--surface)}
+.phone{width:200px;border:2px solid var(--line);border-radius:22px;padding:14px 10px;background:var(--surface);display:grid;gap:8px;font-size:12px;align-self:start}
+.phone .pmsg{background:var(--sunk);border-radius:10px;padding:8px}
+.phone .pbtns{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.phone .pbtns span{text-align:center;border:1px solid var(--line);border-radius:6px;padding:4px}
+.mockrow{display:grid;grid-template-columns:1fr 220px;gap:16px;align-items:start}
+/* status outlines on mock parts */
+[data-f]{position:relative;outline:2px solid transparent;outline-offset:2px;border-radius:4px}
+.showmarks [data-f]{outline-color:var(--mk)}
+.showmarks .future{outline-style:dashed}
+[data-f]>.pin{display:none}
+.showmarks [data-f]>.pin{display:inline-flex}
+.pin{position:absolute;top:-9px;right:-6px;z-index:2;font:600 10px/1 var(--mono);color:#fff;background:var(--mk);border-radius:9px;padding:3px 5px;cursor:pointer;border:0}
+.mock-today .future{display:none!important}
+.mock-today .panes .future{display:none!important}
+
+/* diagrams */
+.dia{width:100%;height:auto;display:block}
+.dia .n rect{stroke-width:1.5}
+.dia .n text.t{font:700 13px var(--body);fill:var(--fg)}
+.dia .n text.s{font:11px var(--mono);fill:var(--muted)}
+.dia .grp{fill:none;stroke:var(--line);stroke-width:1.5;stroke-dasharray:6 5}
+.dia .gl{font:600 11px var(--mono);fill:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.dia .e{fill:none;stroke-width:1.6}
+.dia .el{font:11px var(--mono);fill:var(--muted)}
+.dia .elb{fill:var(--surface)}
+.k-done rect{fill:var(--done-bg);stroke:var(--done)}
+.k-built rect{fill:var(--built-bg);stroke:var(--built)}
+.k-part rect{fill:var(--part-bg);stroke:var(--part)}
+.k-todo rect{fill:var(--todo-bg);stroke:var(--todo);stroke-dasharray:5 4}
+.k-ext rect{fill:var(--surface);stroke:var(--ext)}
+.k-store rect{fill:var(--surface);stroke:var(--file)}
+.k-person rect{fill:var(--surface);stroke:var(--fg)}
+.dia .n{cursor:pointer}
+.dia .n:hover rect,.dia .n:focus rect{stroke-width:3}
+.dia .n:focus{outline:none}
+.dia .n.sel rect{stroke-width:3.5;stroke:var(--accent)}
+.hint{font-size:14px;color:var(--muted);border:1px dashed var(--line);border-radius:6px;padding:14px;text-align:center}
+#askpanel{position:fixed;right:16px;bottom:16px;z-index:20;width:min(380px,calc(100vw - 32px));background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 32px rgb(0 0 0 / .18);padding:14px;display:grid;gap:10px}
+#askpanel textarea{font:14px var(--body);width:100%;min-height:70px;border:1px solid var(--line);border-radius:6px;padding:8px;background:var(--bg);color:var(--fg);resize:vertical}
+#askpanel .btns{display:flex;flex-wrap:wrap;gap:6px}
+#askpanel button{font:600 13px var(--body);padding:8px 10px;border-radius:5px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+#askpanel button.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+.crumb{font:600 12px var(--mono);color:var(--muted)}
+.chlegend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted)}
+.chlegend span{display:inline-flex;align-items:center;gap:6px}
+.chlegend svg{width:34px;height:10px}
+.subs{display:grid;gap:16px}
+.sub{display:grid;gap:10px}
+.subhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.subhead h3{font-size:17px}
+.facts{display:flex;flex-wrap:wrap;gap:6px}
+
+/* roadmap */
+.lanes{display:grid;gap:22px}
+.lane h3{margin-bottom:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rail{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:22px 26px;counter-reset:s}
+.step{position:relative;border:1px solid var(--line);border-top:5px solid var(--mk);border-radius:6px;background:var(--surface);padding:12px;display:grid;gap:6px;align-content:start}
+.step:not(:last-child)::after{content:"\2192";position:absolute;right:-21px;top:40%;color:var(--muted);font-size:18px}
+.step.gate{border-style:dashed;border-top-style:solid;background:var(--bg)}
+.step .sid{font:600 12px var(--mono);color:var(--muted)}
+.step b{font-family:var(--display);font-size:15px;line-height:1.25}
+.step .row{display:flex;flex-wrap:wrap;gap:4px}
+.waves{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.wave{border:1px solid var(--line);border-radius:6px;background:var(--surface);padding:14px;display:grid;gap:8px;align-content:start}
+.agent{display:grid;grid-template-columns:70px 1fr;gap:8px;align-items:start;font-size:14px}
+.agent .chip{text-align:center}
+table.cmp{border-collapse:collapse;width:100%;font-size:14px}
+table.cmp th,table.cmp td{border-top:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+table.cmp th{font:600 11px var(--mono);text-transform:uppercase;color:var(--muted);border-top:0}
+
+/* WBS */
+.wbs{display:grid;gap:18px}
+.wbs details.f{border:1px solid var(--line);border-left:5px solid var(--mk);border-radius:6px;background:var(--surface)}
+.wbs details.f+details.f{margin-top:8px}
+.wbs summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:10px 12px}
+.wbs summary::-webkit-details-marker{display:none}
+.wbs summary .id{font:600 13px var(--mono);color:var(--muted)}
+.wbs summary .nm{font-weight:600}
+.wbs summary .rt{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.wbs .body{padding:0 12px 12px 66px;display:grid;gap:8px;font-size:14px}
+.wbs .body dl{display:grid;grid-template-columns:130px 1fr;gap:4px 12px;margin:0}
+.wbs .body dt{color:var(--muted)}
+.wbs .body dd{margin:0}
+.wbs .body ul{margin:0;padding-left:18px}
+.flash{animation:fl 1.6s ease}
+@keyframes fl{0%,40%{box-shadow:0 0 0 4px var(--accent)}100%{box-shadow:none}}
+
+@media (max-width:860px){
+  .panes{grid-template-columns:1fr}
+  .navp,.chatp{border:0;border-top:1px solid var(--line)}
+  .mockrow{grid-template-columns:1fr}
+  .barrow{grid-template-columns:1fr}
+  .wbs .body{padding-left:12px}
+  .wbs .body dl{grid-template-columns:1fr}
+  .wbs summary{grid-template-columns:40px 1fr}
+  .wbs summary .rt{grid-column:1/-1;justify-content:flex-start}
+  .step::after{display:none}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap hrow">
+    <div style="display:grid;gap:6px">
+      <span class="eyebrow">product-desk · roadmap · status 2026-12-04</span>
+      <h1>Product desk: where it is and what's next</h1>
+    </div>
+    <div class="legend" id="legend"></div>
+  </div>
+</header>
+<nav class="tabs" aria-label="Sections">
+  <div class="wrap" role="tablist" id="tablist">
+    <button role="tab" data-tab="overview">Overview</button>
+    <button role="tab" data-tab="product">Product mock</button>
+    <button role="tab" data-tab="system">System design</button>
+    <button role="tab" data-tab="subsystems">Subsystems</button>
+    <button role="tab" data-tab="roadmap">Roadmap</button>
+    <button role="tab" data-tab="wbs">Work breakdown</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- OVERVIEW -->
+<section class="tab" id="overview" role="tabpanel">
+  <div class="card answer">
+    <span class="eyebrow">In one line</span>
+    <p class="big"><b>The thin desk (Stage 1) is built and tested.</b> Nothing new has been built since 29 Nov because the next steps wait on four decisions from you (in red below). Once those are made, the rest is about 3 days of coding with parallel agents, or 6-7 days with one.</p>
+  </div>
+  <div class="tiles" id="tiles"></div>
+  <div class="card" style="display:grid;gap:14px">
+    <h2>Progress by stage (features)</h2>
+    <div class="bars" id="bars"></div>
+  </div>
+  <div style="display:grid;gap:10px">
+    <h2>Needs you</h2>
+    <div class="asks" id="asks"></div>
+  </div>
+  <div class="card" style="display:grid;gap:12px">
+    <h2>What happened</h2>
+    <ol class="tl">
+      <li><time>2026-11-27</time>Split out of sim-bench as its own repo; spec-001 drafted.</li>
+      <li><time>2026-11-28</time>spec-001 approved. W1 (server, navigator), W2 (documents, live refresh), W3 (chat, approvals, stop) built. Sign-in decided: your subscription. spec-002 drafted.</li>
+      <li><time>2026-11-29</time>Browser tests added (Playwright); they found 5 page bugs, all fixed. 120 tests pass.</li>
+      <li><time>2026-12-04</time>Tests re-run: 120 pass. This roadmap page.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- PRODUCT MOCK -->
+<section class="tab" id="product" role="tabpanel">
+  <div class="mockbar">
+    <div style="display:grid;gap:4px">
+      <h2>What the desk looks like</h2>
+      <p class="muted">One screen per project: a navigator on the left, the document in the middle, the chat with the Claude Code agent on the right. Switch views to see what exists today and what the finished product adds.</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <div class="seg" role="group" aria-label="View">
+        <button data-view="today" aria-pressed="false">Today</button>
+        <button data-view="finished" aria-pressed="true">Finished product</button>
+      </div>
+      <div class="seg"><button id="marks" aria-pressed="true">Status marks</button></div>
+    </div>
+  </div>
+  <div class="mockrow showmarks" id="mock">
+    <div class="browser">
+      <div class="chrome"><i></i><i></i><i></i><span>127.0.0.1:8765/?t=launch-token</span></div>
+      <div class="app">
+        <div class="appbar">
+          <span class="logo">product-desk</span>
+          <span class="ctl on" data-f="1.4">sim-bench ▾</span>
+          <span class="ctl" data-f="1.4">product-desk <span class="badge">1</span></span>
+          <span class="ctl future" data-f="2.1">Sessions ▾ · 6</span>
+          <span style="flex:1"></span>
+          <span class="ctl future" data-f="2.3">Role: Architect ▾</span>
+          <span class="ctl future" data-f="2.3">▥ Layout</span>
+        </div>
+        <div class="panes">
+          <div class="navp" data-f="1.3">
+            <h4>Specs</h4>
+            <div class="ni sel"><span>121 Desk adoption</span><em>In Progress</em></div>
+            <div class="ni"><span>120 Bench runner</span><em>Code Review</em></div>
+            <div class="ni"><span>119 Scenario import</span><em>Implemented</em></div>
+            <div class="ni future" data-f="3.4"><span>118 Fault model</span><em style="color:var(--part)">⚠ no 3a</em></div>
+            <h4>Open tasks</h4>
+            <div class="ni"><span>T4.2 resume test</span><em>W4</em></div>
+            <div class="ni"><span>T5.1 action runner</span><em>W5</em></div>
+            <h4 class="future" data-f="3.2">Open questions · 3</h4>
+            <div class="ni future"><span>Why poll, not inotify?</span><em>§3a</em></div>
+          </div>
+          <div class="docp" data-f="1.5">
+            <div class="flag" data-f="1.6">spec.md changed outside the desk 4 s ago. Refreshed.</div>
+            <span class="eyebrow">specs/121-desk-adoption/spec.md</span>
+            <h5>spec-121: Desk adoption</h5>
+            <div class="doch"><span>1. Objective</span>
+              <span class="fb future" data-f="3.2"><span>👍</span><span>👎</span><span>?</span></span></div>
+            <p style="font-size:13px">Run sim-bench's product work from the desk with one desk.yaml.</p>
+            <div class="doch"><span>3a. Architecture</span>
+              <span style="display:inline-flex;gap:6px">
+                <span class="ctl future" data-f="3.1">Ask ▾ architect</span>
+                <span class="fb future" data-f="3.2"><span>👍</span><span>👎</span><span>?</span></span></span></div>
+            <div class="minidia"><b>Page</b>→<b>App</b>→<b>Agent</b>→<b>Claude Code</b></div>
+            <div class="findings future" data-f="3.3">
+              <div><span>#</span><span>Review finding</span><span>Decide</span></div>
+              <div><span>H1</span><span>Token sent in URL query</span><span class="actions"><span class="btn">Fix now</span><span class="btn">Waive</span></span></div>
+              <div><span>M2</span><span>No test for stale render</span><span class="actions"><span class="btn">Accept</span></span></div>
+            </div>
+          </div>
+          <div class="chatp" data-f="1.7">
+            <div class="msg me">Add a resume test to spec-121 tasks</div>
+            <div class="tool"><span>Read specs/121/tasks.md</span><span style="color:var(--done)">done</span></div>
+            <div class="msg">I'll add T4.3 under W4 and link R12…</div>
+            <div class="appr" data-f="1.8">
+              <b>Edit specs/121/tasks.md?</b>
+              <span class="sum">+1 line · W4</span>
+              <div class="btns"><span class="btn pri">Approve</span><span class="btn">Deny</span></div>
+            </div>
+            <div class="appr" data-f="1.12" style="border-color:var(--need)">
+              <b>git commit</b>
+              <span class="sum">changes history; the desk always asks</span>
+              <div class="btns"><span class="btn pri">Approve</span><span class="btn">Deny</span></div>
+            </div>
+            <div class="sum">$0.12 this turn (estimate) · context ~4%</div>
+            <div class="actions future" data-f="2.2"><span class="ctl">Write spec</span><span class="ctl">Run tests</span><span class="ctl" data-f="3.3">Code review</span></div>
+            <div class="input"><span>Ask the agent…</span><span class="btn" data-f="1.10" style="color:var(--need)">■ Stop</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="phone" data-f="1.9">
+      <span class="eyebrow">Phone · Telegram</span>
+      <div class="pmsg"><b>sim-bench</b> wants to<br>Edit specs/121/tasks.md</div>
+      <div class="pbtns"><span>Approve</span><span>Deny</span></div>
+      <div class="pmsg">/ask run the tests<br><span class="muted">/status · /stop</span></div>
+    </div>
+  </div>
+  <p class="muted" style="font-size:14px">Coloured outlines show each part's status (dashed = not built yet). Click a number to open that feature in the work breakdown.</p>
+</section>
+
+<!-- SYSTEM DESIGN -->
+<section class="tab" id="system" role="tabpanel">
+  <div style="display:grid;gap:6px">
+    <h2>System design</h2>
+    <p class="muted">One Python process on your PC. Box colour is build status; line style is how the parts talk. Only two things leave the PC: agent turns (to Anthropic) and phone messages (to Telegram).</p>
+  </div>
+  <div class="chlegend" id="chlegend"></div>
+  <div class="card" style="display:grid;gap:8px"><span class="crumb">Level 1 · whole system · click any box</span><svg class="dia" id="sysdia" role="img" aria-label="System design diagram"></svg></div>
+  <div id="lower"><p class="hint">Click a box above to open its lower-level design here. Every box, at every level, also has Ask and Edit.</p></div>
+</section>
+
+<!-- SUBSYSTEMS -->
+<section class="tab" id="subsystems" role="tabpanel">
+  <div style="display:grid;gap:6px">
+    <h2>Subsystems</h2>
+    <p class="muted">All lower-level designs on one page. Click any box to ask about it or suggest an edit.</p>
+  </div>
+  <div class="subs" id="subs"></div>
+</section>
+
+<!-- ROADMAP -->
+<section class="tab" id="roadmap" role="tabpanel">
+  <div class="mockbar">
+    <div style="display:grid;gap:4px">
+      <h2>Roadmap: PRD steps in order</h2>
+      <p class="muted">Each card is one step of a spec (PRD), with its requirements (R-numbers) and the features it delivers.</p>
+    </div>
+    <div class="seg" role="group" aria-label="Plan">
+      <button data-plan="seq" aria-pressed="true">One agent, in order</button>
+      <button data-plan="par" aria-pressed="false">Parallel agents</button>
+    </div>
+  </div>
+  <div class="lanes" id="lanes"></div>
+  <div id="par" hidden style="display:grid;gap:16px">
+    <div class="waves" id="waves"></div>
+    <div class="card">
+      <table class="cmp">
+        <tr><th></th><th>One agent, in order</th><th>Parallel agents</th></tr>
+        <tr><td>Coding time left</td><td>~6-7 working days (estimate; Stage 1 was estimated at 4 and took 1)</td><td>~3 days</td></tr>
+        <tr><td>Token cost</td><td>1×</td><td>~1.3× (each agent re-reads the code; merges)</td></tr>
+        <tr><td>Risk</td><td>low</td><td>merge conflicts in shared page files (<code>app.py</code>, <code>desk.js</code>, <code>index.html</code>)</td></tr>
+        <tr><td>Can't speed up</td><td colspan="2">your decisions, the week of real use, your reviews</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- WBS -->
+<section class="tab" id="wbs" role="tabpanel">
+  <div style="display:grid;gap:6px">
+    <h2>Work breakdown</h2>
+    <p class="muted">Product → stage → feature. Open a feature for requirements, tests, the real-world check and its files.</p>
+  </div>
+  <div class="wbs" id="wbsbody"></div>
+</section>
+</main>
+<aside id="askpanel" hidden aria-label="Ask or edit">
+  <div style="display:flex;justify-content:space-between;gap:8px;align-items:start">
+    <div style="display:grid;gap:4px"><span class="crumb" id="askwhere"></span><b id="askname" style="font-family:var(--display);font-size:17px"></b><span id="askst"></span></div>
+    <button id="askclose" aria-label="Close">✕</button>
+  </div>
+  <div class="btns" id="askdrill"></div>
+  <label for="asktext" class="muted" style="font-size:13px">Your question, or the change you want</label>
+  <textarea id="asktext" placeholder="e.g. Why does the watcher poll instead of using file events?"></textarea>
+  <div class="btns"><button class="pri" data-mode="ask">Copy as question</button><button data-mode="edit">Copy as edit request</button></div>
+  <p class="muted" style="font-size:12px" id="asknote">Paste into Claude Code. In the desk prototype this goes straight to the chat.</p>
+</aside>
+
+<script>
+/* ---------- data: the single source for every tab ---------- */
+const ST = {
+  done:{label:"Done", tip:"built, tests pass, tried for real"},
+  built:{label:"Built", tip:"built, tests pass, not tried for real yet"},
+  part:{label:"Partly", tip:"some of it built"},
+  todo:{label:"To do", tip:"not started"},
+};
+const MK = {done:"var(--done)", built:"var(--built)", part:"var(--part)", todo:"var(--todo)"};
+
+const STAGES = [
+  {id:"1", name:"Stage 1: thin desk", spec:"spec-001 W1-W3", gate:"You use it for a week on a real project"},
+  {id:"2", name:"Stage 2: full desk", spec:"spec-001 W4-W7", gate:"Two projects work with only a desk.yaml each; code review with no High finding"},
+  {id:"4", name:"spec-003: ask and edit from the page", spec:"spec-003 W1", gate:"One Ask and one Edit from the page on sim-bench and product-desk"},
+  {id:"3", name:"spec-002: personas, feedback, review", spec:"spec-002 W1-W4", gate:"sim-bench uses personas, feedback and review with only its desk.yaml"},
+];
+
+const FEATURES = [
+  {id:"1.1",stage:"1",step:"001-W1",st:"done",name:"Start safely on this PC",
+   what:"One command starts the desk. Only this PC's browser can use it; other web pages are refused.",
+   reqs:"spec-001 R1",tests:"tests/test_app.py (address, Host, Origin, token); tests/test_server.py",real:"yes: sim-bench; a foreign page got 403",files:"app.py, __main__.py, scripts/desk.bat"},
+  {id:"1.2",stage:"1",step:"001-W1",st:"done",name:"Project settings file",
+   what:"Each project has .desk/desk.yaml; a mistake gives a plain error naming the key. No file = sensible defaults.",
+   reqs:"spec-001 R2",tests:"tests/test_config.py",real:"yes",files:"config.py"},
+  {id:"1.3",stage:"1",step:"001-W1",st:"done",name:"Navigator lists",
+   what:"Left pane lists specs with their status, open tasks and tables from the project's files.",
+   reqs:"spec-001 R3",tests:"tests/test_readers.py",real:"yes: 113 sim-bench specs",files:"readers.py, navigator.py"},
+  {id:"1.4",stage:"1",step:"001-W1",st:"part",name:"Project switcher",
+   what:"Add projects by folder and switch; each keeps its own agent. A badge shows when another project waits for an approval.",
+   reqs:"spec-001 R4",tests:"tests/test_projects.py",real:"switching yes; the badge only with a fake agent",files:"projects.py, prefs.py"},
+  {id:"1.5",stage:"1",step:"001-W2",st:"done",name:"Document viewer",
+   what:"Shows HTML as is and Markdown rendered with diagrams, in a sandboxed frame.",
+   reqs:"spec-001 R5",tests:"tests/test_documents.py; e2e test_navigator_and_document",real:"yes: sim-bench spec 115",files:"documents.py"},
+  {id:"1.6",stage:"1",step:"001-W2",st:"done",name:"Live refresh on file change",
+   what:"A file changed on disk refreshes the page within 3 s; edits not made by the agent are flagged.",
+   reqs:"spec-001 R6",tests:"tests/test_watcher.py; e2e test_doc_refreshes_after_edit",real:"yes: 0.33 s",files:"watcher.py"},
+  {id:"1.7",stage:"1",step:"001-W3",st:"done",name:"Chat with the agent",
+   what:"Claude Code works inside the selected project with its rules and skills; replies stream; each turn shows its cost.",
+   reqs:"spec-001 R7, R8",tests:"tests/test_agent_session.py; tests/test_chat_app.py; e2e test_chat_stream_and_approval",real:"yes: two projects gave two different answers",files:"agent_session.py, static/desk.js"},
+  {id:"1.8",stage:"1",step:"001-W3",st:"done",name:"Approve / Deny on the page",
+   what:"Every tool call the CLI would ask about shows a card; questions and plans too. 10 minutes without an answer = Deny.",
+   reqs:"spec-001 R9",tests:"tests/test_permissions.py; e2e test_question_card",real:"yes: scratch project edit approved",files:"permissions.py"},
+  {id:"1.9",stage:"1",step:"001-W3",st:"built",need:"Send a Telegram bot token + chat id",name:"Approve / Deny from the phone",
+   what:"The same approvals in Telegram, with buttons; /ask /status /stop. First answer (page or phone) wins.",
+   reqs:"spec-001 R9",tests:"tests/test_telegram.py, tests/test_channels.py (fake Telegram)",real:"no: no bot token yet",files:"channels/base.py, channels/telegram.py"},
+  {id:"1.10",stage:"1",step:"001-W3",st:"done",name:"Stop button",
+   what:"Stop cuts a running answer; the next answer never shows leftovers.",
+   reqs:"spec-001 R10",tests:"tests/test_agent_session.py; e2e test_stop_button",real:"yes: stopped at 2.2 s, clean next turn",files:"agent_session.py"},
+  {id:"1.11",stage:"1",step:"001-W3",st:"done",name:"Plain errors, subscription sign-in",
+   what:"Failures are one plain sentence with Retry. Turns use your subscription, never the API key in your shell.",
+   reqs:"spec-001 R11",tests:"tests/test_agent_session.py (api key removed, retry)",real:"yes: apiKeySource = none",files:"agent_session.py"},
+  {id:"1.12",stage:"1",step:"001-W3",st:"done",name:"git commit / push always ask",
+   what:"Commands that change history or a remote always need Approve, even if the project's rules allow them.",
+   reqs:"spec-001 R13 (part)",tests:"tests/test_permissions.py::test_git_push_asks_even_if_allowed",real:"yes: commit asked, denied, log unchanged",files:"permissions.py"},
+  {id:"4.1",stage:"4",step:"003-W1",st:"built",need:"Try it on a real project",name:"Ask about any part of a document",
+   what:"Ask mode in the document pane: click a heading, row or diagram box and ask the agent about it.",
+   reqs:"spec-003 R1-R6, R8",tests:"tests/test_ask.py; tests/e2e/test_ask_e2e.py (7 in Chromium)",real:"agent checks: sim-bench spec, product-desk spec-003 diagram box, roadmap page; owner try open",files:"ask.py, static/ask_bridge.js (new)"},
+  {id:"4.2",stage:"4",step:"003-W1",st:"built",need:"Try it on a real project",name:"Edit any part of a document",
+   what:"Same pick, then Edit: the agent changes the source file after Approve, and the page refreshes.",
+   reqs:"spec-003 R7, R9",tests:"tests/test_ask.py; tests/test_chat_app.py::test_ask_message_starts_turn",real:"agent check: heading edit on a scratch copy of a sim-bench spec, approved, page refreshed",files:"ask.py, app.py, static/desk.js"},
+  {id:"2.1",stage:"2",step:"001-W4",st:"todo",name:"Saved sessions, resume",
+   what:"Earlier chats listed per project; continue one after a restart.",
+   reqs:"spec-001 R12",tests:"tests/test_transcripts.py (planned)",real:"planned: restart, continue",files:"transcripts.py (new)"},
+  {id:"2.2",stage:"2",step:"001-W5",st:"todo",name:"One-click actions",
+   what:"Buttons from desk.yaml (\"Write spec\", \"Run tests\"); some ask once before sending.",
+   reqs:"spec-001 R13",tests:"tests/test_actions.py (planned)",real:"planned",files:"actions.py (new)"},
+  {id:"2.3",stage:"2",step:"001-W6",st:"todo",name:"Layouts and roles",
+   what:"Show / hide panes, widths, pinned items; pick a role and every brief opens at that role's tab.",
+   reqs:"spec-001 R14",tests:"tests/test_prefs.py; e2e test_role_opens_brief_layer (planned)",real:"planned",files:"prefs.py, static/*"},
+  {id:"2.4",stage:"2",step:"001-W7",st:"todo",need:"Name the second test project",name:"A second project works",
+   what:"sim-bench and one more project both work with only a desk.yaml each; no project names in the code.",
+   reqs:"spec-001 R15",tests:"tests/test_generic.py",real:"planned: both projects open, navigate, chat",files:"examples/*.desk.yaml"},
+  {id:"2.5",stage:"2",step:"001-W7",st:"todo",name:"Code review of spec-001",
+   what:"/code-review writes REVIEW.md; no High finding before spec-001 is Implemented.",
+   reqs:"spec-001 DoD",tests:"REVIEW.md",real:"planned",files:"specs/001-desk-core/REVIEW.md"},
+  {id:"3.1",stage:"3",step:"002-W1",st:"todo",name:"Ask a persona",
+   what:"\"Ask the architect\" (or CEO, eng lead, designers) on a document or section; \"Ask all\" side by side, capped at $1.",
+   reqs:"spec-002 R1-R4",tests:"tests/test_personas.py (planned)",real:"planned. The five persona files already work from the CLI",files:"personas.py, personas/*.md (new)"},
+  {id:"3.2",stage:"3",step:"002-W2",st:"todo",name:"Like / Dislike / Question",
+   what:"Buttons on every section; saved to the spec's feedback.md; questions answered by a persona; open ones listed.",
+   reqs:"spec-002 R5-R8",tests:"tests/test_feedback.py; e2e test_feedback_e2e.py (planned)",real:"planned",files:"feedback.py (new)"},
+  {id:"3.3",stage:"3",step:"002-W3",st:"todo",name:"Code review on the desk",
+   what:"Code review button; findings table with Accept / Waive / Fix now; an open High finding blocks Implemented.",
+   reqs:"spec-002 R9-R12, R14",tests:"tests/test_review.py (planned)",real:"planned. Checklist and /code-review already exist in the repo",files:"review.py (new)"},
+  {id:"3.4",stage:"3",step:"002-W3",st:"todo",name:"Spec format check",
+   what:"The navigator flags a spec missing any of its eight sections.",
+   reqs:"spec-002 R13",tests:"tests/test_prd_check.py (planned)",real:"planned",files:"prd_check.py (new)"},
+  {id:"3.5",stage:"3",step:"002-W4",st:"todo",name:"Works on sim-bench",
+   what:"Personas, feedback and review on sim-bench with only its desk.yaml.",
+   reqs:"spec-002 R15",tests:"tests/test_generic.py",real:"planned: a sim-bench review shown on the desk",files:"examples/sim-bench.desk.yaml"},
+];
+
+const STEPS = [
+  {spec:"001",id:"001-W1",name:"Server, settings, navigator, switcher",reqs:"R1-R4",when:"done 2026-11-28 · e4b3210"},
+  {spec:"001",id:"001-W2",name:"Document viewer, live refresh",reqs:"R5-R6",when:"done 2026-11-28 · 57b6a27"},
+  {spec:"001",id:"001-W3",name:"Chat, approvals, stop",reqs:"R7-R11, R13 git",when:"done 2026-11-29 · fec4e96, 6c39505"},
+  {spec:"001",id:"G1",gate:true,name:"Stage 1 gate: a week of real use",need:"Start it and pick the project",when:"waiting"},
+  {spec:"003",id:"G3",gate:true,name:"You approve spec-003",when:"approved 2026-12-04"},
+  {spec:"003",id:"003-W1",name:"Ask and edit from the page",reqs:"R1-R9",when:"built 2026-12-04 · in code review, not committed"},
+  {spec:"001",id:"001-W4",name:"Saved sessions, resume",reqs:"R12",when:"~½ day"},
+  {spec:"001",id:"001-W5",name:"One-click actions",reqs:"R13",when:"~½ day"},
+  {spec:"001",id:"001-W6",name:"Layouts and roles",reqs:"R14",when:"~1 day"},
+  {spec:"001",id:"001-W7",name:"Second project, code review",reqs:"R15, DoD",when:"~1 day"},
+  {spec:"002",id:"G2",gate:true,name:"You approve spec-002",need:"Approve or change it",when:"waiting"},
+  {spec:"002",id:"002-W1",name:"Personas",reqs:"R1-R4",when:"~1 day"},
+  {spec:"002",id:"002-W2",name:"Feedback",reqs:"R5-R8",when:"~1 day"},
+  {spec:"002",id:"002-W3",name:"Code review, spec check",reqs:"R9-R14",when:"~1 day"},
+  {spec:"002",id:"002-W4",name:"Close-out on sim-bench",reqs:"R15",when:"~½ day"},
+];
+
+const WAVES = [
+  {name:"Wave 1 · ~1 day",note:"after the Stage 1 gate",agents:[["A","001-W4 sessions"],["B","001-W5 actions"],["C","001-W6 layouts, roles"]]},
+  {name:"Wave 2 · ~1 day",note:"after you approve spec-002",agents:[["A","002-W1 personas"],["B","002-W2 feedback"],["C","002-W3 review, spec check"]]},
+  {name:"Wave 3 · ~1 day",note:"needs the second project named",agents:[["A","001-W7 second project, review"],["B","002-W4 close-out on sim-bench"]]},
+];
+
+const ASKS = [
+  {t:"Telegram bot token + chat id",d:"So the phone approvals (1.9) can be tried for real. Or: drop the phone from the Stage 1 gate.",u:"unblocks 1.9"},
+  {t:"Start the week of use",d:"Use the desk on a real project for a week. Which project?",u:"unblocks Stage 2"},
+  {t:"Name the second test project",d:"Proves the desk is generic: works with only a desk.yaml.",u:"unblocks 2.4"},
+  {t:"Try Ask mode",d:"Built and checked with the real agent. Use it on sim-bench or product-desk: press Ask above a document, click, ask or edit.",u:"turns 4.1-4.2 green"},
+  {t:"Approve spec-002",d:"Personas, feedback, code review on the desk. Brief and spec are written.",u:"unblocks 3.1-3.5"},
+];
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pill = st => `<span class="pill st-${st}" title="${ST[st].tip}">${ST[st].label}</span>`;
+const needB = n => n ? `<span class="need" title="${esc(n)}">● needs you</span>` : "";
+const byId = Object.fromEntries(FEATURES.map(f => [f.id, f]));
+const stepStatus = s => {
+  if (s.gate) return "todo";
+  const fs = FEATURES.filter(f => f.step === s.id);
+  if (fs.every(f => f.st === "done")) return "done";
+  if (fs.every(f => f.st === "todo")) return "todo";
+  return fs.some(f => f.st === "todo" || f.st === "part") ? "part" : "done";
+};
+
+/* legend */
+$("#legend").innerHTML = Object.keys(ST).map(pill).join("") + `<span class="need">● needs you</span>`;
+
+/* ---------- overview ---------- */
+const count = (fs, st) => fs.filter(f => f.st === st).length;
+const doneN = count(FEATURES, "done");
+$("#tiles").innerHTML = [
+  [`${doneN} / ${FEATURES.length}`, "features done and tried for real"],
+  ["120", "automated tests pass (9 in a real browser)"],
+  [`${ASKS.length}`, "decisions waiting on you"],
+  ["~3 days", "coding left with parallel agents (~6-7 with one)"],
+].map(([b, s]) => `<div class="tile"><b>${b}</b><span>${s}</span></div>`).join("");
+
+$("#bars").innerHTML = STAGES.map(s => {
+  const fs = FEATURES.filter(f => f.stage === s.id);
+  const segs = ["done","built","part","todo"].map(st => {
+    const n = count(fs, st); if (!n) return "";
+    return `<i class="b-${st}" style="flex:${n}" title="${ST[st].label}: ${n}">${n}</i>`;
+  }).join("");
+  return `<div class="barrow"><div><b>${s.name}</b><div class="muted" style="font-size:13px">${s.spec} · ${fs.length} features</div></div><div class="bar">${segs}</div></div>`;
+}).join("");
+
+$("#asks").innerHTML = ASKS.map(a => `<div class="ask"><b>${esc(a.t)}</b><span>${esc(a.d)}</span><small>${esc(a.u)}</small></div>`).join("");
+
+/* ---------- product mock ---------- */
+document.querySelectorAll("#mock [data-f]").forEach(el => {
+  const f = byId[el.dataset.f]; if (!f) return;
+  el.style.setProperty("--mk", MK[f.st]);
+  if (f.st === "todo") el.classList.add("future");
+  const b = document.createElement("button");
+  b.className = "pin"; b.textContent = f.id; b.title = `${f.id} ${f.name}: ${ST[f.st].label}`;
+  b.addEventListener("click", ev => { ev.stopPropagation(); openFeature(f.id); });
+  el.appendChild(b);
+});
+document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("[data-view]").forEach(x => x.setAttribute("aria-pressed", x === b));
+  $("#mock").classList.toggle("mock-today", b.dataset.view === "today");
+}));
+$("#marks").addEventListener("click", e => {
+  const on = $("#mock").classList.toggle("showmarks");
+  e.currentTarget.setAttribute("aria-pressed", on);
+});
+
+/* ---------- diagram renderer (inline SVG) ---------- */
+const EDGE = {
+  web:{c:"var(--accent)",d:"",l:"HTTP / WebSocket"},
+  call:{c:"var(--muted)",d:"",l:"call inside the process"},
+  sub:{c:"var(--sub)",d:"",l:"subprocess"},
+  file:{c:"var(--file)",d:"3 3",l:"reads / writes files"},
+  net:{c:"var(--ext)",d:"8 5",l:"internet (leaves the PC)"},
+  plan:{c:"var(--todo)",d:"2 4",l:"planned"},
+};
+function drawDia(svg, spec) {
+  const NS = 'xmlns="http://www.w3.org/2000/svg"';
+  svg.setAttribute("viewBox", `0 0 ${spec.w} ${spec.h}`);
+  let defs = "<defs>" + Object.entries(EDGE).map(([k, e]) =>
+    `<marker id="m-${spec.key}-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="${e.c}"/></marker>`).join("") + "</defs>";
+  let out = defs;
+  (spec.groups || []).forEach(g => {
+    out += `<rect class="grp" x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}" rx="10"/><text class="gl" x="${g.x + 12}" y="${g.y + 18}">${esc(g.label)}</text>`;
+  });
+  const N = spec.nodes;
+  const side = (a, b) => {
+    const ax = a.x + a.w / 2, ay = a.y + a.h / 2, bx = b.x + b.w / 2, by = b.y + b.h / 2;
+    const dx = bx - ax, dy = by - ay;
+    if (Math.abs(dx) / (a.w + b.w) > Math.abs(dy) / (a.h + b.h))
+      return [[dx > 0 ? a.x + a.w : a.x, ay], [dx > 0 ? b.x : b.x + b.w, by]];
+    return [[ax, dy > 0 ? a.y + a.h : a.y], [bx, dy > 0 ? b.y : b.y + b.h]];
+  };
+  let labels = "";
+  spec.edges.forEach(([from, to, label, kind, both, pts]) => {
+    const e = EDGE[kind];
+    pts = pts || side(N[from], N[to]);
+    const m = `url(#m-${spec.key}-${kind})`;
+    out += `<path class="e" d="M${pts.map(q => q.join(",")).join("L")}" stroke="${e.c}" ${e.d ? `stroke-dasharray="${e.d}"` : ""} marker-end="${m}" ${both ? `marker-start="${m}"` : ""}/>`;
+    if (label) {
+      const i = Math.floor((pts.length - 1) / 2), [x1, y1] = pts[i], [x2, y2] = pts[i + 1];
+      const lx = (x1 + x2) / 2, ly = (y1 + y2) / 2, w = label.length * 6.6 + 8;
+      labels += `<rect class="elb" x="${lx - w / 2}" y="${ly - 9}" width="${w}" height="16" rx="3"/><text class="el" x="${lx}" y="${ly + 3}" text-anchor="middle">${esc(label)}</text>`;
+    }
+  });
+  Object.entries(N).forEach(([id, n]) => {
+    const k = n.kind || n.st;
+    out += `<g class="n k-${k}" data-node="${id}" tabindex="0" role="button" aria-label="${esc(n.t)}"><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="${k === "store" ? 12 : 6}"/>` +
+      `<text class="t" x="${n.x + 10}" y="${n.y + 21}">${esc(n.t)}</text>` +
+      (n.s ? `<text class="s" x="${n.x + 10}" y="${n.y + 39}">${esc(n.s)}</text>` : "") + `</g>`;
+  });
+  svg.innerHTML = out + labels;
+  svg.querySelectorAll("[data-node]").forEach(g => {
+    const pick = () => {
+      document.querySelectorAll(".dia .n.sel").forEach(x => x.classList.remove("sel"));
+      g.classList.add("sel"); openAsk(spec, g.dataset.node, N[g.dataset.node]);
+    };
+    g.addEventListener("click", pick);
+    g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+  });
+}
+const KLABEL = {ext:"outside service", store:"files", person:"you"};
+function openAsk(spec, id, n) {
+  const k = n.kind || n.st;
+  $("#askwhere").textContent = spec.where || "";
+  $("#askname").textContent = n.t + (n.s ? "  ·  " + n.s : "");
+  $("#askst").innerHTML = ST[k] ? pill(k) : `<span class="chip">${KLABEL[k] || k}</span>`;
+  const sub = spec.key === "sys" ? SYS_MAP[id] : undefined;
+  $("#askdrill").innerHTML = sub !== undefined ? `<button id="drill">Open lower-level design: ${esc(SUBS[sub].t)}</button>` : "";
+  if (sub !== undefined) $("#drill").onclick = () => showLower(sub);
+  $("#askpanel").hidden = false; $("#askpanel").dataset.ctx = `${spec.where} > ${n.t}${n.s ? " (" + n.s + ")" : ""}`;
+  $("#asktext").value = ""; $("#asknote").textContent = "Paste into Claude Code. In the desk prototype this goes straight to the chat.";
+  if (spec.key === "sys" && sub !== undefined) showLower(sub);
+}
+const box = (x, y, t, s, st, w = 180, h = 50) => ({x, y, t, s, st, w, h});
+const ext = (x, y, t, s, w = 170, h = 50) => ({x, y, t, s, kind:"ext", w, h});
+const store = (x, y, t, s, ...r) => { const [w = 180, h = 50] = r.filter(v => typeof v === "number"); return {x, y, t, s, kind:"store", w, h}; };
+const person = (x, y, t, s, w = 170, h = 50) => ({x, y, t, s, kind:"person", w, h});
+
+$("#chlegend").innerHTML = Object.values(EDGE).map(e =>
+  `<span><svg viewBox="0 0 34 10"><line x1="0" y1="5" x2="34" y2="5" stroke="${e.c}" stroke-width="2" ${e.d ? `stroke-dasharray="${e.d}"` : ""}/></svg>${e.l}</span>`).join("");
+
+drawDia($("#sysdia"), {key:"sys", where:"System design, level 1", w:1370, h:690,
+  groups:[{x:10,y:20,w:1140,h:660,label:"Your PC · one Python process (+ subprocesses)"},{x:250,y:520,w:880,h:145,label:"Planned (Stage 2, spec-002)"}],
+  nodes:{
+    you: person(20,60,"You, in the browser","desk page",180),
+    prefs: store(20,390,"Your prefs","~/.product_desk/",180),
+    app: box(250,60,"Desk server","app.py","done",190,380),
+    sess: box(480,60,"Agent session","agent_session.py","done",190),
+    broker: box(480,170,"Approvals","permissions.py","done",190),
+    docs: box(480,280,"Documents","documents.py","done",190),
+    nav: box(480,390,"Projects, navigator","projects, readers","done",190),
+    cli: box(710,60,"Claude Code CLI","cwd = project","done",190),
+    chan: box(710,170,"Phone channel","channels/telegram.py","built",190),
+    render: box(710,280,"Render command","no shell, OK'd once","done",190),
+    watch: box(710,390,"File watcher","watcher.py","done",190),
+    proj: store(940,280,"Project folder","desk.yaml, specs, code",190,160),
+    anth: ext(1180,60,"Anthropic","your subscription"),
+    tg: ext(1180,170,"Telegram Bot API","outbound only"),
+    phone: person(1180,280,"You, on the phone","Telegram app"),
+    p1: box(265,550,"Sessions","transcripts.py","todo",160,46),
+    p2: box(440,550,"Actions","actions.py","todo",160,46),
+    p3: box(615,550,"Layouts, roles","prefs + page","todo",160,46),
+    p4: box(790,550,"Personas","personas.py","todo",160,46),
+    p5: box(265,606,"Feedback","feedback.py","todo",160,46),
+    p6: box(440,606,"Review","review.py","todo",160,46),
+    p7: box(615,606,"Spec check","prd_check.py","todo",160,46),
+  },
+  edges:[
+    ["you","app","127.0.0.1","web",true,[[200,85],[250,85]]],
+    ["prefs","app","","file",true,[[200,415],[250,415]]],
+    ["app","sess","stream","call",true,[[440,85],[480,85]]],
+    ["broker","app","card","call",false,[[480,195],[440,195]]],
+    ["app","docs","","call",false,[[440,305],[480,305]]],
+    ["app","nav","","call",false,[[440,415],[480,415]]],
+    ["sess","cli","SDK","sub",true,[[670,85],[710,85]]],
+    ["cli","broker","may I?","call",false,[[740,110],[740,140],[640,140],[640,170]]],
+    ["broker","chan","","call",true,[[670,195],[710,195]]],
+    ["docs","render","","sub",false,[[670,305],[710,305]]],
+    ["render","proj","","file",false,[[900,305],[940,305]]],
+    ["watch","proj","polls","file",false,[[900,415],[940,415]]],
+    ["watch","app","changes","call",false,[[805,440],[805,475],[345,475],[345,440]]],
+    ["cli","anth","HTTPS","net",true,[[900,85],[1180,85]]],
+    ["chan","tg","long-poll","net",true,[[900,195],[1180,195]]],
+    ["tg","phone","","net",true,[[1265,220],[1265,280]]],
+  ]});
+
+/* ---------- subsystems ---------- */
+const SUBS = [
+  {t:"A. Local guard and server",f:["1.1"],d:"Every request is checked before it reaches the desk, so a web page in another tab can't drive it.",
+   dia:{w:900,h:110,nodes:{a:person(10,30,"Browser request","",150),b:box(190,30,"Address","127.0.0.1 only","done",150),c:box(370,30,"Host + Origin","must be local","done",150),d:box(550,30,"Socket token","per launch","done",150),e:box(730,30,"Route","page, API, socket","done",150)},
+        edges:[["a","b","","web"],["b","c","","call"],["c","d","","call"],["d","e","","call"]]}},
+  {t:"B. Projects, settings and navigator",f:["1.2","1.3","1.4"],d:"desk.yaml says what the navigator shows; nothing project-specific lives in the code.",
+   dia:{w:900,h:110,nodes:{a:store(10,30,"desk.yaml","per project","done",150),b:box(190,30,"Settings check","config.py","done",150),c:box(370,30,"Four readers","tables, tasks…","done",150),d:box(550,30,"Navigator","navigator.py","done",150),e:box(730,30,"Switcher","+ waiting badge","part",150)},
+        edges:[["a","b","","file"],["b","c","","call"],["c","d","","call"],["d","e","","call"]]}},
+  {t:"C. Documents and live refresh",f:["1.5","1.6"],d:"Markdown is rendered with the project's own command (asked once), shown in a sandbox; changes on disk are pushed to the page.",
+   dia:{w:900,h:200,nodes:{a:store(10,30,"spec.md","project file","done",150),b:box(190,30,"Stale?","newer than .html","done",150),c:box(370,30,"Render","OK'd once, no shell","done",150),d:box(550,30,"Sandboxed frame","page","done",150),
+        w:box(190,130,"File watcher","polls ~1 s","done",150),x:box(370,130,"Who changed it?","agent / turn / outside","done",170),y:box(570,130,"Socket push","refresh + flag","done",150)},
+        edges:[["a","b","","file"],["b","c","","sub"],["c","d","","web"],["w","x","","call"],["x","y","","call"],["y","d","","web"]]}},
+  {t:"D. Agent chat",f:["1.7","1.10","1.11"],d:"One Claude Code agent per project, running in that folder with its rules; your subscription pays.",
+   dia:{w:900,h:110,nodes:{a:person(10,30,"Your prompt","",140),b:box(180,30,"Agent session","per project","done",150),c:box(360,30,"Claude Code","cwd = project","done",150),d:ext(540,30,"Anthropic","subscription",140),e:box(720,30,"Stream to page","text, tools, cost","done",160)},
+        edges:[["a","b","","web"],["b","c","SDK","sub",true],["c","d","","net",true],["b","e","","web"]]}},
+  {t:"E. Approvals (page and phone)",f:["1.8","1.9","1.12"],d:"Before a tool runs, the desk asks you on the page and on the phone; the first answer wins; no answer in 10 minutes = Deny.",
+   dia:{w:900,h:200,nodes:{a:box(10,75,"Claude Code","wants a tool","done",150),g:box(190,75,"git guard","commit, push… ask","done",150),b:box(370,75,"Approvals","first answer wins","done",150),c:person(570,20,"Page card","Approve / Deny",150),d:box(570,130,"Telegram","buttons","built",150),e:box(750,75,"Allow / Deny","back to agent","done",140)},
+        edges:[["a","g","","call"],["g","b","","call"],["b","c","","web",true],["b","d","","net",true],["c","e","","call"],["d","e","","call"]]}},
+  {t:"F. Sessions, actions, layouts (Stage 2)",f:["2.1","2.2","2.3"],d:"Continue old chats; one-click buttons from desk.yaml; your own layout and role.",
+   dia:{w:900,h:110,nodes:{a:box(10,30,"Session index","id, title, date","todo",160),b:box(200,30,"SDK resume","continue","todo",150),c:store(380,30,"desk.yaml actions","label, prompt","todo",160),d:box(570,30,"Action button","ask once","todo",140),e:box(740,30,"Layout + role","prefs.json","todo",150)},
+        edges:[["a","b","","plan"],["c","d","","plan"]]}},
+  {t:"G. Personas, feedback, review (spec-002)",f:["3.1","3.2","3.3","3.4"],d:"Ask a role for an opinion; Like / Dislike / Question saved per spec; review findings decided on the desk.",
+   dia:{w:900,h:200,nodes:{a:box(10,30,"Ask persona","architect, CEO…","todo",150),b:box(190,30,"Agent session","subagent","todo",150),c:box(370,30,"Answer in chat","tagged","todo",150),
+        d:box(10,130,"Like / Dislike / ?","on a section","todo",150),e:store(190,130,"feedback.md","per spec","todo",150),f:box(370,130,"Review","findings table","todo",150),g:box(550,130,"Implemented gate","no open High","todo",160)},
+        edges:[["a","b","","plan"],["b","c","","plan"],["d","e","","plan"],["f","g","","plan"]]}},
+];
+const SYS_MAP = {you:0, app:0, prefs:1, nav:1, docs:2, render:2, watch:2, proj:2, sess:3, cli:3, anth:3,
+  broker:4, chan:4, tg:4, phone:4, p1:5, p2:5, p3:5, p4:6, p5:6, p6:6, p7:6};
+function subCard(s, i, idp) {
+  const fs = s.f.map(id => byId[id]);
+  return `<div class="card sub"><div class="subhead"><h3>${esc(s.t)}</h3><div class="facts">${fs.map(f => `<span class="pill st-${f.st}" title="${esc(f.name)}">${f.id}</span>`).join("")}</div></div>
+    <p class="muted">${esc(s.d)}</p><svg class="dia" id="${idp}${i}" role="img" aria-label="${esc(s.t)} diagram"></svg></div>`;
+}
+function showLower(i) {
+  const s = SUBS[i];
+  $("#lower").innerHTML = `<div style="display:grid;gap:8px"><span class="crumb">Level 2 · ${esc(s.t)} · click any box</span>${subCard(s, i, "low")}</div>`;
+  drawDia(document.getElementById("low" + i), {key:"low" + i, where:"Lower-level design, " + s.t, ...s.dia});
+  $("#lower").scrollIntoView({block:"nearest", behavior:"smooth"});
+}
+$("#subs").innerHTML = SUBS.map((s, i) => subCard(s, i, "sub")).join("");
+SUBS.forEach((s, i) => drawDia(document.getElementById("sub" + i), {key:"s" + i, where:"Lower-level design, " + s.t, ...s.dia}));
+$("#askclose").onclick = () => { $("#askpanel").hidden = true; document.querySelectorAll(".dia .n.sel").forEach(x => x.classList.remove("sel")); };
+document.querySelectorAll("#askpanel [data-mode]").forEach(b => b.onclick = async () => {
+  const q = $("#asktext").value.trim();
+  const ctx = $("#askpanel").dataset.ctx;
+  const text = b.dataset.mode === "ask"
+    ? `Question about "${ctx}" in docs/roadmap.html (product-desk): ${q || "explain this part: what it does, how it talks to the others, what is left."}`
+    : `Edit request for "${ctx}" in docs/roadmap.html (product-desk): ${q || "[describe the change]"}. Change the spec first if the design changes.`;
+  try { await navigator.clipboard.writeText(text); $("#asknote").textContent = "Copied. Paste it into Claude Code."; }
+  catch (e) { $("#asktext").value = text; $("#asktext").select(); $("#asknote").textContent = "Copy blocked by the browser: the text is selected above, press Ctrl+C."; }
+});
+
+/* ---------- roadmap ---------- */
+const lane = (spec, title) => `<div class="lane"><h3>${title}</h3><div class="rail">${STEPS.filter(s => s.spec === spec).map(s => {
+  const st = stepStatus(s), fs = FEATURES.filter(f => f.step === s.id);
+  return `<div class="step ${s.gate ? "gate" : ""}" style="--mk:${s.gate ? "var(--need)" : MK[st]}">
+    <span class="sid">${s.gate ? "gate" : s.id}</span><b>${esc(s.name)}</b>
+    <div class="row">${s.gate ? needB(s.need) : pill(st)}${s.reqs ? `<span class="chip">${s.reqs}</span>` : ""}</div>
+    ${fs.length ? `<div class="row">${fs.map(f => `<span class="pill st-${f.st}" title="${esc(f.name)}">${f.id}</span>${needB(f.need)}`).join("")}</div>` : ""}
+    <span class="muted" style="font-size:13px">${s.gate ? esc(s.need) : esc(s.when)}</span></div>`;
+}).join("")}</div></div>`;
+$("#lanes").innerHTML = lane("001", "spec-001 · Desk core") + lane("003", "spec-003 · Ask and edit from the page (built)") + lane("002", "spec-002 · Personas, feedback, review");
+$("#waves").innerHTML = WAVES.map(w => `<div class="wave"><b style="font-family:var(--display)">${w.name}</b><span class="need" style="justify-self:start">● ${esc(w.note)}</span>
+  ${w.agents.map(([a, t]) => `<div class="agent"><span class="chip">Agent ${a}</span><span>${esc(t)}</span></div>`).join("")}
+  <span class="muted" style="font-size:13px">then: merge, full test suite</span></div>`).join("");
+document.querySelectorAll("[data-plan]").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("[data-plan]").forEach(x => x.setAttribute("aria-pressed", x === b));
+  const par = b.dataset.plan === "par";
+  $("#lanes").hidden = par; $("#par").hidden = !par;
+}));
+
+/* ---------- work breakdown ---------- */
+$("#wbsbody").innerHTML = STAGES.map(s => {
+  const fs = FEATURES.filter(f => f.stage === s.id);
+  return `<div class="card" style="display:grid;gap:10px"><div class="subhead"><h3 style="font-size:17px">${esc(s.name)}</h3><span class="chip">${s.spec}</span></div>
+  <p class="muted" style="font-size:14px">Gate: ${esc(s.gate)}</p><div>${fs.map(f => `
+  <details class="f" id="f-${f.id}" style="--mk:${MK[f.st]}"><summary><span class="id">${f.id}</span><span class="nm">${esc(f.name)}</span>
+    <span class="rt">${pill(f.st)}${needB(f.need)}<span class="chip">${f.step}</span></span></summary>
+    <div class="body"><p>${esc(f.what)}</p><dl>
+      <dt>Requirements</dt><dd>${esc(f.reqs)}</dd>
+      <dt>Automated tests</dt><dd><code>${esc(f.tests)}</code></dd>
+      <dt>Tried for real</dt><dd>${esc(f.real)}</dd>
+      <dt>Files</dt><dd><code>${esc(f.files)}</code></dd>
+      ${f.need ? `<dt style="color:var(--need)">Needs you</dt><dd>${esc(f.need)}</dd>` : ""}
+    </dl></div></details>`).join("")}</div></div>`;
+}).join("");
+
+/* ---------- tabs with deep links ---------- */
+const TABS = [...document.querySelectorAll("[data-tab]")].map(b => b.dataset.tab);
+function show(tab) {
+  if (!TABS.includes(tab)) tab = "overview";
+  document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === tab));
+  document.querySelectorAll("section.tab").forEach(s => s.hidden = s.id !== tab);
+}
+function openFeature(id) {
+  history.replaceState(null, "", "#wbs"); show("wbs");
+  const d = document.getElementById("f-" + id); if (!d) return;
+  d.open = true; d.scrollIntoView({block:"center", behavior:"smooth"});
+  d.classList.remove("flash"); void d.offsetWidth; d.classList.add("flash");
+}
+document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => {
+  history.replaceState(null, "", "#" + b.dataset.tab); show(b.dataset.tab); window.scrollTo(0, 0);
+}));
+window.addEventListener("hashchange", () => show(location.hash.slice(1)));
+show(location.hash.slice(1));
+</script>
+</body>
+</html>

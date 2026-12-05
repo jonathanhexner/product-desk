@@ -266,43 +266,371 @@
 <li><a href="#product-desk--roadmap"
 id="toc-product-desk--roadmap">product-desk — Roadmap</a>
 <ul>
-<li><a href="#stages" id="toc-stages">Stages</a></li>
+<li><a href="#colour-key" id="toc-colour-key">Colour key</a></li>
+<li><a href="#work-breakdown-one-box--one-feature"
+id="toc-work-breakdown-one-box--one-feature">Work breakdown (one box =
+one feature)</a></li>
+<li><a href="#feature-list" id="toc-feature-list">Feature list</a></li>
+<li><a href="#speed-up-with-parallel-agents"
+id="toc-speed-up-with-parallel-agents">Speed-up with parallel
+agents</a></li>
 <li><a href="#specs" id="toc-specs">Specs</a></li>
 <li><a href="#decisions" id="toc-decisions">Decisions</a></li>
-<li><a href="#open-questions" id="toc-open-questions">Open
-questions</a></li>
+<li><a href="#open-questions-owner" id="toc-open-questions-owner">Open
+questions (owner)</a></li>
 </ul></li>
 </ul>
 </nav>
 <h1 id="product-desk--roadmap">product-desk — Roadmap</h1>
 <p>The one roadmap for this repo. Every spec gets a row in the Specs
-table; stage and decision changes are recorded here.</p>
-<h2 id="stages">Stages</h2>
+table; stage and decision changes are recorded here. <strong>Status as
+of 2026-12-04.</strong> Interactive version with product mock, system
+design, subsystems and roadmap: <a
+href="docs/roadmap.html">docs/roadmap.html</a>.</p>
+<h2 id="colour-key">Colour key</h2>
 <table>
 <thead>
 <tr>
-<th>Stage</th>
-<th>What</th>
-<th>Gate</th>
-<th>Status (2026-11-27)</th>
+<th>Colour</th>
+<th>Means</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>1 — Thin desk</td>
-<td>spec-001 W1-W3: server, config, readers, project switcher; document
-pane + watcher; chat with approvals and stop</td>
-<td>the owner uses it for a week on a real project</td>
-<td>In progress: W1-W3 built 2026-11-28; Telegram real check pending,
-then the week of use</td>
+<td>🟩 Done</td>
+<td>built, automated tests pass, and tried for real on a real
+project</td>
 </tr>
 <tr>
-<td>2 — Full desk</td>
-<td>spec-001 W4-W7: sessions, actions, layouts and roles, second
-project, close-out</td>
-<td>two projects work with only a <code>desk.yaml</code> each; REVIEW.md
-with no High finding</td>
-<td>Not started</td>
+<td>🟦 Built</td>
+<td>built and automated tests pass, not yet tried for real</td>
+</tr>
+<tr>
+<td>🟨 Partly</td>
+<td>some of it built (the row says which part)</td>
+</tr>
+<tr>
+<td>⬜ To do</td>
+<td>not started</td>
+</tr>
+<tr>
+<td>🟥 Waiting on owner</td>
+<td>can't move until the owner decides or supplies something</td>
+</tr>
+</tbody>
+</table>
+<h2 id="work-breakdown-one-box--one-feature">Work breakdown (one box =
+one feature)</h2>
+<pre class="mermaid"><code>flowchart LR
+  D[product-desk]
+  D --&gt; S1[Stage 1: thin desk]
+  D --&gt; S2[Stage 2: full desk]
+  D --&gt; P2[spec-002: personas, feedback, review]
+
+  S1 --&gt; A1[1.1 Start safely on this PC]
+  S1 --&gt; A2[1.2 Project settings file]
+  S1 --&gt; A3[1.3 Navigator lists]
+  S1 --&gt; A4[1.4 Project switcher]
+  S1 --&gt; A5[1.5 Document viewer]
+  S1 --&gt; A6[1.6 Live refresh on file change]
+  S1 --&gt; A7[1.7 Chat with the agent]
+  S1 --&gt; A8[1.8 Approve / Deny on the page]
+  S1 --&gt; A9[1.9 Approve / Deny on the phone]
+  S1 --&gt; A10[1.10 Stop button]
+  S1 --&gt; A11[1.11 Plain errors, subscription sign-in]
+  S1 --&gt; A12[1.12 Week of real use]
+
+  S2 --&gt; B1[2.1 Saved sessions, resume]
+  S2 --&gt; B2[2.2 One-click actions]
+  S2 --&gt; B3[2.3 Layouts and roles]
+  S2 --&gt; B4[2.4 Second project works]
+  S2 --&gt; B5[2.5 Code review of spec-001]
+
+  P2 --&gt; C0[3.0 Owner approves spec-002]
+  P2 --&gt; C1[3.1 Ask a persona]
+  P2 --&gt; C2[3.2 Like / Dislike / Question]
+  P2 --&gt; C3[3.3 Code review on the desk]
+  P2 --&gt; C4[3.4 Spec format check]
+  P2 --&gt; C5[3.5 Works on sim-bench]
+
+  classDef done fill:#CDEFD3,stroke:#3E8A4B,color:#000
+  classDef built fill:#D6E8FA,stroke:#2E6DB4,color:#000
+  classDef part fill:#FFF1C2,stroke:#C98A1B,color:#000
+  classDef todo fill:#EEEEEE,stroke:#888,color:#000
+  classDef owner fill:#F9D3D3,stroke:#B33,color:#000
+  class A1,A2,A3,A5,A6,A7,A8,A10,A11 done
+  class A4,B2 part
+  class A9,A12,B4,C0 owner
+  class B1,B3,B5,C1,C2,C3,C4,C5 todo
+  class D,S1,S2,P2 todo</code></pre>
+<h2 id="feature-list">Feature list</h2>
+<h3
+id="stage-1--thin-desk-spec-001-w1-w3--gate-the-owner-uses-it-for-a-week-on-a-real-project">Stage
+1 — thin desk (spec-001 W1-W3) · gate: the owner uses it for a week on a
+real project</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Feature (what you get)</th>
+<th>State</th>
+<th>Automated tests</th>
+<th>Tried for real</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1.1</td>
+<td>One command starts the desk; only this PC's browser can use it</td>
+<td>🟩 Done</td>
+<td>yes</td>
+<td>yes: sim-bench, foreign page refused</td>
+</tr>
+<tr>
+<td>1.2</td>
+<td>Per-project settings file (<code>.desk/desk.yaml</code>), plain
+error when wrong</td>
+<td>🟩 Done</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>1.3</td>
+<td>Navigator: specs, open tasks, tables listed on the left</td>
+<td>🟩 Done</td>
+<td>yes</td>
+<td>yes: 113 sim-bench specs</td>
+</tr>
+<tr>
+<td>1.4</td>
+<td>Project switcher; badge when another project waits for an
+approval</td>
+<td>🟨 Partly: switching tried for real; the badge only with a fake
+agent</td>
+<td>yes</td>
+<td>switching yes, badge no</td>
+</tr>
+<tr>
+<td>1.5</td>
+<td>Document viewer: HTML as is, Markdown rendered, diagrams drawn</td>
+<td>🟩 Done</td>
+<td>yes, also in a browser</td>
+<td>yes: sim-bench spec 115</td>
+</tr>
+<tr>
+<td>1.6</td>
+<td>Open document and navigator refresh within 3 s; outside edits
+flagged</td>
+<td>🟩 Done</td>
+<td>yes, also in a browser</td>
+<td>yes: 0.33 s</td>
+</tr>
+<tr>
+<td>1.7</td>
+<td>Chat with the Claude Code agent inside the project, streamed, with
+cost per turn</td>
+<td>🟩 Done</td>
+<td>yes, also in a browser</td>
+<td>yes: two projects, two answers</td>
+</tr>
+<tr>
+<td>1.8</td>
+<td>Approve / Deny cards on the page, questions and plans too; git
+commit / push always asks</td>
+<td>🟩 Done</td>
+<td>yes, also in a browser</td>
+<td>yes: scratch project</td>
+</tr>
+<tr>
+<td>1.9</td>
+<td>Approve / Deny from the phone (Telegram)</td>
+<td>🟥 Built, waiting on owner: needs a bot token and chat id</td>
+<td>yes (fake Telegram)</td>
+<td><strong>no</strong></td>
+</tr>
+<tr>
+<td>1.10</td>
+<td>Stop button cuts a running answer cleanly</td>
+<td>🟩 Done</td>
+<td>yes, also in a browser</td>
+<td>yes: stopped at 2.2 s</td>
+</tr>
+<tr>
+<td>1.11</td>
+<td>Plain error messages with Retry; uses your subscription, not the API
+key</td>
+<td>🟩 Done</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>1.12</td>
+<td><strong>Gate:</strong> a week of real use</td>
+<td>🟥 Waiting on owner: not started, project not chosen</td>
+<td>–</td>
+<td>–</td>
+</tr>
+</tbody>
+</table>
+<h3
+id="stage-2--full-desk-spec-001-w4-w7--gate-two-projects-work-with-only-a-deskyaml-each-review-with-no-high-finding">Stage
+2 — full desk (spec-001 W4-W7) · gate: two projects work with only a
+<code>desk.yaml</code> each; review with no High finding</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Feature</th>
+<th>State</th>
+<th>Size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2.1</td>
+<td>Session list per project; continue an old session after a
+restart</td>
+<td>⬜ To do (W4)</td>
+<td>~½ day</td>
+</tr>
+<tr>
+<td>2.2</td>
+<td>One-click action buttons from <code>desk.yaml</code></td>
+<td>🟨 Partly: the git-always-asks guard is done (1.8); the buttons are
+to do (W5)</td>
+<td>~½ day</td>
+</tr>
+<tr>
+<td>2.3</td>
+<td>Layouts and roles: show / hide panes, pick a role, briefs open at
+that role's tab</td>
+<td>⬜ To do (W6)</td>
+<td>~1 day</td>
+</tr>
+<tr>
+<td>2.4</td>
+<td>A second project works with only its <code>desk.yaml</code></td>
+<td>🟥 Waiting on owner: which project? (W7)</td>
+<td>~½ day</td>
+</tr>
+<tr>
+<td>2.5</td>
+<td><code>/code-review</code> of spec-001 → REVIEW.md, close-out</td>
+<td>⬜ To do (W7)</td>
+<td>~½ day</td>
+</tr>
+</tbody>
+</table>
+<h3
+id="spec-002--personas-feedback-code-review-on-the-desk--needs-stage-1-done">spec-002
+— personas, feedback, code review on the desk · needs Stage 1 done</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Feature</th>
+<th>State</th>
+<th>Size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3.0</td>
+<td>Owner approves the spec (brief is written; trial settings
+agreed)</td>
+<td>🟥 Waiting on owner</td>
+<td>–</td>
+</tr>
+<tr>
+<td>3.1</td>
+<td>"Ask the architect / CEO / ..." on any document or section; "Ask
+all" with a $1 cap</td>
+<td>⬜ To do. The five persona files already work from the CLI</td>
+<td>~1 day</td>
+</tr>
+<tr>
+<td>3.2</td>
+<td>Like / Dislike / Question on every section, saved to
+<code>feedback.md</code></td>
+<td>⬜ To do</td>
+<td>~1 day</td>
+</tr>
+<tr>
+<td>3.3</td>
+<td>Code review button; findings table with Accept / Waive / Fix; High
+finding blocks "Implemented"</td>
+<td>⬜ To do. Checklist and <code>/code-review</code> already exist in
+the repo</td>
+<td>~1 day</td>
+</tr>
+<tr>
+<td>3.4</td>
+<td>Navigator flags a spec missing any of its eight sections</td>
+<td>⬜ To do</td>
+<td>(in 3.3)</td>
+</tr>
+<tr>
+<td>3.5</td>
+<td>Same on sim-bench with only its <code>desk.yaml</code></td>
+<td>⬜ To do</td>
+<td>~½ day</td>
+</tr>
+</tbody>
+</table>
+<h2 id="speed-up-with-parallel-agents">Speed-up with parallel
+agents</h2>
+<p>Each work package below touches mostly different files, so separate
+agents in separate git worktrees (copies of the repo) can build them at
+the same time. The shared files (<code>app.py</code>,
+<code>desk.js</code>, <code>index.html</code>) are merged by one agent
+at the end.</p>
+<pre class="mermaid"><code>flowchart TB
+  O1[Owner: approve spec-002, name 2nd project, Telegram token]:::owner
+  subgraph Wave1[Wave 1: in parallel, ~1 day]
+    W4[Agent A: 2.1 sessions]
+    W5[Agent B: 2.2 actions]
+    W6[Agent C: 2.3 layouts, roles]
+  end
+  subgraph Wave2[Wave 2: in parallel, ~1 day]
+    X1[Agent A: 3.1 personas]
+    X2[Agent B: 3.2 feedback]
+    X3[Agent C: 3.3 + 3.4 review]
+  end
+  M1[Merge + full tests]
+  M2[Merge + full tests]
+  R[2.4 + 3.5 second project, sim-bench; 2.5 code review]
+  O1 --&gt; Wave1 --&gt; M1 --&gt; Wave2 --&gt; M2 --&gt; R
+  classDef owner fill:#F9D3D3,stroke:#B33,color:#000</code></pre>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>One agent, in order</th>
+<th>Parallel agents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Code time, Stage 2 + spec-002</td>
+<td>~6-7 working days (estimate); W1-W3 were estimated at 4 days and
+took 1</td>
+<td>~3 days</td>
+</tr>
+<tr>
+<td>Token cost</td>
+<td>1×</td>
+<td>~1.3× (merges, re-runs, each agent re-reads the code)</td>
+</tr>
+<tr>
+<td>Risk</td>
+<td>low</td>
+<td>merge conflicts in the shared page files</td>
+</tr>
+<tr>
+<td>What it can't speed up</td>
+<td>the week of real use, the Telegram token, spec-002 approval, your
+reviews</td>
+<td>same</td>
 </tr>
 </tbody>
 </table>
@@ -314,36 +642,48 @@ with no High finding</td>
 <th>Title</th>
 <th>Stage</th>
 <th>Status</th>
-<th>Progress &amp; evidence</th>
+<th>Links</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><a href="specs/001-desk-core/spec.html">001</a></td>
-<td>Desk core: product development for any project from a local web page
-(navigator, documents, chat with the Claude Code agent via the Agent
-SDK, approvals; later sessions, actions, layouts, roles)</td>
+<td>Desk core: navigator, documents, chat with the agent, approvals;
+later sessions, actions, layouts, roles</td>
 <td>1, then 2</td>
-<td>In Progress (approved 2026-11-28); W1-W3 built, 120 tests green (9
-in a browser)</td>
+<td>In Progress: Stage 1 built (120 tests green, 9 in a browser, re-run
+2026-12-04); Stage 2 not started</td>
 <td><a href="specs/001-desk-core/brief.html">brief</a> · <a
 href="specs/001-desk-core/tasks.html">tasks</a> · <a
 href="specs/001-desk-core/updates.html">updates</a></td>
 </tr>
 <tr>
 <td><a href="specs/002-personas-feedback-review/spec.html">002</a></td>
-<td>Personas, feedback and code review: ask a role (CEO, eng lead,
-architect, app or product designer) for an opinion; Like / Dislike /
-Question on any section into feedback.md; Code review action with
-sim-bench's standard</td>
+<td>Personas, feedback and code review on the desk</td>
 <td>2</td>
-<td>Draft 2026-11-28, awaiting owner approval; brief not written</td>
-<td><a href="specs/002-personas-feedback-review/tasks.html">tasks</a> ·
-<a
+<td>Draft, awaiting owner approval</td>
+<td><a href="specs/002-personas-feedback-review/brief.html">brief</a> ·
+<a href="specs/002-personas-feedback-review/tasks.html">tasks</a> · <a
 href="specs/002-personas-feedback-review/updates.html">updates</a></td>
+</tr>
+<tr>
+<td><a href="specs/003-ask-from-page/spec.html">003</a></td>
+<td>Ask and edit from the page: Ask mode in the document pane; click any
+element, ask the agent or ask for an edit (Approve / Deny, live
+refresh)</td>
+<td>1 add-on</td>
+<td>Code Review: approved and built 2026-12-04; 137 tests pass; real
+agent checks done; <a
+href="specs/003-ask-from-page/REVIEW.md">REVIEW</a> 0 High; waiting for
+your own try</td>
+<td><a href="specs/003-ask-from-page/brief.html">brief</a> · <a
+href="specs/003-ask-from-page/tasks.html">tasks</a> · <a
+href="specs/003-ask-from-page/updates.html">updates</a></td>
 </tr>
 </tbody>
 </table>
+<p><strong>Code:</strong> branch <code>spec/001-w1</code>, 5 commits,
+last on 2026-11-29; not merged to <code>main</code>; no remote.</p>
 <h2 id="decisions">Decisions</h2>
 <ul>
 <li>2026-11-27: generic tool in its own repo
@@ -351,11 +691,38 @@ href="specs/002-personas-feedback-review/updates.html">updates</a></td>
 adopts it later with one <code>.desk/desk.yaml</code>.</li>
 <li>2026-11-27: local only, no GitHub remote until the owner says
 (public or private still open).</li>
+<li>2026-11-28: agent turns use the subscription login; the desk strips
+<code>ANTHROPIC_API_KEY</code> from the agent's environment.</li>
+<li>2026-11-28: browser tests (Playwright) pulled forward from W6 into
+W3.</li>
+<li>2026-11-28: spec-002 trial settings: feedback.md in git; personas
+read the whole repo, read-only; Ask all capped at $1.00 per click.</li>
 </ul>
-<h2 id="open-questions">Open questions</h2>
-<p>Whether the CEO role hides the chat; the second test project; default
-actions; public vs private repo. Tracked in <a
-href="specs/001-desk-core/spec.md">spec-001</a>.</p>
-</div>
+<h2 id="open-questions-owner">Open questions (owner)</h2>
+<ol type="1">
+<li>Telegram bot token and chat id, or drop the phone check from the
+Stage 1 gate (1.9).</li>
+<li>Start the week of use, and on which project (1.12).</li>
+<li>The second test project (2.4).</li>
+<li>Approve spec-002 (3.0). 4a. Try spec-003 (Ask mode) on a real
+project; to see <code>docs/roadmap.html</code> or briefs in the
+navigator, a project needs a <code>.desk/desk.yaml</code> entry for
+them.</li>
+<li>Merge <code>spec/001-w1</code> into <code>main</code>? Public or
+private repo, if ever pushed.</li>
+<li>Whether the CEO role hides the chat; default actions (tracked in <a
+href="specs/001-desk-core/spec.md">spec-001</a>).</li>
+</ol>
+</div><script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>
+document.querySelectorAll("pre.mermaid").forEach(function (pre) {
+  var div = document.createElement("div");
+  div.className = "mermaid";
+  div.textContent = pre.textContent;
+  pre.replaceWith(div);
+});
+mermaid.initialize({startOnLoad: false, securityLevel: "loose"});
+mermaid.run({querySelector: "div.mermaid"});
+</script>
 </body>
 </html>
