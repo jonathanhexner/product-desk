@@ -517,16 +517,19 @@ real: session <code>init</code> reports <code>apiKeySource</code> =
 </tr>
 <tr>
 <td>R12</td>
-<td>○</td>
+<td>●</td>
 <td>Sessions are listed per project (an index: id, title, date; the SDK
 keeps the transcripts); after a restart the owner can list, open and
 continue one through the SDK's <code>resume</code></td>
 <td><code>tests/test_transcripts.py::test_resume_after_restart</code>;
-real: restart the desk, continue a session</td>
+Playwright
+<code>tests/e2e/test_sessions_e2e.py::test_continue_a_saved_session</code>;
+real: restart the desk, continue a session (2026-12-18: the agent
+recalled a code word after a close and <code>resume</code>)</td>
 </tr>
 <tr>
 <td>R13</td>
-<td>◐</td>
+<td>●</td>
 <td>One-click actions come from <code>desk.yaml</code>
 (<code>label</code>, <code>prompt</code> with <code>{input}</code>); an
 action with <code>needs_approval</code> asks once on the page before its
@@ -575,15 +578,15 @@ before W4-W7 start.</p>
   C1 --&gt; S2[&quot;&lt;b&gt;● W2 Document pane + file watcher&lt;/b&gt;&lt;br/&gt;&lt;i&gt;product_desk/documents.py, watcher.py; static/index.html&lt;/i&gt;&quot;] --&gt; C2{{&quot;check R5 R6&quot;}}
   C2 --&gt; S3[&quot;&lt;b&gt;◐ W3 Chat, approvals (page + Telegram), stop&lt;/b&gt;&lt;br/&gt;&lt;i&gt;product_desk/agent_session.py, permissions.py, channels/base.py, channels/telegram.py; static/desk.js; claude-agent-sdk&lt;/i&gt;&quot;] --&gt; C3{{&quot;check R7 R8 R9 R10 R11&quot;}}
   C3 --&gt; G1{{&quot;Stage 1 gate: owner uses the thin desk for a week&quot;}}
-  G1 --&gt; S4[&quot;&lt;b&gt;○ W4 Sessions&lt;/b&gt;&lt;br/&gt;&lt;i&gt;product_desk/transcripts.py&lt;/i&gt;&quot;] --&gt; C4{{&quot;check R12&quot;}}
-  C4 --&gt; S5[&quot;&lt;b&gt;○ W5 Actions&lt;/b&gt;&lt;br/&gt;&lt;i&gt;product_desk/actions.py&lt;/i&gt;&quot;] --&gt; C5{{&quot;check R13&quot;}}
+  G1 --&gt; S4[&quot;&lt;b&gt;● W4 Sessions&lt;/b&gt;&lt;br/&gt;&lt;i&gt;product_desk/transcripts.py, sessions_api.py; static/sessions.js&lt;/i&gt;&quot;] --&gt; C4{{&quot;check R12&quot;}}
+  C4 --&gt; S5[&quot;&lt;b&gt;● W5 Actions&lt;/b&gt;&lt;br/&gt;&lt;i&gt;product_desk/actions.py&lt;/i&gt;&quot;] --&gt; C5{{&quot;check R13&quot;}}
   C5 --&gt; S6[&quot;&lt;b&gt;● W6 Layouts and roles&lt;/b&gt;&lt;br/&gt;&lt;i&gt;prefs.py, layout.py, app.py; static/layout.js, layout.css&lt;/i&gt;&quot;] --&gt; C6{{&quot;check R14&quot;}}
   C6 --&gt; S7[&quot;&lt;b&gt;○ W7 Second project + close-out&lt;/b&gt;&lt;br/&gt;&lt;i&gt;examples/*.desk.yaml, Playwright e2e, /code-review&lt;/i&gt;&quot;] --&gt; C7{{&quot;check R15&quot;}}
   classDef todo fill:#FFFFFF,stroke:#A89F92,stroke-width:1px,stroke-dasharray:5 4,color:#4A4239
   classDef check fill:#F7F4EE,stroke:#A89F92,color:#1B1714
   classDef done fill:#E3F3E5,stroke:#3E8A4B,color:#1B1714
-  class S1,S2 done
-  class S3,S4,S5,S6,S7 todo
+  class S1,S2,S4,S5,S6 done
+  class S3,S5,S6,S7 todo
   class C1,C2,C3,C4,C5,C6,C7,G1 check</code></pre>
 <h2 id="3a-architecture">3a. Architecture</h2>
 <p>One Python process on the owner's PC. Arrows are calls or messages;
@@ -1087,9 +1090,30 @@ port); obeys only the configured chat id</td>
 <td>Index of sessions per project (id, title, date) in
 <code>~/.product_desk/sessions/&lt;project&gt;.json</code>; transcripts
 stay with the SDK</td>
-<td><code>add</code>, <code>sessions</code></td>
+<td><code>add</code>, <code>sessions</code>, <code>get</code>;
+<code>past_messages</code></td>
 <td><code>root</code></td>
-<td>○</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>product_desk/sessions_api.py</code></td>
+<td>—</td>
+<td>Routes: <code>GET /api/sessions</code>,
+<code>POST /api/projects/{pid}/sessions/{sid}/resume</code>,
+<code>POST /api/projects/{pid}/sessions/new</code>; <code>indexed</code>
+makes every agent session record itself</td>
+<td><code>sessions_router</code>, <code>indexed</code></td>
+<td>—</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>product_desk/static/sessions.js</code></td>
+<td>—</td>
+<td>Session picker above the chat: lists the project's sessions,
+continues the picked one, or starts a new one</td>
+<td>—</td>
+<td>—</td>
+<td>●</td>
 </tr>
 <tr>
 <td><code>product_desk/actions.py</code></td>
@@ -1098,7 +1122,7 @@ stay with the SDK</td>
 to the project's agent</td>
 <td><code>run</code></td>
 <td><code>actions</code></td>
-<td>○</td>
+<td>●</td>
 </tr>
 <tr>
 <td><code>product_desk/static/index.html</code></td>

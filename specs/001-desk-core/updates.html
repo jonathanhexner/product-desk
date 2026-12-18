@@ -267,6 +267,14 @@
 id="toc-spec-001--progress--verification-updates">spec-001 — Progress
 &amp; verification updates</a>
 <ul>
+<li><a href="#2026-12-18--w5-actions-built-feature-22"
+id="toc-2026-12-18--w5-actions-built-feature-22">2026-12-18 — W5 Actions
+built (feature 2.2)</a></li>
+<li><a
+href="#2026-12-18--w4-built-session-list-per-project-continue-a-session-after-a-restart-r12"
+id="toc-2026-12-18--w4-built-session-list-per-project-continue-a-session-after-a-restart-r12">2026-12-18
+— W4 built: session list per project, continue a session after a restart
+(R12)</a></li>
 <li><a href="#2026-12-18--w6-built-layouts-and-roles-feature-23"
 id="toc-2026-12-18--w6-built-layouts-and-roles-feature-23">2026-12-18 —
 W6 built: layouts and roles (feature 2.3)</a></li>
@@ -303,6 +311,82 @@ UI mock, Telegram option</a></li>
 <h1 id="spec-001--progress--verification-updates">spec-001 — Progress
 &amp; verification updates</h1>
 <p>Newest first.</p>
+<h2 id="2026-12-18--w5-actions-built-feature-22">2026-12-18 — W5 Actions
+built (feature 2.2)</h2>
+<p>Stage 2 greenlit by the owner on 2026-12-18. Action buttons sit above
+the chat box, one per <code>actions:</code> entry in the project's
+<code>.desk/desk.yaml</code>. A click sends the prompt as a turn in the
+project's chat. An action whose prompt has <code>{input}</code> first
+opens a small box for the text. An action with
+<code>needs_approval: true</code> first shows what Claude will get, with
+<strong>Yes, send</strong> / <strong>Cancel</strong>. The server refuses
+an unconfirmed <code>needs_approval</code> action (409), so the check
+doesn't rely only on the page. With no <code>actions:</code> key the
+desk uses the owner's default list (decision 2026-12-18): Draft spec
+(<code>/prd {input}</code>), Code review (<code>/code-review</code>),
+Push branch (needs approval). <code>actions: []</code> means no buttons.
+The git-always-asks guard (1.8) is unchanged, so Push branch asks twice:
+once on the page and once more when Claude runs
+<code>git push</code>.</p>
+<p>New: <code>product_desk/actions.py</code> (<code>ActionRunner</code>,
+<code>actions_router</code>), <code>static/actions.js</code>,
+<code>static/actions.css</code>. Small additions to shared files: two
+lines in <code>app.py</code> (import, <code>include_router</code>),
+three in <code>index.html</code> (stylesheet, <code>#actions</code> box,
+script). <code>desk.js</code> unchanged. <code>config.py</code> gets
+<code>default_actions</code>. Both routes re-read desk.yaml (as
+<code>/api/nav</code> does), and a click carries the action's label, so
+a list that changed in the meantime gets "reload the page" instead of
+running the wrong action.</p>
+<h2
+id="2026-12-18--w4-built-session-list-per-project-continue-a-session-after-a-restart-r12">2026-12-18
+— W4 built: session list per project, continue a session after a restart
+(R12)</h2>
+<p>Owner greenlit Stage 2 on 2026-12-18. Built on branch
+<code>stage2/w4-sessions</code> (not merged).</p>
+<p>Built:</p>
+<ul>
+<li><code>product_desk/transcripts.py</code>
+(<code>TranscriptStore</code>): an index only (id, title, started,
+updated) in
+<code>~/.product_desk/sessions/&lt;project id&gt;.json</code>, newest
+first, at most 200 per project. The title is the session's first prompt
+on one line (80 characters). A broken index file reads as empty.
+Transcripts stay with the SDK.</li>
+<li><code>AgentSession</code>: records its session id and title through
+<code>on_session</code> when the SDK's <code>init</code> arrives;
+<code>resume(session_id, title)</code> closes the agent process so the
+next prompt starts one with <code>resume=&lt;id&gt;</code>;
+<code>resume(None)</code> starts a new conversation. Refused while a
+turn runs.</li>
+<li><code>product_desk/sessions_api.py</code>:
+<code>GET /api/sessions?project=</code>,
+<code>POST /api/projects/{pid}/sessions/{sid}/resume</code>,
+<code>POST /api/projects/{pid}/sessions/new</code>. Only ids in the
+project's index reach the agent (404 otherwise; ids are also checked to
+be plain UUID-like text). <code>indexed()</code> wraps the session
+factory so every session records itself.</li>
+<li>Opening a session shows where it left off: the last 40 user / Claude
+texts, read with the SDK's <code>get_session_messages</code> (tool calls
+left out). If the transcript can't be read, the session still continues
+and the page says so.</li>
+<li>Page: a "Session" picker above the chat
+(<code>static/sessions.js</code>), disabled while a turn runs.</li>
+</ul>
+<p>Choices made in W4, not in the spec text:</p>
+<ul>
+<li>Routes live in a new module, not in <code>app.py</code> (3 lines
+there: import, store, <code>include_router</code>). <code>desk.js</code>
+now re-sends every socket message as a <code>desk:event</code> DOM event
+so add-ons need no hooks inside it, and handles the new
+<code>session_switched</code> event (clear the chat, show the look-back
+and a note).</li>
+<li>The index lists only sessions started on the desk, not every
+terminal session in the project folder (the SDK's
+<code>list_sessions</code> would show those too).</li>
+<li>Resuming a session keeps its id (checked for real: the SDK returned
+the same id after <code>resume</code>).</li>
+</ul>
 <h2 id="2026-12-18--w6-built-layouts-and-roles-feature-23">2026-12-18 —
 W6 built: layouts and roles (feature 2.3)</h2>
 <p>Owner greenlit Stage 2 (2026-12-18) and decided <strong>no role hides
@@ -354,65 +438,111 @@ at load).</li>
 </thead>
 <tbody>
 <tr>
-<td>R14 prefs: layout, role, pinned saved and merged</td>
-<td><code>tests/test_prefs.py::test_prefs_roundtrip_layout_role_pinned</code>,
-<code>::test_update_keeps_what_it_leaves_out</code>,
-<code>::test_old_prefs_file_without_role_still_loads</code></td>
+<td><code>{input}</code> is filled, empty text refused, other braces
+kept</td>
+<td><code>tests/test_actions.py::test_input_is_substituted</code></td>
 </tr>
 <tr>
-<td>The page can't change other prefs (e.g.
-<code>bypassPermissions</code>)</td>
-<td><code>tests/test_prefs.py::test_update_refuses_other_keys_and_bad_values</code>;
-<code>tests/test_layout.py::test_put_prefs_cannot_change_other_prefs</code>,
-<code>::test_put_prefs_refused_from_foreign_origin</code></td>
+<td><code>needs_approval</code> sends nothing until confirmed</td>
+<td><code>tests/test_actions.py::test_needs_approval_asks_first</code></td>
 </tr>
 <tr>
-<td>R14 roles: anchor only in briefs, Ask picker kept</td>
-<td><code>tests/test_layout.py::test_brief_served_with_role_anchor_only_for_briefs</code>,
-<code>::test_role_anchor</code>,
-<code>::test_inject_runs_before_the_page_scripts</code>,
-<code>::test_roles_route_reads_desk_yaml</code></td>
+<td>Changed list refused, not misrun</td>
+<td><code>tests/test_actions.py::test_changed_action_list_is_refused</code></td>
 </tr>
 <tr>
-<td>R14 in a browser: role opens the brief's tab, switch re-opens,
-remembered</td>
-<td><code>tests/e2e/test_layout_e2e.py::test_role_opens_brief_layer</code></td>
+<td>Default list when desk.yaml has none; <code>actions: []</code> means
+none</td>
+<td><code>tests/test_actions.py::test_default_actions_when_desk_yaml_has_none</code></td>
 </tr>
 <tr>
-<td>Chat open / close in every role, remembered, waiting approvals
-counted</td>
-<td><code>tests/e2e/test_layout_e2e.py::test_chat_panel_opens_and_closes_and_is_remembered</code></td>
+<td>Route sends a real chat turn (fake agent), 409 without confirm</td>
+<td><code>tests/test_actions.py::test_action_route_sends_a_chat_turn</code></td>
 </tr>
 <tr>
-<td>Navigator hide, chat width by drag, kept after reload</td>
-<td><code>tests/e2e/test_layout_e2e.py::test_hide_navigator_and_resize_chat</code></td>
+<td>Busy session 409, unknown project 404, foreign origin 403, bad
+desk.yaml 422 naming the key</td>
+<td><code>tests/test_actions.py::test_action_route_refuses_busy_and_foreign</code></td>
 </tr>
 <tr>
-<td>Pinned documents</td>
-<td><code>tests/e2e/test_layout_e2e.py::test_pin_button_adds_and_removes</code></td>
+<td>Buttons, text box, confirm / cancel in a real browser, no page
+errors</td>
+<td><code>tests/e2e/test_actions_e2e.py::test_action_buttons_send_turns</code>
+(screenshots looked at)</td>
 </tr>
 <tr>
-<td>Phone width still has no side scroll</td>
-<td><code>tests/e2e/test_layout_e2e.py::test_phone_width_layout_controls_fit</code>;
-<code>tests/e2e/test_desk_e2e.py::test_phone_width_has_no_side_scroll</code></td>
-</tr>
-<tr>
-<td>Screenshots looked at</td>
-<td><code>DESK_E2E_SHOTS</code> run: role "arch" shows the Architecture
-layer; chat closed shows "Chat 1 waiting" with the document full
-width</td>
+<td>git push still always asks</td>
+<td><code>tests/test_permissions.py::test_git_push_asks_even_if_allowed</code>
+(unchanged)</td>
 </tr>
 <tr>
 <td>Full suite</td>
-<td><code>.venv/Scripts/python -m pytest -q</code> -&gt; 203 passed (23
-in Chromium)</td>
-</tr>
-<tr>
-<td>Not done</td>
-<td>real: the owner's own try on sim-bench / trip-notebook briefs</td>
+<td><code>pytest -q</code> → 190 passed (2026-12-18)</td>
 </tr>
 </tbody>
 </table>
+<p>Not done: the button list doesn't refresh live when desk.yaml
+changes. It refreshes on page load or project switch.</p>
+<p>| R12 index: newest first, first title kept, projects apart, broken
+file, odd ids refused, bounded |
+<code>tests/test_transcripts.py::test_store_roundtrip_newest_first</code>,
+<code>::test_store_broken_file_reads_empty</code>,
+<code>::test_store_refuses_odd_ids</code>,
+<code>::test_store_keeps_a_bounded_list</code>,
+<code>::test_title_is_one_short_line</code> | | R12 look-back is text
+only |
+<code>tests/test_transcripts.py::test_past_messages_keep_text_only</code>;
+real: <code>past_messages(sdk_messages(...))</code> on two real
+product-desk transcripts gave user / Claude texts | | R12 restart, list,
+open, continue through <code>resume</code> |
+<code>tests/test_transcripts.py::test_resume_after_restart</code> (new
+registry + app on the same prefs; next client has
+<code>options.resume == "s-day1"</code>; a reloaded page sees the
+switch) | | R12 refusals: unknown or other project's id 404, busy 409,
+unreadable transcript still continues, new conversation |
+<code>tests/test_transcripts.py::test_new_conversation_and_refusals</code>,
+<code>::test_list_unknown_project</code>,
+<code>::test_session_records_first_prompt_and_resumes</code> | | R12 in
+a browser | Playwright
+<code>tests/e2e/test_sessions_e2e.py::test_continue_a_saved_session</code>
+(pick, look-back shown, prompt continues with <code>resume</code>, back
+to New conversation, no page errors); screenshot looked at | | R12 real
+| real (2026-12-18, installed CLI): turn 1 "remember PELICAN-42",
+session closed, new <code>AgentSession</code> resumed from the index;
+turn 2 answered "PELICAN-42"; same session id; ~$0.52 | | Full suite |
+<code>pytest -q</code> → 193 passed (10 in Chromium) | | Not done | the
+owner's own try in the running desk |</p>
+<p>| R14 prefs: layout, role, pinned saved and merged |
+<code>tests/test_prefs.py::test_prefs_roundtrip_layout_role_pinned</code>,
+<code>::test_update_keeps_what_it_leaves_out</code>,
+<code>::test_old_prefs_file_without_role_still_loads</code> | | The page
+can't change other prefs (e.g. <code>bypassPermissions</code>) |
+<code>tests/test_prefs.py::test_update_refuses_other_keys_and_bad_values</code>;
+<code>tests/test_layout.py::test_put_prefs_cannot_change_other_prefs</code>,
+<code>::test_put_prefs_refused_from_foreign_origin</code> | | R14 roles:
+anchor only in briefs, Ask picker kept |
+<code>tests/test_layout.py::test_brief_served_with_role_anchor_only_for_briefs</code>,
+<code>::test_role_anchor</code>,
+<code>::test_inject_runs_before_the_page_scripts</code>,
+<code>::test_roles_route_reads_desk_yaml</code> | | R14 in a browser:
+role opens the brief's tab, switch re-opens, remembered |
+<code>tests/e2e/test_layout_e2e.py::test_role_opens_brief_layer</code> |
+| Chat open / close in every role, remembered, waiting approvals counted
+|
+<code>tests/e2e/test_layout_e2e.py::test_chat_panel_opens_and_closes_and_is_remembered</code>
+| | Navigator hide, chat width by drag, kept after reload |
+<code>tests/e2e/test_layout_e2e.py::test_hide_navigator_and_resize_chat</code>
+| | Pinned documents |
+<code>tests/e2e/test_layout_e2e.py::test_pin_button_adds_and_removes</code>
+| | Phone width still has no side scroll |
+<code>tests/e2e/test_layout_e2e.py::test_phone_width_layout_controls_fit</code>;
+<code>tests/e2e/test_desk_e2e.py::test_phone_width_has_no_side_scroll</code>
+| | Screenshots looked at | <code>DESK_E2E_SHOTS</code> run: role "arch"
+shows the Architecture layer; chat closed shows "Chat 1 waiting" with
+the document full width | | Full suite |
+<code>.venv/Scripts/python -m pytest -q</code> -&gt; 203 passed (23 in
+Chromium) | | Not done | real: the owner's own try on sim-bench /
+trip-notebook briefs |</p>
 <h2
 id="2026-11-28--w3-committed-the-page-checked-in-a-real-browser">2026-11-28
 — W3 committed; the page checked in a real browser</h2>
