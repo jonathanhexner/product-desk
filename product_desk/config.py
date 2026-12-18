@@ -38,6 +38,23 @@ class ActionSpec(BaseModel):
     needs_approval: bool = False
 
 
+class PersonaRef(BaseModel):
+    """`personas:` in desk.yaml (spec-002 R2): role -> the subagent file it uses and its brief anchor."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    agent: str = Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")    # a file name in .claude/agents, never a path
+    anchor: str = ""
+
+
+def default_personas() -> Dict[str, PersonaRef]:
+    """The five default personas (spec-002 R1); `personas: {}` in desk.yaml means none."""
+    return {"ceo": PersonaRef(agent="ceo", anchor="top"), "eng-lead": PersonaRef(agent="eng-lead", anchor="eng"),
+            "architect": PersonaRef(agent="architect", anchor="arch"),
+            "app-designer": PersonaRef(agent="app-designer", anchor="app"),
+            "product-designer": PersonaRef(agent="product-designer", anchor="prod")}
+
+
 def default_navigator() -> List[NavSource]:
     return [
         NavSource(title="Specs", reader="spec_glob", glob="specs/*/spec.md"),
@@ -65,6 +82,7 @@ class DeskConfig(BaseModel):
         default_factory=lambda: {"ceo": "top", "eng": "eng", "arch": "arch", "app": "app", "prod": "prod"}
     )
     actions: List[ActionSpec] = Field(default_factory=default_actions)
+    personas: Dict[str, PersonaRef] = Field(default_factory=default_personas)
 
     @classmethod
     def load(cls, project_root: Path) -> "DeskConfig":

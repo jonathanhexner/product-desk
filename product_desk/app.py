@@ -26,6 +26,7 @@ from product_desk.channels.base import ApprovalRequest, ChannelReply, MessageCha
 from product_desk.config import CONFIG_RELPATH, DeskConfigError
 from product_desk.documents import Document, DocumentError, DocumentService, RenderNeedsOk, render_key
 from product_desk.navigator import NavigatorIndex, NavResult
+from product_desk.personas_api import personas_router
 from product_desk.layout import inject_role_anchor, is_brief, role_anchor
 from product_desk.prefs import PrefsError, PrefsUpdate, page_prefs
 from product_desk.projects import Project, ProjectError, ProjectRegistry
@@ -174,7 +175,8 @@ class ProjectOut(BaseModel):
 
 
 def create_app(registry: ProjectRegistry, launch_token: str, watch_interval: float = 1.0,
-               channel: Optional[MessageChannel] = None, session_factory=None) -> FastAPI:
+               channel: Optional[MessageChannel] = None, session_factory=None,
+               persona_client_factory=None) -> FastAPI:
     hubs: Dict[str, ProjectHub] = {}
     state: Dict[str, Any] = {"channel": channel}
 
@@ -461,5 +463,6 @@ def create_app(registry: ProjectRegistry, launch_token: str, watch_interval: flo
             hub.stop_if_idle()
 
     app.include_router(actions_router(registry))     # one-click actions (W5, R13)
+    app.include_router(personas_router(registry, lambda p: hub_for(p).emit, persona_client_factory))  # spec-002 3.1
     app.mount("/static", StaticFiles(directory=STATIC), name="static")
     return LocalOnly(app, launch_token)

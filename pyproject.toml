@@ -24,7 +24,7 @@ dev = ["pytest==9.2.0", "playwright==1.65.2"]
 include = ["product_desk*"]
 
 [tool.setuptools.package-data]
-product_desk = ["static/*"]
+product_desk = ["static/*", "personas/*.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

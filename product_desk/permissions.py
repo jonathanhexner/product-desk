@@ -139,3 +139,34 @@ class PermissionBroker:
                 "hookEventName": "PreToolUse", "permissionDecision": "ask",
                 "permissionDecisionReason": f"git {match.group(1).split()[0]} changes history or a remote; the desk always asks"}}
         return {}
+
+
+READ_ONLY_TOOLS = ("Read", "Grep", "Glob")
+
+
+class ReadOnlyGuard:
+    """Persona turns (spec-002 R3, decision 2026-11-28): only Read, Grep and Glob run; everything else is denied,
+    without asking the owner. Used both as the SDK's `can_use_tool` and as a PreToolUse hook on every tool, so a
+    settings allow-rule (which skips `can_use_tool`) can't let a write or a command through."""
+
+    def __init__(self, allowed: Tuple[str, ...] = READ_ONLY_TOOLS) -> None:
+        self.allowed = set(allowed)
+        self.denied: List[str] = []                    # tool names refused this turn, for the answer card
+
+    def allows(self, tool_name: str) -> bool:
+        return tool_name in self.allowed
+
+    async def can_use_tool(self, tool_name: str, input_data: Dict[str, Any], context: ToolPermissionContext):
+        if self.allows(tool_name):
+            return PermissionResultAllow(updated_input=input_data)
+        self.denied.append(tool_name)
+        return PermissionResultDeny(message=f"{tool_name} is not allowed: personas only read (Read, Grep, Glob)")
+
+    async def pre_tool_use(self, input_data: Dict[str, Any], tool_use_id: Optional[str], context: Any) -> Dict[str, Any]:
+        tool_name = str(input_data.get("tool_name", ""))
+        if self.allows(tool_name):
+            return {}
+        self.denied.append(tool_name)
+        return {"hookSpecificOutput": {
+            "hookEventName": "PreToolUse", "permissionDecision": "deny",
+            "permissionDecisionReason": f"{tool_name} is not allowed: personas only read (Read, Grep, Glob)"}}

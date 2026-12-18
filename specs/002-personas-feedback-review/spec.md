@@ -1,6 +1,6 @@
 # spec-002 — Personas, feedback and code review on the desk
 
-**Status:** Approved (owner, 2026-12-18) · **Created:** 2026-11-28 · **Roadmap:** Stage 2 · **Depends on:** spec-001 W3 (chat, approvals) · **Brief:** [brief.html](brief.html) · **Origin:** owner asks, 2026-11-28
+**Status:** In Progress (approved by the owner 2026-12-18) · **Created:** 2026-11-28 · **Roadmap:** Stage 2 · **Depends on:** spec-001 W3 (chat, approvals) · **Brief:** [brief.html](brief.html) · **Origin:** owner asks, 2026-11-28
 
 <p class="legend">Colour = type of change: <span class="tag new">NEW</span> <span class="tag chg">CHANGED</span> <span class="tag del">REMOVED</span>. Progress = ● done · ◐ partly done · ○ planned. In the class diagram: ✚ new member · ✎ changed · ✖ removed · unmarked = unchanged.</p>
 
@@ -14,10 +14,10 @@ A Code review button runs the project's `/code-review` (sim-bench's standard) an
 
 | # | Status | Requirement | How we know it works |
 |---|---|---|---|
-| R1 | ○ | Five default personas ship as Claude Code subagent files in `product_desk/personas/*.md` (ceo, eng-lead, architect, app-designer, product-designer), each with role, what it checks, and answer style (verdict Like / Concerns / Block first) | `tests/test_personas.py::test_defaults_are_valid_agents` |
-| R2 | ○ | A project's own `.claude/agents/<name>.md` overrides the default; `desk.yaml` `personas:` maps role → agent name + brief anchor; a bad mapping gives a plain error naming the key | `tests/test_personas.py::test_project_agent_overrides_default`, `tests/test_config.py::test_bad_persona_is_named` |
-| R3 | ○ | "Ask &lt;persona&gt;" on a document or a section sends one agent turn using that subagent, with the file and section as context; the answer shows in chat tagged with the persona | `tests/test_personas.py::test_ask_names_target_and_agent`; real: ask the architect about spec-001 §3a |
-| R4 | ○ | "Ask all" returns one short view per persona, shown side by side; it stops when the cost cap is reached | `tests/test_personas.py::test_ask_all_one_view_each`, `::test_ask_all_stops_at_cap` |
+| R1 | ● | Five default personas ship as Claude Code subagent files in `product_desk/personas/*.md` (ceo, eng-lead, architect, app-designer, product-designer), each with role, what it checks, and answer style (verdict Like / Concerns / Block first) | `tests/test_personas.py::test_defaults_are_valid_agents` |
+| R2 | ● | A project's own `.claude/agents/<name>.md` overrides the default; `desk.yaml` `personas:` maps role → agent name + brief anchor; a bad mapping gives a plain error naming the key | `tests/test_personas.py::test_project_agent_overrides_default`, `tests/test_config.py::test_bad_persona_is_named` |
+| R3 | ● | "Ask &lt;persona&gt;" on a document or a section sends one agent turn using that subagent, with the file and section as context; the answer shows in chat tagged with the persona | `tests/test_personas.py::test_ask_names_target_and_agent`; real: ask the architect about spec-001 §3a |
+| R4 | ● | "Ask all" returns one short view per persona, shown side by side; it stops when the cost cap is reached | `tests/test_personas.py::test_ask_all_one_view_each`, `::test_ask_all_stops_at_cap` |
 | R5 | ○ | Like / Dislike / Question buttons on every `##`/`###` section of a document, every mock region marked `data-feedback`, and every review finding | Playwright `tests/e2e/test_feedback_e2e.py::test_buttons_on_each_section` |
 | R6 | ○ | Each entry is appended to `specs/NNN-x/feedback.md`: date, target (`file#anchor`), kind, text; append-only; ASCII-safe on Windows | `tests/test_feedback.py::test_entry_appended`, `::test_format_roundtrip` |
 | R7 | ○ | A Question can be sent to a persona; its answer is appended under the entry; the navigator lists open questions per spec | `tests/test_feedback.py::test_answer_appended`; `tests/test_readers.py::test_feedback_reader_open_only` |
@@ -211,8 +211,10 @@ All <span class="tag new">NEW</span>. Paths are relative to the `product-desk` r
 
 | File | Class | Responsibility | Methods | Attributes | Status |
 |---|---|---|---|---|---|
-| `product_desk/personas/*.md` | — | Five default persona subagents (ceo, eng-lead, architect, app-designer, product-designer), started from this repo's `.claude/agents/` | — | — | ○ |
-| `product_desk/personas.py` | `Persona`, `PersonaRegistry`, `PersonaService` | Find each role's agent file (project first, then default); ask one or all personas | `load`, `get`, `ask`, `ask_all` | `registry`, `cost_cap_usd` | ○ |
+| `product_desk/personas/*.md` | — | Five default persona subagents (ceo, eng-lead, architect, app-designer, product-designer), started from this repo's `.claude/agents/` | — | — | ● |
+| `product_desk/personas.py` | `Persona`, `PersonaRegistry`, `PersonaService` | Find each role's agent file (project first, then default); ask one or all personas | `load`, `get`, `ask`, `ask_all` | `registry`, `cost_cap_usd` | ● (`ask_all` is `run` over all personas) |
+| `product_desk/personas_api.py` | `personas_router` | `GET /api/personas`, `POST /api/personas/ask`, `/ask_all`, `/stop`; answers as `persona_*` socket events | — | — | ● |
+| `product_desk/static/personas.js`, `personas.css` | page | Persona picker in the composer, answer cards side by side in the chat | — | — | ● |
 | `product_desk/feedback.py` | `FeedbackEntry`, `FeedbackStore` | Append, read and answer entries in `specs/NNN-x/feedback.md` | `append`, `entries`, `open_questions`, `add_answer` | `spec_dir` | ○ |
 | `product_desk/review.py` | `Finding`, `ReviewService` | Run `/code-review`, read REVIEW.md findings, write decisions back, the Implemented gate | `run`, `findings`, `decide`, `can_implement` | — | ○ |
 | `product_desk/prd_check.py` | `PrdChecker` | Flag a spec missing any of the eight PRD sections | `check` | `SECTIONS` | ○ |
@@ -232,7 +234,7 @@ These files don't exist yet; spec-001 creates them and this spec extends them.
 
 | File | Class / function | In spec-001 | After this spec | Req | Status |
 |---|---|---|---|---|---|
-| `product_desk/config.py` | `DeskConfig` | navigator, render, roles, actions | ✚ `personas` map with validation | R2 | ○ |
+| `product_desk/config.py` | `DeskConfig` | navigator, render, roles, actions | ✚ `personas` map with validation | R2 | ● |
 | `product_desk/readers.py` | readers | four readers | ✚ `feedback` reader (open questions) | R7 | ○ |
 | `product_desk/app.py` | `DeskRoutes` | spec-001 routes | ✚ ask, ask_all, feedback, review routes | R3 R4 R6 R9 R11 | ○ |
 | `product_desk/static/desk.js` | page | three panes, chat | ✚ Ask menu, feedback buttons, findings table | R3 R5 R11 | ○ |

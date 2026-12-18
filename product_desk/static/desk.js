@@ -129,6 +129,7 @@
     }
   });
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && askOn) setAsk(false); });
+  window.DeskAsk = {state: function(){ return {target: askTarget, doc: current}; }};   // read by personas.js (spec-002)
   async function openDoc(pid, path, flag){
     current = {pid: pid, path: path, shown: ''};
     docFrame = null;
