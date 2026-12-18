@@ -27,6 +27,13 @@
     while ((n = w.nextNode())) if (n.nodeValue.trim()) parts.push(n.nodeValue.trim());
     return parts.join(' ');
   }
+  // Visible text without what the desk added (feedback bars, outlines), so a picked block isn't "... Like Dislike Question".
+  function textOf(el){
+    if (!el.querySelector || !el.querySelector('[data-desk-ask]')) return el.innerText || el.textContent;
+    var copy = el.cloneNode(true);
+    copy.querySelectorAll('[data-desk-ask]').forEach(function(n){ n.remove(); });
+    return copy.textContent;
+  }
   function clean(s){ return String(s || '').replace(/[ \t\f\v ]+/g, ' ').replace(/\s*\n\s*/g, '\n').trim(); }
   // The thing the owner means: a box in a diagram, else the nearest block (a table row rather than one cell).
   function pickable(node){
@@ -54,7 +61,7 @@
   function describe(el){
     var inSvg = el.closest && el.closest('svg') && el.tagName.toLowerCase() !== 'svg';
     var kind = inSvg ? 'diagram box' : (el.tagName.toLowerCase() === 'svg' ? 'diagram' : (KINDS[el.tagName] || 'block'));
-    var text = clean(el.closest && el.closest('svg') ? svgText(el) : (el.innerText || el.textContent));
+    var text = clean(el.closest && el.closest('svg') ? svgText(el) : textOf(el));
     if (el.tagName === 'IMG') text = el.getAttribute('alt') || el.getAttribute('src') || '';
     var h = headingFor(el);
     var anchor = h && h.id ? h.id : '';
@@ -69,13 +76,15 @@
     if (!on){ picked = null; outline(pickBox, null); }
   }
   function stop(e){ e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); }
+  // The desk's feedback buttons (feedback_bridge.js) keep working in Ask mode.
+  function ours(e){ return e.target && e.target.closest && e.target.closest('[data-desk-fb]'); }
   // Capture phase: the document's own handlers don't run while Ask mode is on (D2).
   document.addEventListener('mouseover', function(e){ if (on) outline(hoverBox, pickable(e.target)); }, true);
   ['pointerdown','mousedown','mouseup','pointerup','dblclick','auxclick','submit'].forEach(function(t){
-    document.addEventListener(t, function(e){ if (on) stop(e); }, true);
+    document.addEventListener(t, function(e){ if (on && !ours(e)) stop(e); }, true);
   });
   document.addEventListener('click', function(e){
-    if (!on) return;
+    if (!on || ours(e)) return;
     stop(e);
     pick(pickable(e.target));
   }, true);

@@ -131,6 +131,27 @@ def test_ask_from_phone_approves_on_phone(sample_project, prefs_path):
     assert phone.sent[-1] == ("text", "[Sample] Turn done (~$0.30 estimate)")
 
 
+def test_ask_turn_cannot_edit_but_edit_turn_can(sample_project, prefs_path):
+    """spec-003 L5: an Ask turn's Edit is denied without a card; the next Edit turn asks as usual."""
+    registry, client = desk(sample_project, prefs_path, [
+        [init(), ask_tool("Edit", file_path="TODO.md", new_string="x"), result()],
+        [ask_tool("Edit", file_path="TODO.md", new_string="x"), result()]])
+    pid = registry.selected.id
+    target = {"file": "specs/001-alpha/spec.md", "heading": "Objective", "kind": "paragraph", "text": "Alpha."}
+    with client, client.websocket_connect(f"ws://127.0.0.1:8765/ws/{pid}?t={TOKEN}") as ws:
+        until(ws, "hello")
+        ws.send_json({"type": "ask", "mode": "ask", "words": "what is this?", "target": target})
+        assert until(ws, "text")["text"] == "decision=deny"
+        until(ws, "turn_done")
+        assert registry.pending_count(pid) == 0
+        ws.send_json({"type": "ask", "mode": "edit", "words": "shorter", "target": target})
+        card = until(ws, "approval")
+        assert card["tool_name"] == "Edit"
+        ws.send_json({"type": "approve", "request_id": card["request_id"]})
+        assert until(ws, "text")["text"] == "decision=allow"
+        until(ws, "turn_done")
+
+
 def test_ask_message_starts_turn(sample_project, prefs_path):
     """spec-003 R6, R7: an `ask` from the page becomes one turn; the server names the .md source, not the page."""
     (sample_project / "specs" / "001-alpha" / "spec.html").write_text("<body>x</body>", encoding="utf-8")

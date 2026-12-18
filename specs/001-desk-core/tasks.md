@@ -1,6 +1,6 @@
 # spec-001 — Tasks
 
-**Spec:** [spec.md](spec.html) · **Brief:** [brief.html](brief.html) · **Status:** In Progress: approved 2026-11-28; W1-W2 done, W3 built 2026-11-28 (Telegram real check pending)
+**Spec:** [spec.md](spec.html) · **Brief:** [brief.html](brief.html) · **Status:** Implemented 2026-12-18 (W1-W7 built; [REVIEW](REVIEW.md) 0 open High; open: the owner's Telegram tap for R9)
 
 Rough size (estimate, not measured): thin version W1-W3 about 4 days; W4-W7 about 3-4 more. Each W merges on its own.
 
@@ -64,6 +64,6 @@ Rough size (estimate, not measured): thin version W1-W3 about 4 days; W4-W7 abou
 - [x] T6.3 Tests `tests/test_prefs.py`, `tests/test_layout.py`; Playwright `tests/e2e/test_layout_e2e.py` (screenshots stay on disk, outside git) — R6 R14 (2026-12-18)
 
 ### W7 — Second project and close-out (~1 day)
-- [ ] T7.1 `examples/sim-bench.desk.yaml`; a `desk.yaml` for the second project (to be named) — R15
-- [ ] T7.2 `tests/test_generic.py::test_no_project_names_in_package` — R15
-- [ ] T7.3 README, CLAUDE.md, ROADMAP updates; full suite on Windows; `/code-review` → REVIEW.md — R15
+- [x] T7.1 sim-bench's own `.desk/desk.yaml` (git-excluded there) is the second project's config; real check on a copy (2026-12-18). No `examples/sim-bench.desk.yaml`: this repo is public — R15
+- [x] T7.2 `tests/test_generic.py::test_no_project_names_in_package` (2026-12-18: also `.md` / `.yaml`, and trip-notebook) — R15
+- [x] T7.3 README, CLAUDE.md, ROADMAP updates; full suite on Windows; `/code-review` → REVIEW.md (self-review 2026-12-18: 1 High found and fixed) — R15

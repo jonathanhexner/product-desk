@@ -174,3 +174,52 @@ def test_edit_goes_through_approve(desk, page):
     assert page.get_attribute("#asktoggle", "aria-pressed") == "true"           # Ask mode survives the refresh
     shot(page, "ask-4-edit-refreshed")
     assert page.errors == []
+
+
+# --- spec-003 sync with spec-002 (closeout W7): both bridges in one frame, heading anchors, missing picker -------
+def test_feedback_buttons_work_in_ask_mode(desk, page):
+    """The feedback bar is the desk's own: in Ask mode a click on it opens the feedback note, not a pick."""
+    frame = open_alpha(page, desk)
+    ask_on(page)
+    frame.locator("[data-desk-fb] button[data-kind=like]").first.click()
+    page.wait_for_selector("#fbcompose:not([hidden])", timeout=3000)
+    assert page.locator("#about").is_hidden()
+    frame.locator("tr").first.click()                                       # picking still works
+    assert about(page).endswith("table row")
+    assert page.errors == []
+
+
+def test_picked_text_leaves_out_desk_buttons(desk, page):
+    frame = open_alpha(page, desk)
+    frame.locator("[data-desk-fb]").first.wait_for(timeout=5000)
+    text = frame.locator("body").evaluate("""() => { const q = document.createElement('blockquote');
+        q.innerHTML = '<h3>Note</h3>Quoted words';
+        const bar = document.createElement('div'); bar.setAttribute('data-desk-fb', 'note'); bar.setAttribute('data-desk-ask', '');
+        bar.textContent = 'Like Dislike Question'; q.insertBefore(bar, q.childNodes[1]); document.body.appendChild(q);
+        return window.__deskAsk.describe(q).text; }""")
+    assert "Quoted words" in text and "Like" not in text
+
+
+def test_markdown_headings_have_anchors(desk, page):
+    """L4: markdown shown in the page gets heading ids, so Ask and feedback name a #anchor."""
+    open_desk(page, desk)
+    page.locator("nav li.doc", has_text="Alpha feature").first.click()
+    frame = page.frame_locator("#frame")
+    frame.locator("h1").first.wait_for(timeout=10000)
+    ids = frame.locator("h1, h2").evaluate_all("hs => hs.map(h => h.id)")
+    assert ids and all(ids) and len(set(ids)) == len(ids)
+    ask_on(page)
+    frame.locator("h1").first.click()
+    about(page)
+    target = page.evaluate("DeskAsk.state().target")
+    assert target["anchor"] == ids[0]
+
+
+def test_missing_picker_says_so(desk, page):
+    """L3: if ask_bridge.js can't load, markdown pages show no Ask toggle and the bar says why."""
+    page.route("**/static/ask_bridge.js", lambda route: route.abort())
+    open_desk(page, desk)
+    page.locator("nav li.doc", has_text="tidy the README").click()
+    page.wait_for_selector("#docbar .askwarn", timeout=5000)
+    assert page.locator("#asktoggle").count() == 0
+    assert "did not load" in page.locator("#docbar .askwarn").inner_text()

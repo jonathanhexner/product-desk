@@ -44,7 +44,7 @@ on the document bar keeps a document on top of the navigator.
 
 ## Status
 
-**Stage 1 built (W1-W3): navigator, documents with live refresh, chat with the Claude Code agent, approvals on the page and in Telegram, Stop. Next: a week of real use.** See [ROADMAP.md](ROADMAP.md) and
+**spec-001 Implemented (2026-12-18): navigator, documents with live refresh, chat with the Claude Code agent, approvals on the page and in Telegram, Stop, saved sessions, one-click actions, layouts and roles. spec-002 (personas, feedback, code review) built; spec-003 (Ask from the page) in review. Next: a week of real use.** See [ROADMAP.md](ROADMAP.md) and
 [specs/001-desk-core/spec.md](specs/001-desk-core/spec.md) (brief: `specs/001-desk-core/brief.html`).
 
 ## Run it (Windows)

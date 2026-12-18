@@ -76,6 +76,7 @@ class AgentSession:
         self.session_id: Optional[str] = None
         self.state: Literal["idle", "running", "stopping"] = "idle"
         self.last_prompt = ""
+        self.last_read_only = False
         self._client: Any = None
         self._reader: Optional[asyncio.Task] = None
         self._idle = asyncio.Event()
@@ -90,7 +91,7 @@ class AgentSession:
     def options(self, resume: Optional[str] = None) -> ClaudeAgentOptions:
         hooks: Dict[str, List[HookMatcher]] = {
             "PreToolUse": [HookMatcher(matcher="Bash", hooks=[self.broker.git_guard, self._bash_started]),
-                           HookMatcher(matcher=EDIT_TOOLS, hooks=[self._own_edit])],
+                           HookMatcher(matcher=EDIT_TOOLS, hooks=[self.broker.ask_turn_guard, self._own_edit])],
             "PostToolUse": [HookMatcher(matcher="Bash", hooks=[self._bash_finished])],
             "PostToolUseFailure": [HookMatcher(matcher="Bash", hooks=[self._bash_finished])],
         }
@@ -141,7 +142,8 @@ class AgentSession:
         self._client = client
         self._reader = asyncio.get_running_loop().create_task(self._read())
 
-    async def send(self, prompt: str) -> None:
+    async def send(self, prompt: str, read_only: bool = False) -> None:
+        """Start a turn; `read_only` (an Ask turn from the page) denies the file-writing tools for this turn."""
         if self.state == "stopping":
             try:
                 await asyncio.wait_for(self._idle.wait(), DRAIN_WAIT_S)
@@ -150,6 +152,7 @@ class AgentSession:
         if self.state != "idle":
             raise SessionBusy("a turn is running; press Stop first")
         self.last_prompt = prompt
+        self.last_read_only = read_only
         if not self.title:
             self.title = prompt
         if self._client is None:
@@ -160,6 +163,7 @@ class AgentSession:
                 await self.emit({"type": "error", "message": plain_failure(exc), "retry": True})
                 return
         self.state = "running"
+        self.broker.read_only = read_only
         self._idle.clear()
         self._streamed = False
         await self.emit({"type": "turn_start", "prompt": prompt})
@@ -167,7 +171,7 @@ class AgentSession:
 
     async def retry(self) -> None:
         if self.last_prompt:
-            await self.send(self.last_prompt)
+            await self.send(self.last_prompt, self.last_read_only)
 
     async def interrupt(self) -> None:
         """Stop: deny what waits, interrupt the turn, drop its output until its result arrives (R10)."""
@@ -204,6 +208,7 @@ class AgentSession:
 
     async def _finish_turn(self, event: Dict[str, Any]) -> None:
         self.state = "idle"
+        self.broker.read_only = False
         self._idle.set()
         if self.watcher is not None:
             self.watcher.turn_finished()
@@ -222,6 +227,7 @@ class AgentSession:
             self._client = None
             was_busy = self.state != "idle"
             self.broker.deny_all()
+            self.broker.read_only = False
             self.state = "idle"
             self._idle.set()
             if was_busy:

@@ -2,9 +2,16 @@
 
 Small follow-ups and housekeeping. Bigger work gets a spec (see ROADMAP.md).
 
-- [ ] spec-003 L1: `product_desk/app.py` is over 300 lines; move the routes into a `routes/` package (REVIEW.md, spec-003).
+- [x] spec-003 L1: `product_desk/app.py` is over 300 lines; move the routes into a `routes/` package (done 2026-12-18: `product_desk/routes/`).
 - [ ] spec-003 L2: decide after a week of use whether Ask mode should turn off when switching documents or projects.
-- [ ] spec-003 L3: if `/static/ask_bridge.js` fails to load, say so in the document bar instead of leaving a toggle that does nothing.
-- [ ] spec-003 L4: markdown shown in the page has no heading ids, so Ask prompts name the heading but no `#anchor`.
-- [ ] spec-003 L5: enforce "no edits" in Ask turns (deny Edit / Write in `PermissionBroker` during an `ask` turn), not only ask for it in the prompt.
+- [x] spec-003 L3: if `/static/ask_bridge.js` fails to load, say so in the document bar instead of leaving a toggle that does nothing (done 2026-12-18).
+- [x] spec-003 L4: markdown shown in the page has no heading ids, so Ask prompts name the heading but no `#anchor` (done 2026-12-18).
+- [x] spec-003 L5: enforce "no edits" in Ask turns (deny Edit / Write in `PermissionBroker` during an `ask` turn), not only ask for it in the prompt (done 2026-12-18).
 - [ ] spec-003 L6: phones have no hover; decide after use whether Ask mode is hidden below 700 px.
+- [ ] spec-001 M3 (owner): tap Approve on one Telegram approval to close R9's real check.
+- [ ] spec-001 M4: git guard: also force "ask" for `git checkout -- <path>`, `git restore`, `git clean -f`, `git stash drop` (they lose work).
+- [ ] spec-001 M5: give the WebSocket messages (prompt, approve, deny, stop, retry) a pydantic model with `extra="forbid"` and a plain error.
+- [ ] spec-001 L1: `static/desk.js` is 351 lines; split the chat pane from the document pane.
+- [ ] spec-001 L2: update the switcher's "N waiting" badge live (on approval events from other projects), not only on page load.
+- [ ] spec-001 L3: refresh the action buttons when desk.yaml changes (today: on page load or project switch).
+- [ ] spec-002: run `/code-review` on spec-002 → its REVIEW.md; read Part 4 persona views into the findings table (R10).

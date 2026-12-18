@@ -2,6 +2,37 @@
 
 Newest first.
 
+## 2026-12-18 — 3.5: personas, feedback and code review on sim-bench with only its desk.yaml
+
+**Status:** In Progress. R15 ● and R9 ● (first real `/code-review` run). Checked on a throwaway copy of part of
+sim-bench (its desk.yaml, roadmap, TODO, CLAUDE.md, sightings, review checklist, `/code-review` command and three spec
+folders), with the real desk and the installed CLI, driven by Playwright. sim-bench itself was only read.
+
+**Which `/code-review` runs:** the project's own `.claude/commands/code-review.md`, not Claude Code's built-in
+code-review skill. The session transcript shows `<command-name>/code-review</command-name>` expanded to that file's
+text ("Apply `docs/guides/CODE_REVIEW_CHECKLIST.md` ..."), and the agent then read that checklist.
+
+**Found and fixed:** sim-bench's REVIEW.md files use an older layout (one `### §N <area> — <verdict>` heading per
+checklist section, findings tagged inline as `**F2 (high)**`). The desk read them as **0 findings, no open High**, so
+Mark Implemented was enabled although the fresh review had 4 High findings and 4 `fail` sections. `review.py` now
+reads inline severity tags anywhere in a line, and a `fail` section with no High finding of its own counts as a High
+finding named after the section (`§7`). Decisions are written back as `[Status: ...]` after the tag or heading.
+After the fix the panel showed "12 findings, 6 open High" and Mark Implemented was disabled, naming them.
+
+### How it was verified
+
+| Claim | Evidence |
+|---|---|
+| R15 persona from a picked element | real: Ask mode on, a heading of a sim-bench spec picked, Architect asked: verdict Concerns with likes, concerns + fixes and questions on the card; ~$0.22 of the $1.00 cap |
+| R15 feedback saves | real: Like with a note and a Question saved to `feedback.md` in the copied spec folder (anchors `#1-problem`, `#2-goal`); "Feedback (2)" listed |
+| R9 real `/code-review` | real: Run code review on a copied spec: the agent ran git / ls (allowed by the owner's rules), read the checklist and the spec files, wrote REVIEW.md (approved on the page), added TODO lines (approved), an updates.md edit denied; ~$0.55 |
+| R9 which command ran | the session transcript: the project's `.claude/commands/code-review.md` was expanded (see above) |
+| R10 / R12 per-section reviews read and gated | `tests/test_review.py::test_parse_sectioned_review_with_inline_tags`, `::test_sectioned_decisions_written_back` (made-up fixture); real: panel "12 findings, 6 open High", Mark Implemented disabled; the existing sim-bench reviews parse (5, 6 and 11 findings; two all-pass reviews have none) |
+| R13 on old specs | real: the three copied specs show "⚠ format" (they predate the eight-section PRD) |
+| No page errors | Playwright `pageerror` list empty in every run |
+| Full suite | 284 passed (39 in Chromium), 2026-12-18 |
+| Not done | R5 buttons on review findings, R7 question → persona and the open-questions reader, R10 Part 4 persona views, R11 Ask persona on a finding, this spec's own `/code-review` |
+
 ## 2026-12-18 — W1 personas built (feature 3.1, Ask a persona)
 
 **Status:** In Progress. T1.1-T1.4 done on branch `spec002/personas` (not merged). R1-R4 ●.

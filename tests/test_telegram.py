@@ -98,3 +98,12 @@ def test_poll_error_retries_without_leaking_token():
 
     channel = TelegramChannel("1:secret", OWNER, transport=httpx.MockTransport(handler), retry_s=0.01)
     assert [r.kind for r in take(channel, 1)] == ["status"]
+
+
+def test_token_never_in_logs(caplog):
+    """Review of spec-001 (§9): httpx logs each request URL at INFO, and the Bot API URL holds the token."""
+    import logging
+    caplog.set_level(logging.DEBUG)
+    api = FakeBotApi([])
+    asyncio.run(api.channel().send_text("hello"))
+    assert api.calls and "secret" not in caplog.text

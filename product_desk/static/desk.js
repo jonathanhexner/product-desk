@@ -6,10 +6,12 @@
   var current = {pid: '', path: '', shown: ''}, socket = null;
   var MD_LIBS = '<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"><\/script>' +
     '<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"><\/script>';
-  var askOn = false, askTarget = null, docFrame = null;
-  var bridge = Promise.all(['ask_bridge.js', 'feedback_bridge.js'].map(function(f){    // Ask picker + feedback buttons (spec-002)
+  var askOn = false, askTarget = null, docFrame = null, askReady = false;
+  // Ask picker + feedback buttons (spec-002), inlined into markdown pages; HTML gets them from the server.
+  var bridge = Promise.all(['ask_bridge.js', 'feedback_bridge.js'].map(function(f){
     return fetch('/static/' + f).then(function(r){ return r.ok ? r.text() : ''; }).catch(function(){ return ''; });
-  })).then(function(s){ return s.join('\n'); });
+  }));
+  var ASK_MISSING = 'Ask mode is unavailable here: the picker script did not load (reload the page)';
   function el(tag, text, cls){ var e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; }
   async function json(url, opts){
     var r = await fetch(url, opts);
@@ -63,7 +65,7 @@
     var f = el('iframe'); f.id = 'frame'; f.title = 'Document';
     f.setAttribute('sandbox', 'allow-scripts allow-popups');
     f.addEventListener('load', sendMode);
-    docFrame = f;
+    docFrame = f; askReady = false;
     return f;
   }
   function markdownPage(text, picker){
@@ -72,6 +74,9 @@
       'table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%}td,th{border:1px solid #ddd;padding:4px 8px}pre{background:#f5f4f0;padding:10px;overflow:auto}</style>' +
       MD_LIBS + '<div id="out"></div><script>var md=' + data + ';' +
       'document.getElementById("out").innerHTML = window.marked ? marked.parse(md) : "<pre>" + md.replace(/&/g,"&amp;").replace(/</g,"&lt;") + "</pre>";' +
+      'var seen={};document.querySelectorAll("#out h1,#out h2,#out h3,#out h4,#out h5,#out h6").forEach(function(h){if(h.id)return;' +
+      'var b=h.textContent.replace(/\\s+/g," ").trim().toLowerCase().replace(/[^\\w\\- ]+/g,"").replace(/ /g,"-").slice(0,120)||"section",id=b,n=1;' +
+      'while(seen[id]||document.getElementById(id)){id=b+"-"+n++;}seen[id]=1;h.id=id;});' +
       'document.querySelectorAll("code.language-mermaid").forEach(function(c){var d=document.createElement("div");d.className="mermaid";d.textContent=c.textContent;c.parentNode.replaceWith(d);});' +
       'if (window.mermaid){mermaid.initialize({startOnLoad:false});mermaid.run();}<\/script>' +
       (picker ? '<script>' + picker.replace(/<\/(script)/gi, '<\\/$1') + '<\/script>' : '');
@@ -90,6 +95,7 @@
     if (window.DeskLayout && current.pid) b.appendChild(DeskLayout.pinButton(current.pid, path));   // W6
     if (note) b.appendChild(el('span', note));
     if (pickable && askOn) b.appendChild(el('span', ASK_NOTE, 'asknote'));
+    if (pickable === null) b.appendChild(el('span', ASK_MISSING, 'askwarn'));
     return b;
   }
   // Ask mode (spec-003): the frame's picker outlines and picks; the desk listens only to the frame it shows (R5).
@@ -103,6 +109,12 @@
     if (askOn && t && !note) document.getElementById('docbar').appendChild(el('span', ASK_NOTE, 'asknote'));
     if (!askOn && note) note.remove();
     sendMode();
+    if (askOn) setTimeout(checkAskReady, 2500);
+  }
+  // L3: a toggle that does nothing is worse than none; say so when the frame's picker never answered.
+  function checkAskReady(){
+    var b = document.getElementById('docbar');
+    if (askOn && docFrame && !askReady && b && !b.querySelector('.askwarn')) b.appendChild(el('span', ASK_MISSING, 'askwarn'));
   }
   function setTarget(t){
     askTarget = t;
@@ -123,7 +135,10 @@
   }
   window.addEventListener('message', function(ev){
     if (!docFrame || ev.source !== docFrame.contentWindow || !ev.data) return;
-    if (ev.data.deskAsk === 'ready') sendMode();
+    if (ev.data.deskAsk === 'ready'){
+      askReady = true; sendMode();
+      var w = document.querySelector('#docbar .askwarn'); if (w) w.remove();
+    }
     else if (ev.data.deskAsk === 'esc') setAsk(false);
     else if (ev.data.deskAsk === 'pick' && askOn && ev.data.target){
       var t = ev.data.target, s = function(v, n){ return String(v || '').slice(0, n); };
@@ -147,9 +162,12 @@
     if (r.status === 409){ return askRender(pid, path, body); }
     if (!r.ok){ docPane.appendChild(bar(path)); docPane.appendChild(el('p', body.detail || ('failed: ' + r.status), 'err')); return; }
     current.shown = body.shown;
-    var picker = body.kind === 'markdown' ? await bridge : '';
+    var parts = body.kind === 'markdown' ? await bridge : ['', ''];
+    var picker = parts.join('\n');
     if (current.path !== path) return;
-    docPane.appendChild(bar(path, body.rendered ? 'rendered just now' : (body.shown !== path ? 'showing ' + body.shown : ''), body.kind !== 'text'));
+    // No Ask toggle on a markdown page whose picker didn't load; null makes the bar say why (L3).
+    var pickable = body.kind === 'text' ? false : (body.kind === 'markdown' && !parts[0] ? null : true);
+    docPane.appendChild(bar(path, body.rendered ? 'rendered just now' : (body.shown !== path ? 'showing ' + body.shown : ''), pickable));
     if (body.kind === 'html'){
       var f = frame(); f.src = '/doc/' + encodeURIComponent(pid) + '/' + body.shown.split('/').map(encodeURIComponent).join('/');
       docPane.appendChild(f);

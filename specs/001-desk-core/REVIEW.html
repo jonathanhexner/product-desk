@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>REVIEW</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+  /* Stylesheet for generated HTML views of Markdown docs (scripts/md2html.py).
+     Palette matches the Albumify HTML docs (specs/106 plan/architecture). */
+  :root{
+    --ground:#F5F0E7; --surface:#FFFFFF; --surface-2:#FBF6EC; --line:#E4DACB;
+    --ink:#1B1714; --ink-dim:#4A4239; --muted:#766B5C; --accent:#A96E12; --eng:#2A7288;
+    --good:#3E7A46; --warn:#B0791B; --crit:#B25B3C;
+    --sans:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+      --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+      --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+    --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+    --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  /* override pandoc's default template (max-width:36em, side padding) */
+  body{margin:0;max-width:none;background:var(--ground);color:var(--ink);font-family:var(--sans);line-height:1.6;
+    -webkit-font-smoothing:antialiased;padding:0 16px;font-size:16px;}
+  header#title-block-header{display:none;}
+  .md-wrap{max-width:960px;margin:0 auto;padding:40px 0 80px;}
+  .md-banner{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted);border:1px solid var(--line);background:var(--surface-2);border-radius:8px;
+    padding:8px 12px;margin-bottom:28px;}
+  .md-banner a{color:var(--accent);}
+  h1,h2,h3,h4{letter-spacing:-0.02em;font-weight:800;line-height:1.15;margin:1.6em 0 .5em;}
+  h1{font-size:clamp(28px,4.5vw,44px);margin-top:0;}
+  h2{font-size:clamp(20px,2.6vw,28px);padding-bottom:.25em;border-bottom:1px solid var(--line);}
+  h3{font-size:18px;}
+  h4{font-size:15px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--accent);}
+  p,li{color:var(--ink);}
+  a{color:var(--accent);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  code{font-family:var(--mono);font-size:.88em;background:var(--surface-2);border:1px solid var(--line);
+    border-radius:4px;padding:1px 5px;}
+  pre{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;
+    overflow-x:auto;font-size:13px;line-height:1.5;}
+  pre code{background:none;border:0;padding:0;}
+  blockquote{margin:1em 0;padding:8px 18px;border-left:3px solid var(--accent);background:var(--surface-2);
+    color:var(--ink-dim);border-radius:0 8px 8px 0;}
+  hr{border:0;border-top:1px solid var(--line);margin:2.2em 0;}
+  .table-wrap,table{max-width:100%;}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:1.2em 0;table-layout:auto;}
+  td,th{overflow-wrap:anywhere;}
+  td code{white-space:normal;overflow-wrap:anywhere;}
+  thead th{text-align:left;font-family:var(--mono);font-size:12px;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--muted);border-bottom:2px solid var(--line);padding:8px 10px;background:var(--surface-2);}
+  td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+  tbody tr:nth-child(even) td{background:var(--surface);}
+  input[type=checkbox]{accent-color:var(--accent);margin-right:6px;}
+  nav#TOC{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 20px;margin:0 0 32px;}
+  nav#TOC ul{margin:0;padding-left:18px;}
+  nav#TOC li{font-size:14px;margin:3px 0;}
+  img{max-width:100%;}
+  strong{color:var(--ink);}
+  /* PRD change marking (WORKFLOW.md, 2026-10-23). Hue = type of change only: NEW green, CHANGED amber,
+     EXISTING grey, REMOVED red. Progress never uses hue: "●" done, "○" planned, "◐" partly done. */
+  :root{--new-fg:#1F6B2E;--new-bg:#E3F3E5;--new-bd:#8CC497;--chg-fg:#7A4A00;--chg-bg:#FFF1D6;--chg-bd:#E2B866;
+    --same-fg:#5A5248;--same-bg:#F1EEE9;--same-bd:#CFC6B8;--del-fg:#8E2F1C;--del-bg:#FBE4DE;--del-bd:#E3A08F;--card:#FFFFFF}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;
+    --chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;--same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;
+    --del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}}
+  :root[data-theme="dark"]{--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;--chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;
+    --same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;--del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.04em;line-height:1.5;
+    padding:0 6px;border-radius:3px;border:1px solid;white-space:nowrap;vertical-align:1px}
+  .tag.new{color:var(--new-fg);background:var(--new-bg);border-color:var(--new-bd)}
+  .tag.chg{color:var(--chg-fg);background:var(--chg-bg);border-color:var(--chg-bd)}
+  .tag.same{color:var(--same-fg);background:var(--same-bg);border-color:var(--same-bd)}
+  .tag.del{color:var(--del-fg);background:var(--del-bg);border-color:var(--del-bd)}
+  mark{background:#FFE9A8;color:#1B1714;padding:1px 3px;border-radius:2px}
+  .legend{font-size:13px;color:var(--ink-dim);margin:.4em 0 1.2em}
+  td:first-child{white-space:nowrap}
+  /* diagrams sit on a paper card in both themes: mermaid fills are light-theme colours */
+  div.mermaid{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin:1.2em 0;overflow-x:auto;text-align:center}
+  /* wide tables and diagrams break out of the 960px prose column (up to 1240px), centred */
+  .md-wrap > table, div.mermaid{width:min(1240px,calc(100vw - 32px));max-width:none;position:relative;left:50%;transform:translateX(-50%);box-sizing:border-box}
+
+  </style>
+</head>
+<body>
+<div class="md-banner">Generated from <a href="REVIEW.md">REVIEW.md</a> by scripts/md2html.py &middot; do not edit this HTML by hand</div><div class="md-wrap">
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#spec-001--code-review"
+id="toc-spec-001--code-review">spec-001 — Code review</a>
+<ul>
+<li><a href="#part-1-how-it-works" id="toc-part-1-how-it-works">Part 1:
+How it works</a></li>
+<li><a href="#part-2-findings" id="toc-part-2-findings">Part 2:
+Findings</a></li>
+<li><a href="#part-3-verdict-per-area"
+id="toc-part-3-verdict-per-area">Part 3: Verdict per area</a></li>
+<li><a href="#part-4-persona-views" id="toc-part-4-persona-views">Part
+4: Persona views</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="spec-001--code-review">spec-001 — Code review</h1>
+<p><strong>Status:</strong> Passed (0 open High; 1 High found and fixed)
+· <strong>Date:</strong> 2026-12-18 · <strong>Base:</strong>
+<code>main</code> <code>29a048b</code> + branch <code>closeout/w7</code>
+· <strong>Checklist:</strong> <code>docs/CODE_REVIEW_CHECKLIST.md</code>
+· <strong>Reviewer:</strong> self-review (the agent that closed out W7
+and fixed what it found; it did not build W1-W6). Treat it as a
+self-review, not an independent one.</p>
+<p>Tests run now: <code>.venv/Scripts/python -m pytest -q</code> → all
+pass on Windows (count in updates.md, 2026-12-18), Chromium for
+<code>tests/e2e</code>.</p>
+<h2 id="part-1-how-it-works">Part 1: How it works</h2>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>__main__.py</code>, <code>scripts/desk.bat</code></td>
+<td>Start on 127.0.0.1, per-launch token, open the browser</td>
+</tr>
+<tr>
+<td><code>app.py</code> (134 lines)</td>
+<td><code>create_app</code>: one registry, the phone channel
+(<code>pump</code>), the routers, the guard in front</td>
+</tr>
+<tr>
+<td><code>routes/guard.py</code></td>
+<td><code>LocalOnly</code>: client address, <code>Host</code>,
+<code>Origin</code>, WebSocket token (R1)</td>
+</tr>
+<tr>
+<td><code>routes/hub.py</code></td>
+<td><code>ProjectHub</code>: file watcher, sockets, chat history
+replayed on reconnect, approvals to the phone</td>
+</tr>
+<tr>
+<td><code>routes/projects.py</code>, <code>routes/documents.py</code>,
+<code>routes/chat.py</code></td>
+<td>Projects + prefs + roles; navigator + documents + raw file; the
+project WebSocket</td>
+</tr>
+<tr>
+<td><code>config.py</code>, <code>prefs.py</code>,
+<code>projects.py</code></td>
+<td><code>desk.yaml</code> schema; owner prefs (<code>PrefsUpdate</code>
+is all the page may change); projects and one <code>AgentSession</code>
+each</td>
+</tr>
+<tr>
+<td><code>readers.py</code>, <code>navigator.py</code>,
+<code>documents.py</code>, <code>watcher.py</code>,
+<code>layout.py</code></td>
+<td>Navigator readers; documents and the render command (no shell); file
+changes; role anchors</td>
+</tr>
+<tr>
+<td><code>agent_session.py</code>, <code>permissions.py</code>,
+<code>claude_cli.py</code></td>
+<td>The SDK client per project; <code>PermissionBroker</code> (page /
+phone answers, git guard, Ask-turn guard)</td>
+</tr>
+<tr>
+<td><code>channels/</code></td>
+<td><code>MessageChannel</code>, <code>pump</code>,
+<code>TelegramChannel</code></td>
+</tr>
+<tr>
+<td><code>transcripts.py</code>, <code>sessions_api.py</code>,
+<code>actions.py</code></td>
+<td>Session index and resume (W4); one-click actions (W5)</td>
+</tr>
+<tr>
+<td><code>static/</code></td>
+<td><code>index.html</code>, <code>desk.js</code> (panes, chat, Ask),
+<code>sessions.js</code>, <code>actions.js</code>,
+<code>layout.js</code></td>
+</tr>
+</tbody>
+</table>
+<p>Dependency direction: <code>app.py</code> → <code>routes/*</code> and
+feature routers → helpers (<code>config</code>, <code>documents</code>,
+<code>agent_session</code>, ...) → pydantic / SDK. FastAPI is imported
+only by <code>app.py</code>, <code>routes/*</code> and the
+<code>*_api</code> / router modules; helpers test without it. Nothing
+imports <code>app.py</code> except <code>__main__</code> and tests
+(checked with grep).</p>
+<p>Data flow: page → HTTP routes / WebSocket (guarded) →
+<code>AgentSession.send</code> → SDK → CLI subprocess in the project
+folder → <code>can_use_tool</code> → <code>PermissionBroker</code> →
+card on the page and on Telegram → first answer wins → events back
+through <code>ProjectHub.emit</code> → every page;
+<code>FileWatcher</code> → <code>files</code> events → the page reloads
+the navigator and the open document.</p>
+<h2 id="part-2-findings">Part 2: Findings</h2>
+<h3 id="high">High</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Finding</th>
+<th>Evidence</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H1</td>
+<td>The Telegram bot token reached the console log: httpx logs every
+request URL at INFO, <code>__main__</code> logs at INFO, and the Bot API
+URL holds the token (§9 "secrets never in logs")</td>
+<td><code>channels/telegram.py:31</code>
+(<code>base_url=.../bot{token}/</code>); httpx <code>_client.py</code>
+"HTTP Request: ..." at INFO</td>
+<td>Fixed 2026-12-18: httpx kept to warnings in
+<code>channels/telegram.py</code>;
+<code>tests/test_telegram.py::test_token_never_in_logs</code> fails
+without the fix. Nothing was written to a file or the repo; the owner
+may still want to rotate the token if a console log was shared</td>
+</tr>
+</tbody>
+</table>
+<h3 id="medium">Medium</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Finding</th>
+<th>Evidence</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M1</td>
+<td>Page input models <code>AddProject</code> and <code>RunAction</code>
+accepted unknown fields (§6 <code>extra="forbid"</code>)</td>
+<td><code>routes/projects.py</code> <code>AddProject</code>;
+<code>actions.py</code> <code>RunAction</code></td>
+<td>Fixed 2026-12-18</td>
+</tr>
+<tr>
+<td>M2</td>
+<td><code>app.py</code> was 472 lines mixing the guard, the hub and
+every core route (§1)</td>
+<td>spec-003 L1</td>
+<td>Fixed 2026-12-18: <code>routes/</code> package, <code>app.py</code>
+134 lines; tests unchanged and green</td>
+</tr>
+<tr>
+<td>M3</td>
+<td>R9's phone path has never been tried for real: only a fake Bot API
+and an outbound test message</td>
+<td>spec R9 ◐; <code>tests/test_telegram.py</code> (fake)</td>
+<td>Open: needs the owner's tap on one approval (TODO.md)</td>
+</tr>
+<tr>
+<td>M4</td>
+<td>The git guard covers commit / push / merge / rebase / reset / tag /
+branch -d; <code>git checkout -- .</code>, <code>git restore</code>,
+<code>git clean -f</code> and <code>git stash drop</code> also lose work
+but are not forced to ask</td>
+<td><code>permissions.py</code> <code>GIT_CHANGES</code></td>
+<td>Open (TODO.md). They still ask unless the project's rules allow
+them</td>
+</tr>
+<tr>
+<td>M5</td>
+<td>WebSocket messages other than <code>ask</code> (prompt, approve,
+deny, stop, retry) are read from a dict without a schema; odd types are
+coerced or ignored rather than refused with a plain error (§6)</td>
+<td><code>routes/chat.py</code> <code>handle</code></td>
+<td>Open (TODO.md)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="low">Low</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Finding</th>
+<th>Evidence</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1</td>
+<td><code>static/desk.js</code> is 351 lines (&gt;300): panes, chat and
+Ask in one script</td>
+<td><code>wc -l</code></td>
+<td>Open (TODO.md)</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>The switcher's "N waiting" badge updates on page load, not live; the
+real check needed a reload to show it</td>
+<td>real check 2026-12-18 (updates.md)</td>
+<td>Open (TODO.md)</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>Action buttons don't refresh live when desk.yaml changes (noted in
+W5)</td>
+<td>spec-001 updates.md, W5</td>
+<td>Open (TODO.md)</td>
+</tr>
+<tr>
+<td>L4</td>
+<td><code>brief.html</code> still showed the W1-W3 state</td>
+<td><code>brief.html</code> chips and timeline</td>
+<td>Fixed 2026-12-18</td>
+</tr>
+<tr>
+<td>L5</td>
+<td><code>tests/test_generic.py</code> skipped <code>.md</code> /
+<code>.yaml</code> files in the package (the default persona files)</td>
+<td><code>tests/test_generic.py</code></td>
+<td>Fixed 2026-12-18 (also names trip-notebook)</td>
+</tr>
+<tr>
+<td>L6</td>
+<td><code>agent_session.py</code> is 301 lines, at the limit; one
+responsibility (the SDK session)</td>
+<td><code>wc -l</code></td>
+<td>Accepted 2026-12-18</td>
+</tr>
+</tbody>
+</table>
+<h2 id="part-3-verdict-per-area">Part 3: Verdict per area</h2>
+<table>
+<thead>
+<tr>
+<th>§</th>
+<th>Area</th>
+<th>Verdict</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Structure</td>
+<td>pass-with-followup</td>
+<td>M2 fixed; L1, L6</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Code quality</td>
+<td>pass</td>
+<td>No bare <code>except</code>; each <code>except Exception</code> is
+at an I/O or channel edge with a comment; no prints; logging only</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Naming, packages</td>
+<td>pass</td>
+<td>Full imports; <code>routes/</code> groups the route modules;
+<code>__all__</code> on the new modules</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Layering</td>
+<td>pass</td>
+<td>No reverse imports; framework at the edge; prefs written only
+through <code>Prefs.save</code> in one process; nothing project-specific
+(<code>tests/test_generic.py</code>)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Testability</td>
+<td>pass-with-followup</td>
+<td>Inventory below; real checks on two projects plus the sim-bench
+copy; M3 open</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Boundary contracts</td>
+<td>pass-with-followup</td>
+<td>desk.yaml and prefs validated with <code>extra="forbid"</code> and
+plain errors naming the key; M1 fixed; M5 open</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Documentation</td>
+<td>pass</td>
+<td>spec, tasks, brief (L4 fixed), updates, this file, README,
+CLAUDE.md, CHANGES_LOG</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Risk register</td>
+<td>pass-with-followup</td>
+<td>Medium / Low items in TODO.md; old prefs without <code>role</code>
+load
+(<code>tests/test_prefs.py::test_old_prefs_file_without_role_still_loads</code>);
+watcher poll unchanged</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Security</td>
+<td>pass (after H1)</td>
+<td>See below</td>
+</tr>
+</tbody>
+</table>
+<p><strong>§5 Test inventory (spec-001 files):</strong> unit and
+fake-agent tests 143 (<code>test_app</code> 19,
+<code>test_agent_session</code> 14, <code>test_permissions</code> 11,
+<code>test_readers</code> 10, <code>test_transcripts</code> 10,
+<code>test_documents</code> 9, <code>test_layout</code> 8,
+<code>test_chat_app</code> 8, <code>test_claude_cli</code> 8,
+<code>test_prefs</code> 7, <code>test_actions</code> 7,
+<code>test_config</code> 6, <code>test_watcher</code> 6,
+<code>test_telegram</code> 6, <code>test_projects</code> 5,
+<code>test_channels</code> 4, <code>test_server</code> 3 real uvicorn,
+<code>test_generic</code> 1); browser end-to-end 16
+(<code>test_desk_e2e</code> 9, <code>test_layout_e2e</code> 5,
+<code>test_sessions_e2e</code> 1, <code>test_actions_e2e</code> 1); real
+agent: Stage 1 checks (updates.md 2026-11-28), W4 resume, and the W7
+checks on a sim-bench copy. Fakes: the SDK client and the Bot API are
+faked so the suite runs offline and free; the real runs cover them,
+except the Telegram tap (M3).</p>
+<p><strong>§5 Failure-mode walk-through:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Failure the spec must prevent</th>
+<th>Test that fails if it comes back</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Another web page or PC drives the desk</td>
+<td><code>tests/test_app.py::test_rejects_non_local_client</code>,
+<code>::test_foreign_origin_rejected</code>,
+<code>::test_ws_without_token_rejected</code>;
+<code>tests/test_server.py</code></td>
+</tr>
+<tr>
+<td><code>bypassPermissions</code> from config or prefs</td>
+<td><code>tests/test_permissions.py::test_bypass_mode_refused</code>;
+<code>tests/test_agent_session.py::test_bypass_mode_refused_by_session</code></td>
+</tr>
+<tr>
+<td>git push without asking</td>
+<td><code>tests/test_permissions.py::test_git_push_asks_even_if_allowed</code></td>
+</tr>
+<tr>
+<td>An Ask turn edits a file</td>
+<td><code>tests/test_permissions.py::test_ask_turn_denies_writes_without_asking</code>,
+<code>tests/test_chat_app.py::test_ask_turn_cannot_edit_but_edit_turn_can</code></td>
+</tr>
+<tr>
+<td>Stopped turn's output leaks into the next</td>
+<td><code>tests/test_agent_session.py::test_interrupt_drains_old_output</code></td>
+</tr>
+<tr>
+<td>API key used instead of the subscription</td>
+<td><code>tests/test_agent_session.py::test_api_key_removed_from_env</code></td>
+</tr>
+<tr>
+<td>Bot token in logs</td>
+<td><code>tests/test_telegram.py::test_token_never_in_logs</code></td>
+</tr>
+<tr>
+<td>The page changes prefs other than layout / role / pinned</td>
+<td><code>tests/test_layout.py::test_put_prefs_cannot_change_other_prefs</code></td>
+</tr>
+<tr>
+<td>Paths outside the project</td>
+<td><code>tests/test_documents.py</code>,
+<code>tests/test_readers.py</code> (<code>safe_path</code>)</td>
+</tr>
+<tr>
+<td>Project names in the package</td>
+<td><code>tests/test_generic.py::test_no_project_names_in_package</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>§9 Security:</strong></p>
+<ul>
+<li><strong>127.0.0.1, Host, Origin, token:</strong>
+<code>routes/guard.py</code>, tests above; documents in a sandboxed
+frame with an opaque origin (<code>DOC_SANDBOX</code>).</li>
+<li><strong>No <code>bypassPermissions</code>:</strong> refused at prefs
+load and session start; the page can't set <code>permission_mode</code>
+(<code>PrefsUpdate</code>).</li>
+<li><strong>Secrets:</strong> token and chat id only in
+<code>~/.product_desk/prefs.json</code>; <code>page_prefs</code> never
+sends the channel; H1 fixed.</li>
+<li><strong>Subprocesses:</strong> the render command runs with
+<code>shell=False</code> and an argument list, after a one-time OK per
+project.</li>
+<li><strong>Paths:</strong> <code>safe_path</code> + no hidden folders
+(<code>documents.py</code>).</li>
+<li><strong>Telegram:</strong> messages carry tool, target and counts
+only; other chats ignored
+(<code>tests/test_telegram.py::test_other_chat_ignored</code>).</li>
+</ul>
+<p><strong>Definition of done vs. state:</strong> every requirement is ●
+except R9 (◐: the owner's phone tap, M3). The owner's instruction for
+this close-out (2026-12-18) is "if no High remains, set Implemented", so
+the spec is marked Implemented with R9's tap recorded as the one open
+item. The Stage 1 gate (a week of real use) is a roadmap gate, not a
+requirement of this spec, and is still open.</p>
+<p><strong>Follow-up tickets:</strong> M3, M4, M5, L1, L2, L3 →
+<code>TODO.md</code>.</p>
+<h2 id="part-4-persona-views">Part 4: Persona views</h2>
+<p>Not run for this review, to keep real spend low; the architect's
+earlier view on §3a is in spec-002's updates.md (2026-12-18, verdict
+Concerns, about $0.10). Ask the personas from the desk on this file if
+you want their view before relying on it.</p>
+</div>
+</body>
+</html>

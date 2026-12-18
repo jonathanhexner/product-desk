@@ -18,6 +18,8 @@ logger = logging.getLogger(__name__)
 TIMEOUT_S = 600.0
 GIT_CHANGES = re.compile(r"\bgit\b(?:\s+-\S+(?:\s+\S+)?)*\s+(commit|push|merge|rebase|reset|tag|branch\s+-[dDmM])\b")
 TARGET_KEYS = ("file_path", "notebook_path", "path", "command", "url", "pattern")
+WRITE_TOOLS = ("Edit", "Write", "MultiEdit", "NotebookEdit")
+ASK_TURN_DENIAL = "{tool} is not allowed in an Ask turn: it only answers. Use Edit on the page to change files."
 
 Announce = Callable[[ApprovalRequest], Awaitable[None]]
 Resolved = Callable[[ApprovalRequest, bool], Awaitable[None]]
@@ -61,6 +63,8 @@ class PermissionBroker:
         self.on_resolved = on_resolved
         self.timeout_s = timeout_s
         self._waiting: Dict[str, Tuple[asyncio.Future, ApprovalRequest]] = {}
+        # Set for an Ask turn from the page (spec-003 L5): file-writing tools are denied without asking.
+        self.read_only = False
 
     def pending(self) -> List[ApprovalRequest]:
         return [req for _f, req in self._waiting.values()]
@@ -70,6 +74,9 @@ class PermissionBroker:
 
     async def ask(self, tool_name: str, input_data: Dict[str, Any], context: ToolPermissionContext):
         """The SDK's `can_use_tool`: wait for an answer; none in `timeout_s` means deny."""
+        if self.read_only and tool_name in WRITE_TOOLS:
+            logger.info("%s denied: Ask turn", tool_name)
+            return PermissionResultDeny(message=ASK_TURN_DENIAL.format(tool=tool_name))
         request_id = uuid4().hex
         target, summary = describe(tool_name, input_data, self.root)
         kind = {"AskUserQuestion": "question", "ExitPlanMode": "plan"}.get(tool_name, "tool")
@@ -139,6 +146,17 @@ class PermissionBroker:
                 "hookEventName": "PreToolUse", "permissionDecision": "ask",
                 "permissionDecisionReason": f"git {match.group(1).split()[0]} changes history or a remote; the desk always asks"}}
         return {}
+
+
+    async def ask_turn_guard(self, input_data: Dict[str, Any], tool_use_id: Optional[str], context: Any) -> Dict[str, Any]:
+        """PreToolUse hook on the write tools: an Ask turn can't change files, even when the project's rules or
+        `acceptEdits` would let the write skip `can_use_tool` (spec-003 L5)."""
+        tool_name = str(input_data.get("tool_name", ""))
+        if not self.read_only or tool_name not in WRITE_TOOLS:
+            return {}
+        return {"hookSpecificOutput": {
+            "hookEventName": "PreToolUse", "permissionDecision": "deny",
+            "permissionDecisionReason": ASK_TURN_DENIAL.format(tool=tool_name)}}
 
 
 READ_ONLY_TOOLS = ("Read", "Grep", "Glob")

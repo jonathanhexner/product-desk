@@ -267,6 +267,10 @@
 id="toc-spec-003--progress--verification-updates">spec-003 — Progress
 &amp; verification updates</a>
 <ul>
+<li><a
+href="#2026-12-18--synced-with-stage-2-and-spec-002-l1-l3-l4-l5-fixed"
+id="toc-2026-12-18--synced-with-stage-2-and-spec-002-l1-l3-l4-l5-fixed">2026-12-18
+— Synced with Stage 2 and spec-002; L1 L3 L4 L5 fixed</a></li>
 <li><a href="#2026-12-04--approved-built-reviewed-code-review"
 id="toc-2026-12-04--approved-built-reviewed-code-review">2026-12-04 —
 Approved, built, reviewed (Code Review)</a></li>
@@ -278,6 +282,93 @@ id="toc-2026-12-04--drafted">2026-12-04 — Drafted</a></li>
 <h1 id="spec-003--progress--verification-updates">spec-003 — Progress
 &amp; verification updates</h1>
 <p>Newest first.</p>
+<h2
+id="2026-12-18--synced-with-stage-2-and-spec-002-l1-l3-l4-l5-fixed">2026-12-18
+— Synced with Stage 2 and spec-002; L1 L3 L4 L5 fixed</h2>
+<p>Owner (2026-12-18): "sync it with the latest activities" before his
+own try. Status stays <strong>Code Review</strong> until then.</p>
+<p>What changed:</p>
+<ul>
+<li><strong>Two bridges in one frame.</strong> The feedback buttons
+(spec-002) are added next to the Ask picker. In Ask mode a click on a
+feedback button used to be swallowed by the picker; now it opens the
+feedback note and picking still works. A picked block's text left the
+buttons in ("... Like Dislike Question"); now the desk's own elements
+are left out.</li>
+<li><strong>L5:</strong> an Ask turn can't change files:
+<code>PermissionBroker</code> denies Edit / Write / MultiEdit /
+NotebookEdit without asking, as <code>can_use_tool</code> and as a
+PreToolUse hook (so a project rule or <code>acceptEdits</code> can't let
+it through). Bash still asks as usual. Edit turns are unchanged.</li>
+<li><strong>L3:</strong> a markdown page whose picker didn't load shows
+no Ask toggle and says why; if an HTML frame never answers after Ask is
+turned on, the bar says so.</li>
+<li><strong>L4:</strong> headings in markdown shown in the page get ids
+(the same slug the feedback buttons use), so Ask prompts and feedback
+name the same <code>#anchor</code>.</li>
+<li><strong>L1:</strong> routes moved from <code>app.py</code> into
+<code>product_desk/routes/</code> (<code>ask_prompt</code> and the
+socket in <code>routes/chat.py</code>, <code>raw_document</code> in
+<code>routes/documents.py</code>).</li>
+<li>Checked with the rest: sessions picker (the About chip is cleared on
+project switch, kept across a session switch), the chat open / close
+panel (a pick opens it), persona asks from a picked element (real check
+in spec-002 updates).</li>
+</ul>
+<h3 id="how-it-was-verified">How it was verified</h3>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Feedback buttons work in Ask mode; picking still works</td>
+<td><code>tests/e2e/test_ask_e2e.py::test_feedback_buttons_work_in_ask_mode</code>;
+real: on a sim-bench copy, Question opened the note, the chip stayed
+empty</td>
+</tr>
+<tr>
+<td>Picked text leaves out the desk's buttons</td>
+<td><code>tests/e2e/test_ask_e2e.py::test_picked_text_leaves_out_desk_buttons</code></td>
+</tr>
+<tr>
+<td>L5 Ask turn can't edit; the next Edit turn asks</td>
+<td><code>tests/test_permissions.py::test_ask_turn_denies_writes_without_asking</code>,
+<code>tests/test_chat_app.py::test_ask_turn_cannot_edit_but_edit_turn_can</code>,
+<code>tests/test_agent_session.py::test_options_use_project</code> (hook
+registered)</td>
+</tr>
+<tr>
+<td>L3 missing picker</td>
+<td><code>tests/e2e/test_ask_e2e.py::test_missing_picker_says_so</code></td>
+</tr>
+<tr>
+<td>L4 heading anchors</td>
+<td><code>tests/e2e/test_ask_e2e.py::test_markdown_headings_have_anchors</code>;
+real: picked heading carried <code>#3-goal</code></td>
+</tr>
+<tr>
+<td>Real Ask turn</td>
+<td>real: a heading of a sim-bench spec (HTML) picked, Ask: correct
+one-sentence answer, no approval asked, ~$0.17</td>
+</tr>
+<tr>
+<td>L1 behaviour unchanged</td>
+<td>every existing test unchanged and green</td>
+</tr>
+<tr>
+<td>Full suite</td>
+<td>284 passed (39 in Chromium), 2026-12-18</td>
+</tr>
+<tr>
+<td>Not done</td>
+<td>the owner's own try; L2 and L6 wait for a week of use</td>
+</tr>
+</tbody>
+</table>
 <h2 id="2026-12-04--approved-built-reviewed-code-review">2026-12-04 —
 Approved, built, reviewed (Code Review)</h2>
 <p><strong>Status:</strong> Code Review. The owner approved the spec on
@@ -285,7 +376,7 @@ Approved, built, reviewed (Code Review)</h2>
 partly done: the real agent checks below ran, and the owner's own try is
 still open. 140 tests pass, 22 of them new. REVIEW.md has 0 High
 findings. Nothing is committed.</p>
-<h3 id="how-it-was-verified">How it was verified</h3>
+<h3 id="how-it-was-verified-1">How it was verified</h3>
 <table>
 <thead>
 <tr>
@@ -389,7 +480,7 @@ to ask questions, and potentially edit" and "build a quick prototype
 that we can try out on our projects". The owner agreed to write the spec
 first ("do you want to first finish what's required? I think it should
 be pretty simple").</p>
-<h3 id="how-it-was-verified-1">How it was verified</h3>
+<h3 id="how-it-was-verified-2">How it was verified</h3>
 <table>
 <thead>
 <tr>

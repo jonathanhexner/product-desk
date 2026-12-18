@@ -29,11 +29,11 @@ None open. Three found during this review and fixed before writing it (tests add
 - The `ask` error handling first wrapped every socket message; a `ValueError` from any message would have been reported as "Ask: …" → narrowed to the `ask` branch (`product_desk/app.py` `handle`).
 
 ### Low (follow-up, TODO.md)
-- **L1** `product_desk/app.py` is 424 lines (>300). It was 394 before this spec; the routes could move to a `routes/` package. Already over before spec-003.
+- **L1** `product_desk/app.py` is 424 lines (>300). It was 394 before this spec; the routes could move to a `routes/` package. Already over before spec-003. · **Status:** Fixed 2026-12-18: routes moved to product_desk/routes/ (guard, hub, projects, documents, chat); app.py 134 lines
 - **L2** Ask mode stays on when the owner switches documents or projects (`desk.js:9` `askOn` is page-wide). This is deliberate so a refresh after Edit keeps it on, but it may surprise. Decide after a week of use.
-- **L3** If `/static/ask_bridge.js` fails to load, markdown pages show the Ask toggle but picking does nothing, with no message (`desk.js:10`).
-- **L4** Markdown rendered in the page (marked) has no heading ids, so prompts about markdown documents carry no `#anchor`; the heading text is still named.
-- **L5** (architect) "Don't change any files" in an Ask turn is asked for in the prompt, not enforced; an edit attempt still needs Approve. Possible fix: deny Edit / Write during an `ask` turn in `PermissionBroker`.
+- **L3** If `/static/ask_bridge.js` fails to load, markdown pages show the Ask toggle but picking does nothing, with no message (`desk.js:10`). · **Status:** Fixed 2026-12-18: no toggle on a markdown page without the picker; the bar says why, also when an HTML frame never answers
+- **L4** Markdown rendered in the page (marked) has no heading ids, so prompts about markdown documents carry no `#anchor`; the heading text is still named. · **Status:** Fixed 2026-12-18: markdown headings get ids (the feedback buttons' slug)
+- **L5** (architect) "Don't change any files" in an Ask turn is asked for in the prompt, not enforced; an edit attempt still needs Approve. Possible fix: deny Edit / Write during an `ask` turn in `PermissionBroker`. · **Status:** Fixed 2026-12-18: PermissionBroker denies Edit / Write / MultiEdit / NotebookEdit in Ask turns (can_use_tool and a PreToolUse hook)
 - **L6** (app designer) A phone has no hover, so the first tap picks without the hover outline; the dashed outline and the chip show what was picked. Decide after use whether Ask mode is hidden below 700 px.
 
 ## Part 3: Verdict per area

@@ -7,7 +7,7 @@ import logging
 from typing import Any, List
 
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 from product_desk.agent_session import SessionBusy
 from product_desk.config import ActionSpec, DeskConfigError
@@ -36,6 +36,8 @@ class ActionOut(BaseModel):
 
 
 class RunAction(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     project: str
     label: str                                         # must still match: desk.yaml may have changed meanwhile
     input: str = ""

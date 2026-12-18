@@ -2,6 +2,38 @@
 
 Newest first.
 
+## 2026-12-18 — W7 close-out: sim-bench with only its desk.yaml (2.4, R15), code review (2.5), Implemented
+
+**Status:** Implemented, with one owner-only item open: a real Telegram tap for R9. Branch `closeout/w7` (not merged).
+
+**How the second project was checked.** sim-bench itself was not touched (nothing written or committed there). A
+throwaway project folder (outside both repos) held copies of sim-bench's `.desk/desk.yaml`, `ROADMAP.md`, `TODO.md`,
+`CLAUDE.md`, `docs/project/SIGHTINGS.md`, the review checklist and `/code-review` command, and three spec folders.
+The real desk (worktree code, throwaway prefs, the installed Claude Code CLI) was started on it and driven with
+Playwright. Nothing from sim-bench was copied into this repo.
+
+**Code review (2.5):** [REVIEW.md](REVIEW.md), a self-review against `docs/CODE_REVIEW_CHECKLIST.md`. One High:
+the Telegram bot token reached the console log (httpx logs request URLs at INFO). Fixed, with a test. Five Medium
+(two fixed: `extra="forbid"` on page inputs, `app.py` split into `routes/`), six Low (three fixed). Open items are
+in TODO.md. No High remains, so the status is Implemented (owner's rule for this close-out). R9 stays ◐ until the
+owner taps one approval on the phone; the Stage 1 week of real use is still owed.
+
+### How it was verified
+
+| Claim | Evidence |
+|---|---|
+| R15 navigator from sim-bench's desk.yaml alone | real: 4 sections (Roadmap 16, Sightings 143, TODO 122, Specs 3), no page errors; the three old-format specs carry the "⚠ format" badge (they predate the eight-section PRD) |
+| R15 a document opens | real: a sim-bench spec served as HTML, 7 `##` sections, feedback buttons and the Ask picker added on the way out |
+| R15 chat | real: "what is the first rule in CLAUDE.md?" answered from that project's CLAUDE.md, ~$0.15 |
+| R4 switcher badge, real | real: a Write waiting in a second scratch project showed as "scratch2 - 1 waiting" while the other project was open (after a page reload, see REVIEW L2); denied, file not created, ~$0.16 |
+| R15 no project names in the package | `tests/test_generic.py::test_no_project_names_in_package` (now also `.md` / `.yaml`, and trip-notebook) |
+| H1 token not logged | `tests/test_telegram.py::test_token_never_in_logs` (fails with the fix removed) |
+| M1 page inputs refuse unknown fields | `routes/projects.py` `AddProject`, `actions.py` `RunAction` (`extra="forbid"`); full suite |
+| M2 routes split, behaviour unchanged | `product_desk/routes/` (guard, hub, projects, documents, chat); `app.py` 472 → 134 lines; every existing test unchanged and green |
+| Full suite | `PYTHONPATH=D:/pd-wt/closeout .venv/Scripts/python -m pytest -q` → 284 passed (39 in Chromium), 2026-12-18 |
+| Real spend for all W7 / 3.5 / spec-003 checks | about $1.25 (estimates from the turn summaries) |
+| Not done | the owner's Telegram tap (R9); the week of real use (Stage 1 gate); Part 4 persona views on REVIEW.md |
+
 ## 2026-12-18 — W5 Actions built (feature 2.2)
 
 Stage 2 greenlit by the owner on 2026-12-18. Action buttons sit above the chat box, one per `actions:` entry in the project's `.desk/desk.yaml`. A click sends the prompt as a turn in the project's chat. An action whose prompt has `{input}` first opens a small box for the text. An action with `needs_approval: true` first shows what Claude will get, with **Yes, send** / **Cancel**. The server refuses an unconfirmed `needs_approval` action (409), so the check doesn't rely only on the page. With no `actions:` key the desk uses the owner's default list (decision 2026-12-18): Draft spec (`/prd {input}`), Code review (`/code-review`), Push branch (needs approval). `actions: []` means no buttons. The git-always-asks guard (1.8) is unchanged, so Push branch asks twice: once on the page and once more when Claude runs `git push`.

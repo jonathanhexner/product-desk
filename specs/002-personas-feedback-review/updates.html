@@ -267,6 +267,11 @@
 id="toc-spec-002--progress--verification-updates">spec-002 — Progress
 &amp; verification updates</a>
 <ul>
+<li><a
+href="#2026-12-18--35-personas-feedback-and-code-review-on-sim-bench-with-only-its-deskyaml"
+id="toc-2026-12-18--35-personas-feedback-and-code-review-on-sim-bench-with-only-its-deskyaml">2026-12-18
+— 3.5: personas, feedback and code review on sim-bench with only its
+desk.yaml</a></li>
 <li><a href="#2026-12-18--w1-personas-built-feature-31-ask-a-persona"
 id="toc-2026-12-18--w1-personas-built-feature-31-ask-a-persona">2026-12-18
 — W1 personas built (feature 3.1, Ask a persona)</a></li>
@@ -290,6 +295,99 @@ id="toc-2026-11-28--drafted">2026-11-28 — Drafted</a></li>
 <h1 id="spec-002--progress--verification-updates">spec-002 — Progress
 &amp; verification updates</h1>
 <p>Newest first.</p>
+<h2
+id="2026-12-18--35-personas-feedback-and-code-review-on-sim-bench-with-only-its-deskyaml">2026-12-18
+— 3.5: personas, feedback and code review on sim-bench with only its
+desk.yaml</h2>
+<p><strong>Status:</strong> In Progress. R15 ● and R9 ● (first real
+<code>/code-review</code> run). Checked on a throwaway copy of part of
+sim-bench (its desk.yaml, roadmap, TODO, CLAUDE.md, sightings, review
+checklist, <code>/code-review</code> command and three spec folders),
+with the real desk and the installed CLI, driven by Playwright.
+sim-bench itself was only read.</p>
+<p><strong>Which <code>/code-review</code> runs:</strong> the project's
+own <code>.claude/commands/code-review.md</code>, not Claude Code's
+built-in code-review skill. The session transcript shows
+<code>&lt;command-name&gt;/code-review&lt;/command-name&gt;</code>
+expanded to that file's text ("Apply
+<code>docs/guides/CODE_REVIEW_CHECKLIST.md</code> ..."), and the agent
+then read that checklist.</p>
+<p><strong>Found and fixed:</strong> sim-bench's REVIEW.md files use an
+older layout (one <code>### §N &lt;area&gt; — &lt;verdict&gt;</code>
+heading per checklist section, findings tagged inline as
+<code>**F2 (high)**</code>). The desk read them as <strong>0 findings,
+no open High</strong>, so Mark Implemented was enabled although the
+fresh review had 4 High findings and 4 <code>fail</code> sections.
+<code>review.py</code> now reads inline severity tags anywhere in a
+line, and a <code>fail</code> section with no High finding of its own
+counts as a High finding named after the section (<code>§7</code>).
+Decisions are written back as <code>[Status: ...]</code> after the tag
+or heading. After the fix the panel showed "12 findings, 6 open High"
+and Mark Implemented was disabled, naming them.</p>
+<h3 id="how-it-was-verified">How it was verified</h3>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R15 persona from a picked element</td>
+<td>real: Ask mode on, a heading of a sim-bench spec picked, Architect
+asked: verdict Concerns with likes, concerns + fixes and questions on
+the card; ~$0.22 of the $1.00 cap</td>
+</tr>
+<tr>
+<td>R15 feedback saves</td>
+<td>real: Like with a note and a Question saved to
+<code>feedback.md</code> in the copied spec folder (anchors
+<code>#1-problem</code>, <code>#2-goal</code>); "Feedback (2)"
+listed</td>
+</tr>
+<tr>
+<td>R9 real <code>/code-review</code></td>
+<td>real: Run code review on a copied spec: the agent ran git / ls
+(allowed by the owner's rules), read the checklist and the spec files,
+wrote REVIEW.md (approved on the page), added TODO lines (approved), an
+updates.md edit denied; ~$0.55</td>
+</tr>
+<tr>
+<td>R9 which command ran</td>
+<td>the session transcript: the project's
+<code>.claude/commands/code-review.md</code> was expanded (see
+above)</td>
+</tr>
+<tr>
+<td>R10 / R12 per-section reviews read and gated</td>
+<td><code>tests/test_review.py::test_parse_sectioned_review_with_inline_tags</code>,
+<code>::test_sectioned_decisions_written_back</code> (made-up fixture);
+real: panel "12 findings, 6 open High", Mark Implemented disabled; the
+existing sim-bench reviews parse (5, 6 and 11 findings; two all-pass
+reviews have none)</td>
+</tr>
+<tr>
+<td>R13 on old specs</td>
+<td>real: the three copied specs show "⚠ format" (they predate the
+eight-section PRD)</td>
+</tr>
+<tr>
+<td>No page errors</td>
+<td>Playwright <code>pageerror</code> list empty in every run</td>
+</tr>
+<tr>
+<td>Full suite</td>
+<td>284 passed (39 in Chromium), 2026-12-18</td>
+</tr>
+<tr>
+<td>Not done</td>
+<td>R5 buttons on review findings, R7 question → persona and the
+open-questions reader, R10 Part 4 persona views, R11 Ask persona on a
+finding, this spec's own <code>/code-review</code></td>
+</tr>
+</tbody>
+</table>
 <h2
 id="2026-12-18--w1-personas-built-feature-31-ask-a-persona">2026-12-18 —
 W1 personas built (feature 3.1, Ask a persona)</h2>
@@ -403,7 +501,7 @@ security and Part 4 persona views are ours). The
 <code>| # | Finding | Evidence | Status |</code> tables under High /
 Medium / Low.</li>
 </ul>
-<h3 id="how-it-was-verified">How it was verified</h3>
+<h3 id="how-it-was-verified-1">How it was verified</h3>
 <table>
 <thead>
 <tr>
@@ -551,7 +649,7 @@ click (Claude's proposal, not measured).</p>
 asks of 2026-11-28: personas as markdown files that can be asked for an
 opinion, easy Like / Dislike / Question feedback, and a code review
 action using sim-bench's standard. brief.html is not written yet.</p>
-<h3 id="how-it-was-verified-1">How it was verified</h3>
+<h3 id="how-it-was-verified-2">How it was verified</h3>
 <table>
 <thead>
 <tr>

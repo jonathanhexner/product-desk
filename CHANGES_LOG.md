@@ -2,6 +2,26 @@
 
 Every change, newest first: date, tag ([FEATURE]/[BUGFIX]/[REFACTOR]/[DOCS]/[TEST]/[CONFIG]/[PERF]), files, change, reason.
 
+### 2026-12-18 [DOCS] W7 close-out: spec-001 Implemented, REVIEW.md, roadmap 2.4 / 2.5 / 3.5
+**Files**: new `specs/001-desk-core/REVIEW.md`; changed `specs/001-desk-core/{spec,tasks,updates}.md`, `specs/001-desk-core/brief.html`, `specs/002-personas-feedback-review/{spec,tasks,updates}.md`, `specs/003-ask-from-page/{spec,tasks,updates,REVIEW}.md`, `ROADMAP.md`, `TODO.md`, regenerated `.html`.
+**Change**: real checks on a throwaway copy of sim-bench with only its desk.yaml (navigator, document, chat, persona from a picked heading, feedback, real `/code-review`, switcher badge; ~$1.25); self-review of spec-001 (1 High fixed, Medium / Low in TODO.md); spec-001 Implemented with the owner's Telegram tap (R9) open; spec-003 stays Code Review.
+**Reason**: owner decisions 2026-12-18 (second project = sim-bench; sync spec-003 first).
+
+### 2026-12-18 [BUGFIX] Code review panel read older REVIEW.md layouts as 0 findings (spec-002 R10, R12)
+**Files**: `product_desk/review.py`, `tests/test_review.py`.
+**Change**: reads `**F2 (high)**` tags anywhere in a line and treats a `### §N <area> — fail` section without its own High finding as a High finding; decisions written back as `[Status: ...]`.
+**Reason**: found on the 3.5 real check: a fresh review with 4 High findings showed "0 findings, no open High" and left Mark Implemented enabled.
+
+### 2026-12-18 [BUGFIX] Telegram bot token in the console log; page inputs refuse unknown fields (spec-001 review H1, M1)
+**Files**: `product_desk/channels/telegram.py`, `product_desk/actions.py`, `product_desk/routes/projects.py`, `tests/test_telegram.py`, `tests/test_generic.py`.
+**Change**: httpx kept to warnings (its INFO line printed the Bot API URL with the token); `extra="forbid"` on `AddProject` and `RunAction`; the generic test also scans `.md` / `.yaml` and names trip-notebook.
+**Reason**: CODE_REVIEW_CHECKLIST §9 (secrets never in logs) and §6.
+
+### 2026-12-18 [FEATURE] spec-003 synced with Stage 2 + spec-002; L1 L3 L4 L5
+**Files**: new `product_desk/routes/{__init__,guard,hub,projects,documents,chat}.py`; changed `product_desk/app.py` (472 → 134 lines), `product_desk/permissions.py`, `product_desk/agent_session.py`, `product_desk/static/{desk.js,ask_bridge.js,index.html}`, `tests/test_{permissions,chat_app,agent_session}.py`, `tests/e2e/test_ask_e2e.py`.
+**Change**: Ask turns deny Edit / Write (L5); no Ask toggle when the picker failed to load, with a note (L3); markdown headings get ids (L4); feedback buttons work in Ask mode and picked text leaves them out; routes moved into `product_desk/routes/` (L1). 284 tests pass.
+**Reason**: owner 2026-12-18: "sync it with the latest activities" before his own try of spec-003.
+
 ### 2026-12-18 [FEATURE] Ask a persona (spec-002 W1, roadmap 3.1)
 **Files**: new `product_desk/personas.py`, `product_desk/personas_api.py`, `product_desk/personas/*.md` (5), `product_desk/static/personas.js`, `product_desk/static/personas.css`, `tests/test_personas.py`, `tests/e2e/test_personas_e2e.py`; changed `product_desk/permissions.py` (`ReadOnlyGuard`), `product_desk/config.py` (`personas:`), `product_desk/app.py` (+3 lines), `product_desk/static/desk.js` (+1 line, `window.DeskAsk`), `product_desk/static/index.html` (+2 lines), `pyproject.toml` (package data), `tests/test_config.py`, `specs/002-personas-feedback-review/{spec,tasks,updates}.md`.
 **Change**: persona picker + "Ask persona" under the chat box; asks one persona or all five about the picked section or the open document; each persona turn is its own read-only Claude Code process (`--agent`, only Read/Grep/Glob, guard on every tool); $1.00 cap per click; answers as cards (verdict, likes, concerns + fixes, questions). 240 tests pass; one real check (~$0.10).

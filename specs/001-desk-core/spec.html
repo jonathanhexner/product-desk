@@ -356,10 +356,11 @@ id="toc-decisions-risks-non-goals">Decisions, risks, non-goals</a></li>
 id="spec-001--desk-core-product-development-for-any-project-from-a-local-web-page">spec-001
 — Desk core: product development for any project from a local web
 page</h1>
-<p><strong>Status:</strong> In Progress (approved 2026-11-28; W1-W3
-built, Telegram real check pending) · <strong>Created:</strong>
-2026-11-27 · <strong>Roadmap:</strong> Stage 1 (thin desk, W1-W3) then
-Stage 2 (full desk, W4-W7) · <strong>Brief:</strong> <a
+<p><strong>Status:</strong> Implemented (2026-12-18; <a
+href="REVIEW.md">REVIEW</a> 0 open High, self-review; open: the owner's
+Telegram tap for R9) · <strong>Created:</strong> 2026-11-27 ·
+<strong>Roadmap:</strong> Stage 1 (thin desk, W1-W3) then Stage 2 (full
+desk, W4-W7) · <strong>Brief:</strong> <a
 href="brief.html">brief.html</a> · <strong>Origin:</strong> sim-bench
 spec-121, made generic (owner decision 2026-11-27) · <strong>UI
 mock:</strong> <a
@@ -423,13 +424,15 @@ line)</td>
 </tr>
 <tr>
 <td>R4</td>
-<td>◐</td>
+<td>●</td>
 <td>Project switcher: the owner adds projects by folder; switching
 changes navigator, documents and chat; each project has its own agent
 session and they never mix; a project with an approval waiting shows a
 badge in the switcher</td>
 <td><code>tests/test_projects.py::test_switch_keeps_sessions_apart</code>,
-<code>::test_pending_badge_other_project</code></td>
+<code>::test_pending_badge_other_project</code>; real (2026-12-18): a
+Write waiting in a second project showed as "scratch2 - 1 waiting" in
+the switcher</td>
 </tr>
 <tr>
 <td>R5</td>
@@ -558,12 +561,14 @@ Playwright
 </tr>
 <tr>
 <td>R15</td>
-<td>○</td>
+<td>●</td>
 <td>Generic: sim-bench and a second project both work with only a
 <code>desk.yaml</code> each, no project names in
 <code>product_desk/</code>; full suite green on Windows</td>
 <td><code>tests/test_generic.py::test_no_project_names_in_package</code>;
-real: both projects open, navigate and chat</td>
+real: both projects open, navigate and chat (2026-12-18: a copy of
+sim-bench with only its desk.yaml; product-desk and trip-notebook
+earlier)</td>
 </tr>
 </tbody>
 </table>
@@ -581,12 +586,12 @@ before W4-W7 start.</p>
   G1 --&gt; S4[&quot;&lt;b&gt;● W4 Sessions&lt;/b&gt;&lt;br/&gt;&lt;i&gt;product_desk/transcripts.py, sessions_api.py; static/sessions.js&lt;/i&gt;&quot;] --&gt; C4{{&quot;check R12&quot;}}
   C4 --&gt; S5[&quot;&lt;b&gt;● W5 Actions&lt;/b&gt;&lt;br/&gt;&lt;i&gt;product_desk/actions.py&lt;/i&gt;&quot;] --&gt; C5{{&quot;check R13&quot;}}
   C5 --&gt; S6[&quot;&lt;b&gt;● W6 Layouts and roles&lt;/b&gt;&lt;br/&gt;&lt;i&gt;prefs.py, layout.py, app.py; static/layout.js, layout.css&lt;/i&gt;&quot;] --&gt; C6{{&quot;check R14&quot;}}
-  C6 --&gt; S7[&quot;&lt;b&gt;○ W7 Second project + close-out&lt;/b&gt;&lt;br/&gt;&lt;i&gt;examples/*.desk.yaml, Playwright e2e, /code-review&lt;/i&gt;&quot;] --&gt; C7{{&quot;check R15&quot;}}
+  C6 --&gt; S7[&quot;&lt;b&gt;● W7 Second project + close-out&lt;/b&gt;&lt;br/&gt;&lt;i&gt;examples/*.desk.yaml, Playwright e2e, /code-review&lt;/i&gt;&quot;] --&gt; C7{{&quot;check R15&quot;}}
   classDef todo fill:#FFFFFF,stroke:#A89F92,stroke-width:1px,stroke-dasharray:5 4,color:#4A4239
   classDef check fill:#F7F4EE,stroke:#A89F92,color:#1B1714
   classDef done fill:#E3F3E5,stroke:#3E8A4B,color:#1B1714
-  class S1,S2,S4,S5,S6 done
-  class S3,S5,S6,S7 todo
+  class S1,S2,S4,S5,S6,S7 done
+  class S3 todo
   class C1,C2,C3,C4,C5,C6,C7,G1 check</code></pre>
 <h2 id="3a-architecture">3a. Architecture</h2>
 <p>One Python process on the owner's PC. Arrows are calls or messages;
@@ -949,13 +954,57 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a hr
 <tr>
 <td><code>product_desk/app.py</code></td>
 <td><code>DeskRoutes</code></td>
-<td>FastAPI app: projects, navigator, documents, sessions, prefs,
-actions, one WebSocket per project (chat, approvals, stop, file
-changes); local clients, local <code>Host</code> / <code>Origin</code>
-and the per-launch token only</td>
-<td><code>create_app</code>, <code>local_only</code></td>
-<td><code>registry</code>, <code>watcher</code>,
+<td>FastAPI app: wires the routers below and the feature routers to one
+registry, starts the phone channel, puts the local-only guard in front
+(routes moved to <code>routes/</code> 2026-12-18)</td>
+<td><code>create_app</code></td>
+<td><code>registry</code>, <code>hubs</code>,
 <code>launch_token</code></td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>product_desk/routes/guard.py</code></td>
+<td><code>LocalOnly</code></td>
+<td>Local clients, local <code>Host</code> / <code>Origin</code> and the
+per-launch WebSocket token only</td>
+<td><code>refusal</code></td>
+<td><code>token</code></td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>product_desk/routes/hub.py</code></td>
+<td><code>ProjectHub</code></td>
+<td>Per project: file watcher, sockets, chat history replayed on
+reconnect, approvals to the phone</td>
+<td><code>emit</code>, <code>broadcast</code>, <code>start</code></td>
+<td><code>history</code>, <code>watcher</code>,
+<code>sockets</code></td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>product_desk/routes/projects.py</code></td>
+<td>—</td>
+<td>Routes: projects (list, add, select), <code>GET</code> /
+<code>PUT /api/prefs</code>, project roles</td>
+<td><code>projects_router</code></td>
+<td>—</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>product_desk/routes/documents.py</code></td>
+<td>—</td>
+<td>Routes: navigator, document info, render OK, the raw file for the
+sandboxed frame</td>
+<td><code>documents_router</code>, <code>documents_factory</code></td>
+<td><code>DOC_SANDBOX</code></td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>product_desk/routes/chat.py</code></td>
+<td>—</td>
+<td>The project WebSocket: prompt, ask, approve / deny, stop, retry</td>
+<td><code>chat_router</code></td>
+<td>—</td>
 <td>●</td>
 </tr>
 <tr>
@@ -1185,7 +1234,8 @@ through <code>PUT /api/prefs</code></td>
 <td>The sim-bench config from README, used by R15</td>
 <td>—</td>
 <td>—</td>
-<td>○</td>
+<td>✖ not needed: the config lives in that project's <code>.desk/</code>
+(git-excluded there), and this repo is public</td>
 </tr>
 <tr>
 <td><code>scripts/desk.bat</code></td>
@@ -1218,7 +1268,7 @@ docs written with this spec exist today.</p>
 <td>what the desk is; status "spec drafted, not built"</td>
 <td>+ install and start commands; status per stage</td>
 <td>R1 R15</td>
-<td>○</td>
+<td>●</td>
 </tr>
 <tr>
 <td><code>CLAUDE.md</code></td>
@@ -1227,7 +1277,7 @@ docs written with this spec exist today.</p>
 <td>+ start, test and e2e commands; entry point
 <code>product_desk/app.py</code></td>
 <td>R1</td>
-<td>○</td>
+<td>●</td>
 </tr>
 <tr>
 <td><code>ROADMAP.md</code></td>
@@ -1235,7 +1285,7 @@ docs written with this spec exist today.</p>
 <td>spec-001 Draft</td>
 <td>spec-001 status per stage, link to REVIEW.md</td>
 <td>R15</td>
-<td>○</td>
+<td>●</td>
 </tr>
 </tbody>
 </table>

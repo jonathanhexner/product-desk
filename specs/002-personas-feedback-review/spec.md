@@ -1,6 +1,6 @@
 # spec-002 — Personas, feedback and code review on the desk
 
-**Status:** In Progress (approved by the owner 2026-12-18) · **Created:** 2026-11-28 · **Roadmap:** Stage 2 · **Depends on:** spec-001 W3 (chat, approvals) · **Brief:** [brief.html](brief.html) · **Origin:** owner asks, 2026-11-28
+**Status:** In Progress (approved by the owner 2026-12-18; W1-W3 built, 3.5 checked on sim-bench 2026-12-18; open: R5 / R7 / R10 / R11 parts, REVIEW.md) · **Created:** 2026-11-28 · **Roadmap:** Stage 2 · **Depends on:** spec-001 W3 (chat, approvals) · **Brief:** [brief.html](brief.html) · **Origin:** owner asks, 2026-11-28
 
 <p class="legend">Colour = type of change: <span class="tag new">NEW</span> <span class="tag chg">CHANGED</span> <span class="tag del">REMOVED</span>. Progress = ● done · ◐ partly done · ○ planned. In the class diagram: ✚ new member · ✎ changed · ✖ removed · unmarked = unchanged.</p>
 
@@ -22,13 +22,13 @@ A Code review button runs the project's `/code-review` (sim-bench's standard) an
 | R6 | ● | Each entry is appended to `specs/NNN-x/feedback.md`: date, target (`file#anchor`), kind, text; append-only; ASCII-safe on Windows | `tests/test_feedback.py::test_entry_appended`, `::test_format_roundtrip` |
 | R7 | ◐ | A Question can be sent to a persona; its answer is appended under the entry; the navigator lists open questions per spec | `tests/test_feedback.py::test_answer_appended`; `tests/test_readers.py::test_feedback_reader_open_only` |
 | R8 | ● | When the agent revises a spec, `feedback.md` is named in the prompt and entries it acted on are marked `done` with what changed | `tests/test_feedback.py::test_revise_prompt_includes_feedback` |
-| R9 | ○ | The Code review action runs the project's `/code-review`; the resulting `REVIEW.md` opens in the document pane | `tests/test_review.py::test_action_runs_project_command` |
-| R10 | ○ | `REVIEW.md` findings are read into a table: id, severity, finding, evidence, status (sim-bench REVIEW.md format, plus Part 4 persona views) | `tests/test_review.py::test_parse_findings_table` (fixture copied from a sim-bench REVIEW.md) |
-| R11 | ○ | Each finding has Accept / Waive / Fix now / Ask persona; Waive needs a reason; the decision is written back to REVIEW.md's status column | `tests/test_review.py::test_waive_needs_reason`, `::test_decision_written_back` |
-| R12 | ○ | While a High finding (a checklist `fail`) is open and not waived, the desk refuses to set the spec's Status to `Implemented` | `tests/test_review.py::test_high_blocks_implemented` |
-| R13 | ○ | PRD check: a spec missing any of the eight sections (incl. `3a. Architecture`, `4a. Code sketches`) is flagged in the navigator | `tests/test_prd_check.py::test_missing_architecture_flagged` |
-| R14 | ○ | This repo carries the review standard: `docs/CODE_REVIEW_CHECKLIST.md` and `.claude/commands/code-review.md`, adapted from sim-bench | `tests/test_repo_docs.py::test_review_standard_present` |
-| R15 | ○ | Generic: no project names in the new code; sim-bench uses personas, feedback and review with only its `desk.yaml` | `tests/test_generic.py::test_no_project_names_in_package`; real: a sim-bench review shown on the desk |
+| R9 | ● | The Code review action runs the project's `/code-review`; the resulting `REVIEW.md` opens in the document pane | `tests/test_review.py::test_action_runs_project_command`; real (2026-12-18): the CLI ran the project's own `.claude/commands/code-review.md`, REVIEW.md written, panel read it |
+| R10 | ◐ | `REVIEW.md` findings are read into a table: id, severity, finding, evidence, status (sim-bench REVIEW.md format, plus Part 4 persona views) | `tests/test_review.py::test_parse_findings_table` (fixture copied from a sim-bench REVIEW.md); `::test_parse_sectioned_review_with_inline_tags` (per-section layout, 2026-12-18); Part 4 persona views not read yet |
+| R11 | ◐ | Each finding has Accept / Waive / Fix now / Ask persona; Waive needs a reason; the decision is written back to REVIEW.md's status column | `tests/test_review.py::test_waive_needs_reason`, `::test_decision_written_back` |
+| R12 | ● | While a High finding (a checklist `fail`) is open and not waived, the desk refuses to set the spec's Status to `Implemented` | `tests/test_review.py::test_high_blocks_implemented` |
+| R13 | ● | PRD check: a spec missing any of the eight sections (incl. `3a. Architecture`, `4a. Code sketches`) is flagged in the navigator | `tests/test_prd_check.py::test_missing_architecture_flagged` |
+| R14 | ● | This repo carries the review standard: `docs/CODE_REVIEW_CHECKLIST.md` and `.claude/commands/code-review.md`, adapted from sim-bench | `tests/test_repo_docs.py::test_review_standard_present` |
+| R15 | ● | Generic: no project names in the new code; sim-bench uses personas, feedback and review with only its `desk.yaml` | `tests/test_generic.py::test_no_project_names_in_package`; real: a sim-bench review shown on the desk; real (2026-12-18): persona, feedback and `/code-review` on a copy of sim-bench with only its desk.yaml |
 
 **Definition of done:** every row ● with evidence in updates.md; `/code-review` → REVIEW.md with no High finding; `prd_lint.py` passes; brief.html agrees with this spec.
 
@@ -36,13 +36,15 @@ A Code review button runs the project's `/code-review` (sim-bench's standard) an
 
 ```mermaid
 flowchart TD
-  S1["<b>○ W1 Personas</b><br/><i>product_desk/personas.py, personas/*.md; config.py</i>"] --> C1{{"check R1 R2 R3 R4"}}
-  C1 --> S2["<b>○ W2 Feedback</b><br/><i>product_desk/feedback.py; readers.py; static/desk.js</i>"] --> C2{{"check R5 R6 R7 R8"}}
-  C2 --> S3["<b>○ W3 Code review</b><br/><i>product_desk/review.py, prd_check.py; docs/CODE_REVIEW_CHECKLIST.md</i>"] --> C3{{"check R9 R10 R11 R12 R13 R14"}}
-  C3 --> S4["<b>○ W4 Close-out</b><br/><i>examples/sim-bench.desk.yaml, Playwright e2e, /code-review</i>"] --> C4{{"check R15"}}
+  S1["<b>● W1 Personas</b><br/><i>product_desk/personas.py, personas/*.md; config.py</i>"] --> C1{{"check R1 R2 R3 R4"}}
+  C1 --> S2["<b>◐ W2 Feedback</b><br/><i>product_desk/feedback.py; readers.py; static/desk.js</i>"] --> C2{{"check R5 R6 R7 R8"}}
+  C2 --> S3["<b>◐ W3 Code review</b><br/><i>product_desk/review.py, prd_check.py; docs/CODE_REVIEW_CHECKLIST.md</i>"] --> C3{{"check R9 R10 R11 R12 R13 R14"}}
+  C3 --> S4["<b>◐ W4 Close-out</b><br/><i>real check on sim-bench, Playwright e2e, /code-review</i>"] --> C4{{"check R15"}}
   classDef todo fill:#FFFFFF,stroke:#A89F92,stroke-width:1px,stroke-dasharray:5 4,color:#4A4239
   classDef check fill:#F7F4EE,stroke:#A89F92,color:#1B1714
-  class S1,S2,S3,S4 todo
+  class S4 todo
+  class S1,S2,S3 done
+  classDef done fill:#E3F3E5,stroke:#3E8A4B,color:#1B1714
   class C1,C2,C3,C4 check
 ```
 
@@ -216,8 +218,8 @@ All <span class="tag new">NEW</span>. Paths are relative to the `product-desk` r
 | `product_desk/personas_api.py` | `personas_router` | `GET /api/personas`, `POST /api/personas/ask`, `/ask_all`, `/stop`; answers as `persona_*` socket events | — | — | ● |
 | `product_desk/static/personas.js`, `personas.css` | page | Persona picker in the composer, answer cards side by side in the chat | — | — | ● |
 | `product_desk/feedback.py` | `FeedbackEntry`, `FeedbackStore` | Append, read, answer and remove entries in the `feedback.md` next to a document; the `/api/feedback` routes | `append`, `entries`, `open_questions`, `add_answer`, `remove` | `path` | ● |
-| `product_desk/review.py` | `Finding`, `ReviewService` | Run `/code-review`, read REVIEW.md findings, write decisions back, the Implemented gate | `run`, `findings`, `decide`, `can_implement` | — | ○ |
-| `product_desk/prd_check.py` | `PrdChecker` | Flag a spec missing any of the eight PRD sections | `check` | `SECTIONS` | ○ |
+| `product_desk/review.py` | `Finding`, `ReviewService` | Run `/code-review`, read REVIEW.md findings, write decisions back, the Implemented gate | `run`, `findings`, `decide`, `can_implement` | — | ● |
+| `product_desk/prd_check.py` | `PrdChecker` | Flag a spec missing any of the eight PRD sections | `check` | `SECTIONS` | ● |
 
 ## 6. Modified files
 

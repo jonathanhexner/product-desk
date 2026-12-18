@@ -355,21 +355,31 @@ reported as "Ask: …" → narrowed to the <code>ask</code> branch
 <ul>
 <li><strong>L1</strong> <code>product_desk/app.py</code> is 424 lines
 (&gt;300). It was 394 before this spec; the routes could move to a
-<code>routes/</code> package. Already over before spec-003.</li>
+<code>routes/</code> package. Already over before spec-003. ·
+<strong>Status:</strong> Fixed 2026-12-18: routes moved to
+product_desk/routes/ (guard, hub, projects, documents, chat); app.py 134
+lines</li>
 <li><strong>L2</strong> Ask mode stays on when the owner switches
 documents or projects (<code>desk.js:9</code> <code>askOn</code> is
 page-wide). This is deliberate so a refresh after Edit keeps it on, but
 it may surprise. Decide after a week of use.</li>
 <li><strong>L3</strong> If <code>/static/ask_bridge.js</code> fails to
 load, markdown pages show the Ask toggle but picking does nothing, with
-no message (<code>desk.js:10</code>).</li>
+no message (<code>desk.js:10</code>). · <strong>Status:</strong> Fixed
+2026-12-18: no toggle on a markdown page without the picker; the bar
+says why, also when an HTML frame never answers</li>
 <li><strong>L4</strong> Markdown rendered in the page (marked) has no
 heading ids, so prompts about markdown documents carry no
-<code>#anchor</code>; the heading text is still named.</li>
+<code>#anchor</code>; the heading text is still named. ·
+<strong>Status:</strong> Fixed 2026-12-18: markdown headings get ids
+(the feedback buttons' slug)</li>
 <li><strong>L5</strong> (architect) "Don't change any files" in an Ask
 turn is asked for in the prompt, not enforced; an edit attempt still
 needs Approve. Possible fix: deny Edit / Write during an
-<code>ask</code> turn in <code>PermissionBroker</code>.</li>
+<code>ask</code> turn in <code>PermissionBroker</code>. ·
+<strong>Status:</strong> Fixed 2026-12-18: PermissionBroker denies Edit
+/ Write / MultiEdit / NotebookEdit in Ask turns (can_use_tool and a
+PreToolUse hook)</li>
 <li><strong>L6</strong> (app designer) A phone has no hover, so the
 first tap picks without the hover outline; the dashed outline and the
 chip show what was picked. Decide after use whether Ask mode is hidden

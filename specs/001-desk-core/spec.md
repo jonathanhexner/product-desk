@@ -1,6 +1,6 @@
 # spec-001 — Desk core: product development for any project from a local web page
 
-**Status:** In Progress (approved 2026-11-28; W1-W3 built, Telegram real check pending) · **Created:** 2026-11-27 · **Roadmap:** Stage 1 (thin desk, W1-W3) then Stage 2 (full desk, W4-W7) · **Brief:** [brief.html](brief.html) · **Origin:** sim-bench spec-121, made generic (owner decision 2026-11-27) · **UI mock:** [canvas](https://claude.ai/artifact/UGoWStn6pFAZ2cpCgaFT9i) (private, 2026-11-28)
+**Status:** Implemented (2026-12-18; [REVIEW](REVIEW.md) 0 open High, self-review; open: the owner's Telegram tap for R9) · **Created:** 2026-11-27 · **Roadmap:** Stage 1 (thin desk, W1-W3) then Stage 2 (full desk, W4-W7) · **Brief:** [brief.html](brief.html) · **Origin:** sim-bench spec-121, made generic (owner decision 2026-11-27) · **UI mock:** [canvas](https://claude.ai/artifact/UGoWStn6pFAZ2cpCgaFT9i) (private, 2026-11-28)
 
 <p class="legend">Colour = type of change: <span class="tag new">NEW</span> <span class="tag chg">CHANGED</span> <span class="tag del">REMOVED</span>. Progress = ● done · ◐ partly done · ○ planned. In the class diagram: ✚ new member · ✎ changed · ✖ removed · unmarked = unchanged.</p>
 
@@ -17,7 +17,7 @@ Thin first (W1-W3: navigator, live documents, chat with approvals), then session
 | R1 | ● | One command (`python -m product_desk [project]`) starts the desk on `127.0.0.1`; requests from any other address, with a foreign `Origin` or a wrong `Host` get 403, so other web pages in the owner's browser can't drive it; the WebSocket also needs a random per-launch token from the page URL | `tests/test_app.py::test_rejects_non_local_client`, `::test_foreign_origin_rejected`, `::test_ws_without_token_rejected`; real: `scripts/desk.bat` opens the page |
 | R2 | ● | `<project>/.desk/desk.yaml` is read and checked against a schema; a bad file gives a plain error naming the file and the key; no file means defaults (README + `specs/*/spec.md`) | `tests/test_config.py::test_bad_key_is_named`, `::test_missing_config_uses_defaults` |
 | R3 | ● | Four navigator readers: `md_table` (one table of a markdown file), `checkboxes` (open `[ ]` items), `md_headings` (headings, optional `open` filter), `spec_glob` (`specs/*/spec.md` with its Status line) | `tests/test_readers.py` (one test per reader on `tests/fixtures/sample_project/`) |
-| R4 | ◐ | Project switcher: the owner adds projects by folder; switching changes navigator, documents and chat; each project has its own agent session and they never mix; a project with an approval waiting shows a badge in the switcher | `tests/test_projects.py::test_switch_keeps_sessions_apart`, `::test_pending_badge_other_project` |
+| R4 | ● | Project switcher: the owner adds projects by folder; switching changes navigator, documents and chat; each project has its own agent session and they never mix; a project with an approval waiting shows a badge in the switcher | `tests/test_projects.py::test_switch_keeps_sessions_apart`, `::test_pending_badge_other_project`; real (2026-12-18): a Write waiting in a second project showed as "scratch2 - 1 waiting" in the switcher |
 | R5 | ● | The document pane shows `.html` as is and `.md` through the project's `render` command when set, else in-browser markdown with mermaid; a stale `.md` is rendered before it is shown; the render command runs without a shell and only after the owner OKs it once per project | `tests/test_documents.py::test_stale_markdown_uses_render_command`, `::test_markdown_without_render_command`, `::test_render_needs_first_use_ok` |
 | R6 | ● | A file changed on disk refreshes the open document and navigator within 3 s; a change this session did not make is flagged (files the agent's Edit / Write tools touched count as its own; files changed during a Bash call show as "changed during the turn") | `tests/test_watcher.py::test_change_reported_within_3s`, `::test_bash_change_marked_during_turn`; Playwright `tests/e2e/test_desk_e2e.py::test_doc_refreshes_after_edit` |
 | R7 | ● | The agent runs with `cwd` = the selected project and user + project + local settings loaded, so the owner's own skills and rules plus that project's CLAUDE.md, skills and slash commands work as in the CLI | `tests/test_agent_session.py::test_options_use_project`; real: ask "what does CLAUDE.md say first?" in two projects, get two different answers |
@@ -28,7 +28,7 @@ Thin first (W1-W3: navigator, live documents, chat with approvals), then session
 | R12 | ● | Sessions are listed per project (an index: id, title, date; the SDK keeps the transcripts); after a restart the owner can list, open and continue one through the SDK's `resume` | `tests/test_transcripts.py::test_resume_after_restart`; Playwright `tests/e2e/test_sessions_e2e.py::test_continue_a_saved_session`; real: restart the desk, continue a session (2026-12-18: the agent recalled a code word after a close and `resume`) |
 | R13 | ● | One-click actions come from `desk.yaml` (`label`, `prompt` with `{input}`); an action with `needs_approval` asks once on the page before its prompt is sent; git commands that change history or remotes (commit, push, merge, rebase, reset, tag, branch -d) always go through Approve / Deny, even when the project's rules allow them, through a `PreToolUse` hook that answers "ask" | `tests/test_actions.py::test_input_is_substituted`, `::test_needs_approval_asks_first`; `tests/test_permissions.py::test_git_push_asks_even_if_allowed` |
 | R14 | ● | Layout per owner: navigator shown or hidden, pane widths, default role, pinned items, saved in `~/.product_desk/prefs.json`; picking a role opens every brief at that role's anchor from `roles`; no role hides the chat: it is an open / close panel in every layout and role, its state remembered, waiting approvals counted on its button while closed | `tests/test_prefs.py::test_prefs_roundtrip_layout_role_pinned`, `tests/test_layout.py::test_brief_served_with_role_anchor_only_for_briefs`; Playwright `tests/e2e/test_layout_e2e.py::test_role_opens_brief_layer`, `::test_chat_panel_opens_and_closes_and_is_remembered` |
-| R15 | ○ | Generic: sim-bench and a second project both work with only a `desk.yaml` each, no project names in `product_desk/`; full suite green on Windows | `tests/test_generic.py::test_no_project_names_in_package`; real: both projects open, navigate and chat |
+| R15 | ● | Generic: sim-bench and a second project both work with only a `desk.yaml` each, no project names in `product_desk/`; full suite green on Windows | `tests/test_generic.py::test_no_project_names_in_package`; real: both projects open, navigate and chat (2026-12-18: a copy of sim-bench with only its desk.yaml; product-desk and trip-notebook earlier) |
 
 **Definition of done:** every row ● with evidence in updates.md; `/code-review` → REVIEW.md with no High finding; `prd_lint.py` passes; brief.html agrees with this spec.
 
@@ -45,12 +45,12 @@ flowchart TD
   G1 --> S4["<b>● W4 Sessions</b><br/><i>product_desk/transcripts.py, sessions_api.py; static/sessions.js</i>"] --> C4{{"check R12"}}
   C4 --> S5["<b>● W5 Actions</b><br/><i>product_desk/actions.py</i>"] --> C5{{"check R13"}}
   C5 --> S6["<b>● W6 Layouts and roles</b><br/><i>prefs.py, layout.py, app.py; static/layout.js, layout.css</i>"] --> C6{{"check R14"}}
-  C6 --> S7["<b>○ W7 Second project + close-out</b><br/><i>examples/*.desk.yaml, Playwright e2e, /code-review</i>"] --> C7{{"check R15"}}
+  C6 --> S7["<b>● W7 Second project + close-out</b><br/><i>examples/*.desk.yaml, Playwright e2e, /code-review</i>"] --> C7{{"check R15"}}
   classDef todo fill:#FFFFFF,stroke:#A89F92,stroke-width:1px,stroke-dasharray:5 4,color:#4A4239
   classDef check fill:#F7F4EE,stroke:#A89F92,color:#1B1714
   classDef done fill:#E3F3E5,stroke:#3E8A4B,color:#1B1714
-  class S1,S2,S4,S5,S6 done
-  class S3,S5,S6,S7 todo
+  class S1,S2,S4,S5,S6,S7 done
+  class S3 todo
   class C1,C2,C3,C4,C5,C6,C7,G1 check
 ```
 
@@ -390,7 +390,12 @@ All <span class="tag new">NEW</span>. Paths are relative to the `product-desk` r
 | `pyproject.toml` | — | package `product_desk`; pins `claude-agent-sdk`, `fastapi`, `uvicorn`, `websockets`, `pyyaml`, `pydantic` | — | — | ● |
 | `product_desk/__init__.py` | — | package marker (empty) | — | — | ● |
 | `product_desk/__main__.py` | — | `python -m product_desk [project]`: start the server on 127.0.0.1, open the browser | `main` | — | ● |
-| `product_desk/app.py` | `DeskRoutes` | FastAPI app: projects, navigator, documents, sessions, prefs, actions, one WebSocket per project (chat, approvals, stop, file changes); local clients, local `Host` / `Origin` and the per-launch token only | `create_app`, `local_only` | `registry`, `watcher`, `launch_token` | ● |
+| `product_desk/app.py` | `DeskRoutes` | FastAPI app: wires the routers below and the feature routers to one registry, starts the phone channel, puts the local-only guard in front (routes moved to `routes/` 2026-12-18) | `create_app` | `registry`, `hubs`, `launch_token` | ● |
+| `product_desk/routes/guard.py` | `LocalOnly` | Local clients, local `Host` / `Origin` and the per-launch WebSocket token only | `refusal` | `token` | ● |
+| `product_desk/routes/hub.py` | `ProjectHub` | Per project: file watcher, sockets, chat history replayed on reconnect, approvals to the phone | `emit`, `broadcast`, `start` | `history`, `watcher`, `sockets` | ● |
+| `product_desk/routes/projects.py` | — | Routes: projects (list, add, select), `GET` / `PUT /api/prefs`, project roles | `projects_router` | — | ● |
+| `product_desk/routes/documents.py` | — | Routes: navigator, document info, render OK, the raw file for the sandboxed frame | `documents_router`, `documents_factory` | `DOC_SANDBOX` | ● |
+| `product_desk/routes/chat.py` | — | The project WebSocket: prompt, ask, approve / deny, stop, retry | `chat_router` | — | ● |
 | `product_desk/config.py` | `DeskConfig`, `NavSource`, `ActionSpec` | Read and validate `<project>/.desk/desk.yaml`; defaults when missing; plain error naming file + key | `load` | `name`, `navigator`, `render`, `roles`, `actions` | ● |
 | `product_desk/prefs.py` | `Prefs`, `PrefsUpdate` | Owner prefs in `~/.product_desk/prefs.json`: project list, layout, default role, pinned items; `PrefsUpdate` is all the page may change | `load`, `save`, `apply`, `page_prefs` | `path`, `projects`, `layout`, `role`, `pinned` | ● |
 | `product_desk/projects.py` | `ProjectRegistry` | Known projects; the selected one; one `AgentSession` per project | `add`, `select`, `session_for` | `prefs`, `_sessions` | ● |
@@ -413,7 +418,7 @@ All <span class="tag new">NEW</span>. Paths are relative to the `product-desk` r
 | `product_desk/layout.py` | — | Roles: a brief (`brief.html`) is served with its role's anchor set before its own scripts run, unless the link names one | `is_brief`, `role_anchor`, `inject_role_anchor` | `BRIEF_NAME` | ● |
 | `product_desk/static/layout.js` | `DeskLayout` | Role picker, navigator show / hide, chat open / close (badge for waiting approvals), splitters for widths, pinned documents; saved through `PUT /api/prefs` | `setProject`, `decorateNav`, `pinButton` | — | ● |
 | `product_desk/static/layout.css` | — | Styles for the above; hidden panes; widths only above 700 px | — | — | ● |
-| `examples/sim-bench.desk.yaml` | — | The sim-bench config from README, used by R15 | — | — | ○ |
+| `examples/sim-bench.desk.yaml` | — | The sim-bench config from README, used by R15 | — | — | ✖ not needed: the config lives in that project's `.desk/` (git-excluded there), and this repo is public |
 | `scripts/desk.bat` | — | Start the desk and open the browser on Windows | — | — | ● |
 
 ## 6. Modified files
@@ -422,9 +427,9 @@ All <span class="tag chg">CHANGED</span>. The repo is new; only the docs written
 
 | File | Class / function | Today | After this spec | Req | Status |
 |---|---|---|---|---|---|
-| `README.md` | — | what the desk is; status "spec drafted, not built" | + install and start commands; status per stage | R1 R15 | ○ |
-| `CLAUDE.md` | Lint and render | lint / render commands only | + start, test and e2e commands; entry point `product_desk/app.py` | R1 | ○ |
-| `ROADMAP.md` | Specs table | spec-001 Draft | spec-001 status per stage, link to REVIEW.md | R15 | ○ |
+| `README.md` | — | what the desk is; status "spec drafted, not built" | + install and start commands; status per stage | R1 R15 | ● |
+| `CLAUDE.md` | Lint and render | lint / render commands only | + start, test and e2e commands; entry point `product_desk/app.py` | R1 | ● |
+| `ROADMAP.md` | Specs table | spec-001 Draft | spec-001 status per stage, link to REVIEW.md | R15 | ● |
 
 ## Decisions, risks, non-goals
 

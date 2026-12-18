@@ -11,6 +11,8 @@ import httpx
 from product_desk.channels.base import ApprovalRequest, ChannelReply
 
 logger = logging.getLogger(__name__)
+# httpx logs every request URL at INFO, and the Bot API URL holds the bot token: keep httpx to warnings.
+logging.getLogger("httpx").setLevel(logging.WARNING)
 
 API = "https://api.telegram.org"
 POLL_S = 25
