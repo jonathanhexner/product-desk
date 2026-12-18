@@ -1,0 +1,9 @@
+/* One-click actions (spec-001 R13); colours come from the page's tokens in index.html. */
+#actions{display:flex;flex-direction:column;gap:6px}
+#actions:empty{display:none}
+#actions .actbar{display:flex;flex-wrap:wrap;gap:6px}
+#actions button.action{min-height:30px;font-size:13px;padding:0 10px}
+#actions .actpanel{border:1px solid var(--accent);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px;background:var(--surface)}
+#actions .actpanel input{width:100%}
+#actions .muted{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+@media (max-width:700px){#actions button{min-height:44px}}

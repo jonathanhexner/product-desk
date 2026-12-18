@@ -17,6 +17,7 @@ from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Res
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ValidationError
 
+from product_desk.actions import actions_router
 from product_desk.agent_session import AgentSession, SessionBusy
 from product_desk.ask import AskTarget, bridge_script, build_prompt, inject_bridge
 from product_desk.channels import ChannelError, make_channel
@@ -422,5 +423,6 @@ def create_app(registry: ProjectRegistry, launch_token: str, watch_interval: flo
             hub.sockets.discard(ws)
             hub.stop_if_idle()
 
+    app.include_router(actions_router(registry))     # one-click actions (W5, R13)
     app.mount("/static", StaticFiles(directory=STATIC), name="static")
     return LocalOnly(app, launch_token)

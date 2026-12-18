@@ -46,6 +46,15 @@ def default_navigator() -> List[NavSource]:
     ]
 
 
+def default_actions() -> List[ActionSpec]:
+    """Used when desk.yaml has no `actions:` key (owner decision 2026-12-18); `actions: []` means none."""
+    return [
+        ActionSpec(label="Draft spec", prompt="/prd {input}"),
+        ActionSpec(label="Code review", prompt="/code-review"),
+        ActionSpec(label="Push branch", prompt="push the current branch", needs_approval=True),
+    ]
+
+
 class DeskConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -55,7 +64,7 @@ class DeskConfig(BaseModel):
     roles: Dict[str, str] = Field(
         default_factory=lambda: {"ceo": "top", "eng": "eng", "arch": "arch", "app": "app", "prod": "prod"}
     )
-    actions: List[ActionSpec] = Field(default_factory=list)
+    actions: List[ActionSpec] = Field(default_factory=default_actions)
 
     @classmethod
     def load(cls, project_root: Path) -> "DeskConfig":
