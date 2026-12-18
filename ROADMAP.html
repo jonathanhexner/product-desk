@@ -538,7 +538,7 @@ id="spec-002--personas-feedback-code-review-on-the-desk--needs-stage-1-done">spe
 <td>3.0</td>
 <td>Owner approves the spec (brief is written; trial settings
 agreed)</td>
-<td>🟥 Waiting on owner</td>
+<td>🟩 Done: approved 2026-12-18</td>
 <td>–</td>
 </tr>
 <tr>
@@ -682,37 +682,42 @@ href="specs/003-ask-from-page/updates.html">updates</a></td>
 </tr>
 </tbody>
 </table>
-<p><strong>Code:</strong> branch <code>spec/001-w1</code>, 5 commits,
-last on 2026-11-29; not merged to <code>main</code>; no remote.</p>
+<p><strong>Code:</strong> <code>main</code> (created 2026-12-18 from
+<code>poc/persona-pipeline</code>, which contains
+<code>spec/001-w1</code>), pushed to the public repo
+github.com/jonathanhexner/product-desk. 182 tests pass (incl.
+browser).</p>
 <h2 id="decisions">Decisions</h2>
 <ul>
-<li>2026-11-27: generic tool in its own repo
+<li><p>2026-11-27: generic tool in its own repo
 (<code>product-desk</code>), split out of sim-bench spec-121. sim-bench
-adopts it later with one <code>.desk/desk.yaml</code>.</li>
-<li>2026-11-27: local only, no GitHub remote until the owner says
-(public or private still open).</li>
-<li>2026-11-28: agent turns use the subscription login; the desk strips
-<code>ANTHROPIC_API_KEY</code> from the agent's environment.</li>
-<li>2026-11-28: browser tests (Playwright) pulled forward from W6 into
-W3.</li>
-<li>2026-11-28: spec-002 trial settings: feedback.md in git; personas
-read the whole repo, read-only; Ask all capped at $1.00 per click.</li>
+adopts it later with one <code>.desk/desk.yaml</code>.</p></li>
+<li><p>2026-11-27: local only, no GitHub remote until the owner says
+(public or private still open).</p></li>
+<li><p>2026-11-28: agent turns use the subscription login; the desk
+strips <code>ANTHROPIC_API_KEY</code> from the agent's
+environment.</p></li>
+<li><p>2026-11-28: browser tests (Playwright) pulled forward from W6
+into W3.</p></li>
+<li><p>2026-11-28: spec-002 trial settings: feedback.md in git; personas
+read the whole repo, read-only; Ask all capped at $1.00 per
+click.</p></li>
+<li><p>2026-12-18 (owner, on the status page): commit the pipeline work
+(done, <code>main</code> created); Stage 2 before the pipeline; phone
+approvals reuse the owner's existing Telegram bot (configured, test
+message sent); week of real use on <strong>trip-notebook and
+sim-bench</strong> (<code>.desk/desk.yaml</code> in both, kept out of
+their git via <code>.git/info/exclude</code>); second project =
+sim-bench; <strong>spec-002 approved</strong>; spec-003 own try later,
+sync it with the latest work first; the chat stays available in every
+layout and role, as an open / close panel (no role hides it);
+<strong>public GitHub repo</strong>
+(github.com/jonathanhexner/product-desk, <code>main</code>
+pushed).</p></li>
 </ul>
 <h2 id="open-questions-owner">Open questions (owner)</h2>
-<ol type="1">
-<li>Telegram bot token and chat id, or drop the phone check from the
-Stage 1 gate (1.9).</li>
-<li>Start the week of use, and on which project (1.12).</li>
-<li>The second test project (2.4).</li>
-<li>Approve spec-002 (3.0). 4a. Try spec-003 (Ask mode) on a real
-project; to see <code>docs/roadmap.html</code> or briefs in the
-navigator, a project needs a <code>.desk/desk.yaml</code> entry for
-them.</li>
-<li>Merge <code>spec/001-w1</code> into <code>main</code>? Public or
-private repo, if ever pushed.</li>
-<li>Whether the CEO role hides the chat; default actions (tracked in <a
-href="specs/001-desk-core/spec.md">spec-001</a>).</li>
-</ol>
+<p>None open (all answered 2026-12-18). Still owed by the owner: the
+week of real use, and one tap on a Telegram approval to close 1.9.</p>
 </div><script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>
 document.querySelectorAll("pre.mermaid").forEach(function (pre) {
