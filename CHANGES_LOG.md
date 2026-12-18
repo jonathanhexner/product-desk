@@ -2,6 +2,11 @@
 
 Every change, newest first: date, tag ([FEATURE]/[BUGFIX]/[REFACTOR]/[DOCS]/[TEST]/[CONFIG]/[PERF]), files, change, reason.
 
+### 2026-12-18 [FEATURE] W6 layouts and roles (feature 2.3)
+**Files**: new `product_desk/layout.py`, `product_desk/static/layout.js`, `product_desk/static/layout.css`, `tests/test_layout.py`, `tests/e2e/test_layout_e2e.py`; changed `product_desk/prefs.py`, `product_desk/app.py`, `product_desk/static/desk.js`, `product_desk/static/index.html`, `tests/test_prefs.py`, `specs/001-desk-core/{spec.md,tasks.md,updates.md,brief.html}`, `ROADMAP.md`, `README.md`.
+**Change**: Role picker (briefs open at the role's anchor from `desk.yaml` `roles`), navigator show / hide, chat as an open / close panel in every role (remembered; "N waiting" on its button), pane widths by splitter, pinned documents; all saved in `~/.product_desk/prefs.json` through `PUT /api/prefs`, which accepts only layout, role and pinned. 203 tests pass.
+**Reason**: Stage 2 W6, greenlit 2026-12-18; owner decision that no role hides the chat.
+
 ### 2026-12-18 [DOCS] Owner decisions recorded; main created; public repo; Telegram wired
 **Files**: `ROADMAP.md`, `specs/001-desk-core/spec.md`, `specs/002-personas-feedback-review/spec.md`, `CHANGES_LOG.md`; outside the repo: `~/.product_desk/prefs.json` (telegram channel, trip-notebook added), `.desk/desk.yaml` in trip-notebook and sim-bench.
 **Change**: the owner answered 9 questions on the status page (claude.ai/artifact/87xfKuPmkd8NwZmKygxE7E). Pipeline work committed; `main` created and pushed to github.com/jonathanhexner/product-desk (public; history scanned for secrets first, none found). Telegram channel reuses the owner's existing bot (token and chat id read from the Claude Code Telegram plugin's files); a real test message was sent. spec-002 approved. CEO-role question settled: chat in every layout as an open / close panel. 182 tests pass.

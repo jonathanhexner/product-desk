@@ -27,7 +27,7 @@ Thin first (W1-W3: navigator, live documents, chat with approvals), then session
 | R11 | ● | Failures are plain messages with Retry: agent fails to start, sign-in missing, agent process dies mid-turn, project folder gone; no stack traces on the page; the agent signs in with the owner's subscription (an API key in the environment is removed), and the page warns if a session reports another credential source | `tests/test_app.py::test_agent_start_failure_message`, `::test_missing_project_message`; `tests/test_agent_session.py::test_api_key_removed_from_env`; real: session `init` reports `apiKeySource` = `none` |
 | R12 | ○ | Sessions are listed per project (an index: id, title, date; the SDK keeps the transcripts); after a restart the owner can list, open and continue one through the SDK's `resume` | `tests/test_transcripts.py::test_resume_after_restart`; real: restart the desk, continue a session |
 | R13 | ◐ | One-click actions come from `desk.yaml` (`label`, `prompt` with `{input}`); an action with `needs_approval` asks once on the page before its prompt is sent; git commands that change history or remotes (commit, push, merge, rebase, reset, tag, branch -d) always go through Approve / Deny, even when the project's rules allow them, through a `PreToolUse` hook that answers "ask" | `tests/test_actions.py::test_input_is_substituted`, `::test_needs_approval_asks_first`; `tests/test_permissions.py::test_git_push_asks_even_if_allowed` |
-| R14 | ○ | Layout per owner: panes shown or hidden and their widths, default role, pinned items, saved in `~/.product_desk/prefs.json`; picking a role opens every brief at that role's anchor from `roles` | `tests/test_prefs.py::test_prefs_roundtrip`; Playwright `tests/e2e/test_desk_e2e.py::test_role_opens_brief_layer` |
+| R14 | ● | Layout per owner: navigator shown or hidden, pane widths, default role, pinned items, saved in `~/.product_desk/prefs.json`; picking a role opens every brief at that role's anchor from `roles`; no role hides the chat: it is an open / close panel in every layout and role, its state remembered, waiting approvals counted on its button while closed | `tests/test_prefs.py::test_prefs_roundtrip_layout_role_pinned`, `tests/test_layout.py::test_brief_served_with_role_anchor_only_for_briefs`; Playwright `tests/e2e/test_layout_e2e.py::test_role_opens_brief_layer`, `::test_chat_panel_opens_and_closes_and_is_remembered` |
 | R15 | ○ | Generic: sim-bench and a second project both work with only a `desk.yaml` each, no project names in `product_desk/`; full suite green on Windows | `tests/test_generic.py::test_no_project_names_in_package`; real: both projects open, navigate and chat |
 
 **Definition of done:** every row ● with evidence in updates.md; `/code-review` → REVIEW.md with no High finding; `prd_lint.py` passes; brief.html agrees with this spec.
@@ -44,7 +44,7 @@ flowchart TD
   C3 --> G1{{"Stage 1 gate: owner uses the thin desk for a week"}}
   G1 --> S4["<b>○ W4 Sessions</b><br/><i>product_desk/transcripts.py</i>"] --> C4{{"check R12"}}
   C4 --> S5["<b>○ W5 Actions</b><br/><i>product_desk/actions.py</i>"] --> C5{{"check R13"}}
-  C5 --> S6["<b>○ W6 Layouts and roles</b><br/><i>prefs.py, static/desk.js, desk.css</i>"] --> C6{{"check R14"}}
+  C5 --> S6["<b>● W6 Layouts and roles</b><br/><i>prefs.py, layout.py, app.py; static/layout.js, layout.css</i>"] --> C6{{"check R14"}}
   C6 --> S7["<b>○ W7 Second project + close-out</b><br/><i>examples/*.desk.yaml, Playwright e2e, /code-review</i>"] --> C7{{"check R15"}}
   classDef todo fill:#FFFFFF,stroke:#A89F92,stroke-width:1px,stroke-dasharray:5 4,color:#4A4239
   classDef check fill:#F7F4EE,stroke:#A89F92,color:#1B1714
@@ -101,7 +101,8 @@ classDiagram
     ✚ project switcher
     ✚ navigator pane
     ✚ document pane
-    ✚ chat pane
+    ✚ chat pane (open / close in every role)
+    ✚ role picker, pane toggles, splitters
   }
   class DeskConfig {
     ✚ name: str
@@ -115,6 +116,8 @@ classDiagram
     ✚ path: Path
     ✚ projects: List~Path~
     ✚ layout: Dict
+    ✚ role: str
+    ✚ pinned: Dict
     ✚ load() Prefs
     ✚ save()
   }
@@ -389,7 +392,7 @@ All <span class="tag new">NEW</span>. Paths are relative to the `product-desk` r
 | `product_desk/__main__.py` | — | `python -m product_desk [project]`: start the server on 127.0.0.1, open the browser | `main` | — | ● |
 | `product_desk/app.py` | `DeskRoutes` | FastAPI app: projects, navigator, documents, sessions, prefs, actions, one WebSocket per project (chat, approvals, stop, file changes); local clients, local `Host` / `Origin` and the per-launch token only | `create_app`, `local_only` | `registry`, `watcher`, `launch_token` | ● |
 | `product_desk/config.py` | `DeskConfig`, `NavSource`, `ActionSpec` | Read and validate `<project>/.desk/desk.yaml`; defaults when missing; plain error naming file + key | `load` | `name`, `navigator`, `render`, `roles`, `actions` | ● |
-| `product_desk/prefs.py` | `Prefs` | Owner prefs in `~/.product_desk/prefs.json`: project list, layout, default role, pinned items | `load`, `save` | `path`, `projects`, `layout` | ● |
+| `product_desk/prefs.py` | `Prefs`, `PrefsUpdate` | Owner prefs in `~/.product_desk/prefs.json`: project list, layout, default role, pinned items; `PrefsUpdate` is all the page may change | `load`, `save`, `apply`, `page_prefs` | `path`, `projects`, `layout`, `role`, `pinned` | ● |
 | `product_desk/projects.py` | `ProjectRegistry` | Known projects; the selected one; one `AgentSession` per project | `add`, `select`, `session_for` | `prefs`, `_sessions` | ● |
 | `product_desk/readers.py` | `Reader`, `MdTableReader`, `CheckboxReader`, `MdHeadingsReader`, `SpecGlobReader` | Turn one project file (or glob) into navigator items | `read` | `name` | ● |
 | `product_desk/navigator.py` | `NavigatorIndex` | Run each configured source through its reader; one result for the page | `build` | `config` | ● |
@@ -404,7 +407,10 @@ All <span class="tag new">NEW</span>. Paths are relative to the `product-desk` r
 | `product_desk/actions.py` | `ActionRunner` | Run a configured action: fill `{input}`, send the prompt to the project's agent | `run` | `actions` | ○ |
 | `product_desk/static/index.html` | `DeskPage` | Switcher + three panes | — | — | ● |
 | `product_desk/static/desk.js` | — | Panes, chat over WebSocket, Approve / Deny, role switch, layout prefs | — | — | ● |
-| `product_desk/static/desk.css` | — | Layout and both themes | — | — | ○ |
+| `product_desk/static/desk.css` | — | Layout and both themes (W3 kept the base styles in `index.html`; W6's are in `layout.css`) | — | — | ✖ not needed |
+| `product_desk/layout.py` | — | Roles: a brief (`brief.html`) is served with its role's anchor set before its own scripts run, unless the link names one | `is_brief`, `role_anchor`, `inject_role_anchor` | `BRIEF_NAME` | ● |
+| `product_desk/static/layout.js` | `DeskLayout` | Role picker, navigator show / hide, chat open / close (badge for waiting approvals), splitters for widths, pinned documents; saved through `PUT /api/prefs` | `setProject`, `decorateNav`, `pinButton` | — | ● |
+| `product_desk/static/layout.css` | — | Styles for the above; hidden panes; widths only above 700 px | — | — | ● |
 | `examples/sim-bench.desk.yaml` | — | The sim-bench config from README, used by R15 | — | — | ○ |
 | `scripts/desk.bat` | — | Start the desk and open the browser on Windows | — | — | ● |
 
@@ -432,7 +438,7 @@ All <span class="tag chg">CHANGED</span>. The repo is new; only the docs written
 - **Risk:** Telegram's servers see tool names, file paths and short replies. Mitigation: messages carry only the tool, target and line counts; diffs and documents stay on the PC unless the owner taps Show diff.
 - **Risk:** a leaked bot token. Mitigation: only the configured chat id is obeyed (R9); revoke the token with BotFather.
 - **Decision (2026-11-28):** desk turns use the owner's Claude subscription login, the same as the terminal. This PC's shell sets `ANTHROPIC_API_KEY`, which takes precedence over the login, so `AgentSession` removes `ANTHROPIC_API_KEY` and `ANTHROPIC_AUTH_TOKEN` from the agent's environment (the owner's shell is untouched). The page warns when the session's `init` message reports any `apiKeySource` other than `none` (R11). The per-turn cost (R8) is then labelled an estimate, since a subscription isn't billed per turn. Checked: with the key set, `apiKeySource` = `ANTHROPIC_API_KEY`; with it removed, `none`, and the turn succeeded.
-- Decided 2026-12-18: no role hides the chat; it is an open / close panel in every layout.
+- Decided 2026-12-18: no role hides the chat; it is an open / close panel in every layout and role (a Chat button in the header; open / closed is remembered). Picking something in Ask mode opens it. Built in W6.
 - Decided 2026-12-18: sim-bench is the second project (R15); real use also on trip-notebook.
 - Default action list: Draft spec, Code review, Push branch (needs approval), as in the README example; revisit after the week of use.
 - Decided 2026-12-18: public GitHub repo, github.com/jonathanhexner/product-desk.

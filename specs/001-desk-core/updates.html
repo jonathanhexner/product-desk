@@ -267,6 +267,9 @@
 id="toc-spec-001--progress--verification-updates">spec-001 — Progress
 &amp; verification updates</a>
 <ul>
+<li><a href="#2026-12-18--w6-built-layouts-and-roles-feature-23"
+id="toc-2026-12-18--w6-built-layouts-and-roles-feature-23">2026-12-18 —
+W6 built: layouts and roles (feature 2.3)</a></li>
 <li><a
 href="#2026-11-28--w3-committed-the-page-checked-in-a-real-browser"
 id="toc-2026-11-28--w3-committed-the-page-checked-in-a-real-browser">2026-11-28
@@ -300,6 +303,116 @@ UI mock, Telegram option</a></li>
 <h1 id="spec-001--progress--verification-updates">spec-001 — Progress
 &amp; verification updates</h1>
 <p>Newest first.</p>
+<h2 id="2026-12-18--w6-built-layouts-and-roles-feature-23">2026-12-18 —
+W6 built: layouts and roles (feature 2.3)</h2>
+<p>Owner greenlit Stage 2 (2026-12-18) and decided <strong>no role hides
+the chat</strong>: it is an open / close panel in every layout and role,
+its state remembered. The spec text, brief and roadmap now say so.</p>
+<p>Built (on branch <code>stage2/w6-layouts</code>):</p>
+<ul>
+<li><code>product_desk/prefs.py</code>: <code>Prefs.role</code>,
+<code>Prefs.pinned</code> (project id -&gt; paths);
+<code>PrefsUpdate</code>, the only thing the page may change (layout,
+role, pinned; <code>permission_mode</code>, channel and the rest are
+refused with 422); <code>page_prefs</code> (never sends the channel
+token).</li>
+<li><code>product_desk/layout.py</code>: a <code>brief.html</code> is
+served with its role's anchor set (<code>location.hash</code>) before
+its own scripts run, unless the link already names one. Works from the
+navigator, a pinned item or a link inside another document. Anchors from
+<code>desk.yaml</code> that aren't plain names are ignored.</li>
+<li><code>product_desk/app.py</code>: <code>GET</code> /
+<code>PUT /api/prefs</code>, <code>GET /api/projects/{pid}/roles</code>;
+the role anchor in <code>raw_document</code>.</li>
+<li><code>product_desk/static/layout.js</code> + <code>layout.css</code>
+(new): Role picker, Navigator and Chat buttons in the header; splitters
+for the navigator and chat widths (drag, arrow keys, double-click
+resets; desktop only); Pin / Unpin on the document bar and a Pinned
+section on top of the navigator. With the chat closed, waiting approvals
+show as "N waiting" on its button; picking a target in Ask mode opens
+it.</li>
+<li><code>desk.js</code> / <code>index.html</code>: four one-line hooks
+and two tags only (other packages edit these files in parallel).</li>
+</ul>
+<p>Choices made here, not in the spec text:</p>
+<ul>
+<li>The document pane can't be hidden (it is the desk's centre); the
+navigator and chat can.</li>
+<li>The anchor is applied server-side, so changing role re-opens the
+open document instead of a fragment jump (the brief reads its hash only
+at load).</li>
+<li><code>desk.css</code> was not created; W6 styles live in
+<code>layout.css</code>.</li>
+</ul>
+<h3 id="how-it-was-verified">How it was verified</h3>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R14 prefs: layout, role, pinned saved and merged</td>
+<td><code>tests/test_prefs.py::test_prefs_roundtrip_layout_role_pinned</code>,
+<code>::test_update_keeps_what_it_leaves_out</code>,
+<code>::test_old_prefs_file_without_role_still_loads</code></td>
+</tr>
+<tr>
+<td>The page can't change other prefs (e.g.
+<code>bypassPermissions</code>)</td>
+<td><code>tests/test_prefs.py::test_update_refuses_other_keys_and_bad_values</code>;
+<code>tests/test_layout.py::test_put_prefs_cannot_change_other_prefs</code>,
+<code>::test_put_prefs_refused_from_foreign_origin</code></td>
+</tr>
+<tr>
+<td>R14 roles: anchor only in briefs, Ask picker kept</td>
+<td><code>tests/test_layout.py::test_brief_served_with_role_anchor_only_for_briefs</code>,
+<code>::test_role_anchor</code>,
+<code>::test_inject_runs_before_the_page_scripts</code>,
+<code>::test_roles_route_reads_desk_yaml</code></td>
+</tr>
+<tr>
+<td>R14 in a browser: role opens the brief's tab, switch re-opens,
+remembered</td>
+<td><code>tests/e2e/test_layout_e2e.py::test_role_opens_brief_layer</code></td>
+</tr>
+<tr>
+<td>Chat open / close in every role, remembered, waiting approvals
+counted</td>
+<td><code>tests/e2e/test_layout_e2e.py::test_chat_panel_opens_and_closes_and_is_remembered</code></td>
+</tr>
+<tr>
+<td>Navigator hide, chat width by drag, kept after reload</td>
+<td><code>tests/e2e/test_layout_e2e.py::test_hide_navigator_and_resize_chat</code></td>
+</tr>
+<tr>
+<td>Pinned documents</td>
+<td><code>tests/e2e/test_layout_e2e.py::test_pin_button_adds_and_removes</code></td>
+</tr>
+<tr>
+<td>Phone width still has no side scroll</td>
+<td><code>tests/e2e/test_layout_e2e.py::test_phone_width_layout_controls_fit</code>;
+<code>tests/e2e/test_desk_e2e.py::test_phone_width_has_no_side_scroll</code></td>
+</tr>
+<tr>
+<td>Screenshots looked at</td>
+<td><code>DESK_E2E_SHOTS</code> run: role "arch" shows the Architecture
+layer; chat closed shows "Chat 1 waiting" with the document full
+width</td>
+</tr>
+<tr>
+<td>Full suite</td>
+<td><code>.venv/Scripts/python -m pytest -q</code> -&gt; 203 passed (23
+in Chromium)</td>
+</tr>
+<tr>
+<td>Not done</td>
+<td>real: the owner's own try on sim-bench / trip-notebook briefs</td>
+</tr>
+</tbody>
+</table>
 <h2
 id="2026-11-28--w3-committed-the-page-checked-in-a-real-browser">2026-11-28
 — W3 committed; the page checked in a real browser</h2>
@@ -329,7 +442,7 @@ labels, and the "pick an option" note stayed after answering.</li>
 <li><strong>On a phone-width screen</strong> the navigator kept a 340 px
 column and a stray border.</li>
 </ul>
-<h3 id="how-it-was-verified">How it was verified</h3>
+<h3 id="how-it-was-verified-1">How it was verified</h3>
 <table>
 <thead>
 <tr>
@@ -434,7 +547,7 @@ the phone; others say "answer on the desk".</li>
 <li><code>desk.css</code> was not split out; the styles stay in
 <code>index.html</code> (small; one file fewer).</li>
 </ul>
-<h3 id="how-it-was-verified-1">How it was verified</h3>
+<h3 id="how-it-was-verified-2">How it was verified</h3>
 <table>
 <thead>
 <tr>
@@ -559,7 +672,7 @@ is resolved (Decisions); T3.1 done.</p>
 agent uses it ahead of the subscription login, so desk turns would have
 been billed to the API key. The desk therefore removes it from the
 agent's environment.</p>
-<h3 id="how-it-was-verified-2">How it was verified</h3>
+<h3 id="how-it-was-verified-3">How it was verified</h3>
 <table>
 <thead>
 <tr>
@@ -629,7 +742,7 @@ jsdelivr, so markdown without a render command needs internet.</li>
 is W6. Wiring of <code>mark_own</code> / <code>bash_started</code> to
 the agent's tools is W3.</li>
 </ul>
-<h3 id="how-it-was-verified-3">How it was verified</h3>
+<h3 id="how-it-was-verified-4">How it was verified</h3>
 <table>
 <thead>
 <tr>
@@ -729,7 +842,7 @@ on another local port (for example a dev server on localhost:3000) is
 refused too; a broken navigator source shows its error in its own
 section instead of failing the page; config paths that leave the project
 folder are refused.</p>
-<h3 id="how-it-was-verified-4">How it was verified</h3>
+<h3 id="how-it-was-verified-5">How it was verified</h3>
 <table>
 <thead>
 <tr>
@@ -881,7 +994,7 @@ drawn; CLAUDE.md row renamed</td>
 <p>Not applied: listing test files in the New files table. sim-bench's
 WORKFLOW.md puts test files in tasks.md per task, which tasks.md already
 does.</p>
-<h3 id="how-it-was-verified-5">How it was verified</h3>
+<h3 id="how-it-was-verified-6">How it was verified</h3>
 <table>
 <thead>
 <tr>
@@ -932,7 +1045,7 @@ chat), <code>TelegramNotifier</code> in
 <code>product_desk/telegram_bot.py</code>, task T3.7, two risks, and an
 owner decision line. The phone layout stays out of Stage 1.</li>
 </ul>
-<h3 id="how-it-was-verified-6">How it was verified</h3>
+<h3 id="how-it-was-verified-7">How it was verified</h3>
 <table>
 <thead>
 <tr>

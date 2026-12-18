@@ -37,6 +37,11 @@ Readers: `md_table` (one table from a markdown file), `checkboxes` (open `[ ]` i
 optional `open` filter), `spec_glob` (`specs/*/spec.md` with its Status line). Owner prefs (projects, layout,
 role, pinned items) are kept in `~/.product_desk/prefs.json`.
 
+Layout: the header has a **Role** picker (every `brief.html` then opens at that role's anchor), a **Navigator**
+button (show / hide) and a **Chat** button (open / close in every role; shows "1 waiting" when an approval is
+waiting while it is closed). Drag the bars between panes to set widths (double-click for the default); **Pin**
+on the document bar keeps a document on top of the navigator.
+
 ## Status
 
 **Stage 1 built (W1-W3): navigator, documents with live refresh, chat with the Claude Code agent, approvals on the page and in Telegram, Stop. Next: a week of real use.** See [ROADMAP.md](ROADMAP.md) and

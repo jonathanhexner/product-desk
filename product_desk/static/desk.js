@@ -53,6 +53,7 @@
         nav.appendChild(box);
       });
     } catch (e){ nav.appendChild(el('p', e.message, 'err')); }
+    if (window.DeskLayout) DeskLayout.decorateNav(pid, openDoc);     // W6: pinned items on top
   }
   // Document pane (R5): project files load in a sandboxed frame, so their scripts can't reach the desk.
   function frame(){
@@ -83,6 +84,7 @@
       b.appendChild(t);
     }
     b.appendChild(el('code', path));
+    if (window.DeskLayout && current.pid) b.appendChild(DeskLayout.pinButton(current.pid, path));   // W6
     if (note) b.appendChild(el('span', note));
     if (pickable && askOn) b.appendChild(el('span', ASK_NOTE, 'asknote'));
     return b;
@@ -168,6 +170,7 @@
   }
   // File changes (R6) arrive on the project's socket; outside edits get a flag.
   function connect(pid){
+    if (window.DeskLayout) DeskLayout.setProject(pid);                 // W6: this project's roles
     if (socket){ socket.onclose = null; socket.close(); }
     socket = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws/' + encodeURIComponent(pid) + '?t=' + encodeURIComponent(token));
     socket.onmessage = function(ev){
@@ -186,6 +189,8 @@
       else setTimeout(function(){ if (sel.value === pid) connect(pid); }, 2000);
     };
   }
+  // W6: a new role reopens the document, so a brief shows that role's tab.
+  document.addEventListener('desk:role', function(){ if (current.pid && current.path) openDoc(current.pid, current.path); });
   sel.addEventListener('change', async function(){
     try {
       await json('/api/projects/' + encodeURIComponent(sel.value) + '/select', {method:'POST'});

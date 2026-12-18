@@ -85,7 +85,7 @@ flowchart LR
 |---|---|---|---|
 | 2.1 | Session list per project; continue an old session after a restart | ⬜ To do (W4) | ~½ day |
 | 2.2 | One-click action buttons from `desk.yaml` | 🟨 Partly: the git-always-asks guard is done (1.8); the buttons are to do (W5) | ~½ day |
-| 2.3 | Layouts and roles: show / hide panes, pick a role, briefs open at that role's tab | ⬜ To do (W6) | ~1 day |
+| 2.3 | Layouts and roles: show / hide panes, pick a role, briefs open at that role's tab; the chat is an open / close panel in every role | 🟩 Built 2026-12-18 (W6), waiting on owner's try | ~1 day |
 | 2.4 | A second project works with only its `desk.yaml` | 🟥 Waiting on owner: which project? (W7) | ~½ day |
 | 2.5 | `/code-review` of spec-001 → REVIEW.md, close-out | ⬜ To do (W7) | ~½ day |
 
