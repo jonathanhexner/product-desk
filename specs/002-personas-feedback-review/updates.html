@@ -267,6 +267,18 @@
 id="toc-spec-002--progress--verification-updates">spec-002 — Progress
 &amp; verification updates</a>
 <ul>
+<li><a href="#2026-12-18--w1-personas-built-feature-31-ask-a-persona"
+id="toc-2026-12-18--w1-personas-built-feature-31-ask-a-persona">2026-12-18
+— W1 personas built (feature 3.1, Ask a persona)</a></li>
+<li><a
+href="#2026-12-18--feature-32-like--dislike--question-on-every-section"
+id="toc-2026-12-18--feature-32-like--dislike--question-on-every-section">2026-12-18
+— Feature 3.2: Like / Dislike / Question on every section</a></li>
+<li><a
+href="#2026-12-18--w3-built-code-review-on-the-desk-33-and-the-prd-format-check-34"
+id="toc-2026-12-18--w3-built-code-review-on-the-desk-33-and-the-prd-format-check-34">2026-12-18
+— W3 built: code review on the desk (3.3) and the PRD format check
+(3.4)</a></li>
 <li><a href="#2026-11-28--open-questions-settled-for-a-trial"
 id="toc-2026-11-28--open-questions-settled-for-a-trial">2026-11-28 —
 Open questions settled for a trial</a></li>
@@ -278,6 +290,256 @@ id="toc-2026-11-28--drafted">2026-11-28 — Drafted</a></li>
 <h1 id="spec-002--progress--verification-updates">spec-002 — Progress
 &amp; verification updates</h1>
 <p>Newest first.</p>
+<h2
+id="2026-12-18--w1-personas-built-feature-31-ask-a-persona">2026-12-18 —
+W1 personas built (feature 3.1, Ask a persona)</h2>
+<p><strong>Status:</strong> In Progress. T1.1-T1.4 done on branch
+<code>spec002/personas</code> (not merged). R1-R4 ●.</p>
+<p>What the owner gets: under the chat box, a persona picker (CEO, Eng
+lead, Architect, App designer, Product designer, "All 5 (cap $1.00)")
+and an <strong>Ask persona</strong> button. It asks about the section
+picked in Ask mode, or else the whole open document; text in the chat
+box is the question (optional). Answers show in the chat as cards side
+by side (sideways scroll in a narrow chat): verdict chip (Like /
+Concerns / Block), why, likes, concerns with their fixes, questions,
+cost, and the full answer folded.</p>
+<p>How it works:</p>
+<ul>
+<li>Each persona turn is its own short Claude Code process, run as the
+persona's subagent (<code>--agent &lt;name&gt;</code>, its file passed
+as the agent definition), not a turn in the project's chat. So it
+doesn't block or clutter the chat session.</li>
+<li>Read-only by three locks: only Read / Grep / Glob exist in the turn
+(<code>tools</code>), write and command tools are disallowed, and
+<code>ReadOnlyGuard</code> (permissions.py) denies anything else both as
+<code>can_use_tool</code> and as a PreToolUse hook on every tool (a
+settings allow-rule can skip <code>can_use_tool</code>, not the hook).
+Permission mode is always <code>default</code> for personas, whatever
+the owner's pref.</li>
+<li>Cap: one click (one persona or all five) has $1.00. "Ask all" asks
+one persona after another; each gets what is left as
+<code>max_budget_usd</code>; under $0.02 left, the rest are listed "not
+asked: $1.00 cap reached". Stop on the run cancels it.</li>
+<li>Files: project <code>.claude/agents/&lt;agent&gt;.md</code> first,
+else the desk's default in <code>product_desk/personas/</code> (copies
+of this repo's five, with product-desk-only lines made generic).
+<code>desk.yaml</code> <code>personas:</code> maps role to
+<code>{agent, anchor}</code>; the default is the five roles.</li>
+</ul>
+<p>Differences from the spec sketch: routes are
+<code>/api/personas/ask</code>, <code>/api/personas/ask_all</code>,
+<code>/api/personas/stop</code> (not <code>/api/ask</code>);
+<code>PersonaService.ask</code> takes a <code>Persona</code> and returns
+a parsed <code>PersonaAnswer</code>; "Ask all" runs one after another,
+not in parallel, so the cap can stop it.</p>
+<h2
+id="2026-12-18--feature-32-like--dislike--question-on-every-section">2026-12-18
+— Feature 3.2: Like / Dislike / Question on every section</h2>
+<p><strong>Branch:</strong> <code>spec002/feedback</code> (not merged).
+Under each <code>##</code> / <code>###</code> heading and each
+<code>[data-feedback]</code> region of a document in the pane there are
+three small buttons. A click only tells the desk page which section; the
+page shows "Like on 2. Requirements" with an optional note box, and Save
+writes one entry to <code>feedback.md</code> next to the document (the
+<code>.md</code> source is named when the shown file is a rendered
+<code>.html</code>). Under the document bar, "Feedback (n)" lists this
+document's entries with Remove; each button shows its count ("Like 1").
+Edit turns from Ask mode name <code>feedback.md</code> and ask the agent
+to mark entries it acted on
+<code>Status: done - &lt;what changed&gt;</code>.</p>
+<ul>
+<li><strong>How:</strong> <code>product_desk/feedback.py</code> (store +
+routes), <code>static/feedback_bridge.js</code> (buttons in the frame,
+added on the way out next to the Ask picker; markdown pages get it from
+desk.js), <code>static/feedback.js</code> + <code>feedback.css</code>
+(note box, list, Remove). Shared files: <code>app.py</code> +4 lines,
+<code>desk.js</code> +4, <code>index.html</code> +2.</li>
+<li><strong>Format:</strong>
+<code>### fb-xxxxxxxx | YYYY-MM-DD HH:MM | like | specs/NNN-x/spec.md#anchor</code>,
+then <code>Section:</code>, the note as <code>&gt; </code> lines (so a
+note can't start a new entry), <code>Answer:</code>,
+<code>Status:</code>. UTF-8, LF. Lines the agent adds survive a
+Remove.</li>
+<li><strong>Decision (mine, for the owner to confirm):</strong> R6 says
+append-only; the owner can still remove an entry (asked for in feature
+3.2). New entries always go at the end; git keeps removed ones.</li>
+<li><strong>Security:</strong> only the desk page writes. The frame is
+sandboxed (opaque origin), so a document's own script can't call
+<code>/api/feedback</code> (the Origin guard refuses <code>null</code>),
+and its forged "pick" only opens the note box when it comes from the
+shown frame, never saves.</li>
+<li><strong>Not done here:</strong> buttons on review findings (3.3's
+table), sending a Question to a persona (3.1), the navigator's
+open-questions reader (R7).</li>
+</ul>
+<h2
+id="2026-12-18--w3-built-code-review-on-the-desk-33-and-the-prd-format-check-34">2026-12-18
+— W3 built: code review on the desk (3.3) and the PRD format check
+(3.4)</h2>
+<p><strong>Status:</strong> built on branch <code>spec002/review</code>,
+not merged. Requirements R9-R14 have code and tests; R10's Part 4
+persona views are not read into the table yet, and "Ask persona" on a
+finding waits for 3.1 (personas).</p>
+<ul>
+<li><strong>Review panel:</strong> when the open document sits in a spec
+folder (one with a <code>spec.md</code>), a panel under the document bar
+shows the REVIEW.md findings (id, severity, finding, evidence, status)
+with Accept / Waive / Fix, plus Run code review, Open REVIEW.md and Mark
+Implemented. Run sends <code>/code-review specs/NNN-x</code> as a chat
+turn and opens REVIEW.md when the turn ends. Fix sends a turn naming the
+finding; Waive asks for a reason. Each decision is written into the
+finding's Status column (a column is added if the table has none).</li>
+<li><strong>Gate:</strong> Mark Implemented is refused (HTTP 409, button
+disabled with the reason) while a High finding is neither fixed nor
+waived, or when there is no REVIEW.md. "Accepted" means agreed, not
+closed. Only the Status value in spec.md changes.</li>
+<li><strong>PRD check:</strong> <code>spec_glob</code> items carry a
+<code>warning</code> naming missing sections; the navigator shows a "⚠
+format" badge with the list as its tooltip. This repo's three specs
+pass; the sample project's fixture specs are flagged.</li>
+<li><strong>Standard:</strong> checklist §1-§8 match sim-bench's (§9
+security and Part 4 persona views are ours). The
+<code>/code-review</code> command now asks for
+<code>| # | Finding | Evidence | Status |</code> tables under High /
+Medium / Low.</li>
+</ul>
+<h3 id="how-it-was-verified">How it was verified</h3>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Full suite green on Windows</td>
+<td><code>PYTHONPATH=D:/pd-wt/s2-personas .venv/Scripts/python -m pytest -q</code>
+→ 240 passed (2026-12-18), 18 new</td>
+</tr>
+<tr>
+<td>R1 default files are valid read-only subagents</td>
+<td><code>tests/test_personas.py::test_defaults_are_valid_agents</code></td>
+</tr>
+<tr>
+<td>R2 project file overrides default; bad mapping names the key</td>
+<td><code>tests/test_personas.py::test_project_agent_overrides_default</code>,
+<code>::test_mapping_to_missing_agent_names_the_key</code>,
+<code>::test_broken_agent_file_is_plain</code>;
+<code>tests/test_config.py::test_bad_persona_is_named</code>
+(<code>../</code> agent names refused)</td>
+</tr>
+<tr>
+<td>R3 prompt names target, section, anchor, agent; options
+read-only</td>
+<td><code>tests/test_personas.py::test_ask_names_target_and_agent</code>,
+<code>::test_whole_document_prompt</code></td>
+</tr>
+<tr>
+<td>Personas can't write</td>
+<td><code>tests/test_personas.py::test_persona_turn_is_read_only</code>:
+Edit, Write, Bash, MultiEdit, NotebookEdit, WebFetch denied by
+<code>can_use_tool</code> and by the hook; a Write inside a turn is
+denied and named on the card; file unchanged</td>
+</tr>
+<tr>
+<td>R4 one view each; stops at the cap</td>
+<td><code>tests/test_personas.py::test_ask_all_one_view_each</code>,
+<code>::test_ask_all_stops_at_cap</code> (budgets passed $1.00, $0.55,
+$0.10; last two skipped; <code>error_max_budget_usd</code> shown as
+"stopped at the $1.00 cap"), <code>::test_busy_then_stop</code></td>
+</tr>
+<tr>
+<td>Routes: list, ask, refuse outside paths, unknown role, foreign
+origin</td>
+<td><code>tests/test_personas.py::test_routes_list_ask_and_refuse</code></td>
+</tr>
+<tr>
+<td>In a real browser</td>
+<td><code>tests/e2e/test_personas_e2e.py</code> (3 tests, Chromium):
+picker lists 5 + All; no document gives a plain message; one persona
+about the whole document gives a card with verdict, fix, questions,
+cost; All 5 about a picked heading gives 3 answers and 2 "not asked:
+$1.00 cap reached", cards side by side; no page errors</td>
+</tr>
+<tr>
+<td>Real: ask the architect about spec-001 §3a</td>
+<td>installed Claude Code 2.1.295, <code>--agent architect</code>, this
+repo, cap $0.60: 17 s, read <code>specs/001-desk-core/spec.md</code>
+only (Grep, Read), verdict <strong>Concerns</strong> with 3 likes, 3
+concerns each with a fix (parsed), 3 questions; about $0.10 (estimate
+from token counts)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Open:</strong> the owner's own try on the desk. One real
+sample only: a persona answer cost about $0.10; a persona that reads
+many files will cost more, so "Ask all" may stop before the fifth
+persona at $1.00. Revisit the cap after a week of use (as the 2026-11-28
+decision says). | Entries appended, newest last, readable back |
+<code>tests/test_feedback.py::test_entry_appended</code>,
+<code>::test_format_roundtrip</code> (non-ASCII note, <code>|</code> in
+heading, quoted <code>###</code>) | | Note optional, capped at 500
+characters |
+<code>tests/test_feedback.py::test_note_is_optional_and_capped</code> |
+| Remove drops only that entry; agent edits kept |
+<code>tests/test_feedback.py::test_remove_keeps_everything_else</code> |
+| Answer under a question; open questions listed |
+<code>tests/test_feedback.py::test_answer_appended</code> | | Edit turn
+names feedback.md; Ask turn doesn't |
+<code>tests/test_feedback.py::test_revise_prompt_includes_feedback</code>
+(real WebSocket, fake agent) | | Routes: add / list per document /
+remove; bad kind, path, project, extra field, <code>Origin: null</code>
+refused |
+<code>tests/test_feedback.py::test_routes_add_list_remove</code>,
+<code>::test_routes_refuse_bad_input</code> | | Buttons on each
+<code>##</code>/<code>###</code> and <code>[data-feedback]</code>;
+heading text and file on disk unchanged | Playwright
+<code>tests/e2e/test_feedback_e2e.py::test_buttons_on_each_section</code>,
+<code>tests/test_feedback.py::test_feedback_buttons_injected_into_html</code>
+| | Like + note saved, count shown, Remove clears file and count |
+Playwright
+<code>tests/e2e/test_feedback_e2e.py::test_like_with_note_saved_and_removed</code>
+| | Cancel writes nothing; Save with no note works | Playwright
+<code>::test_question_without_note_and_cancel</code> | | Forged pick
+from another window ignored | Playwright
+<code>::test_forged_pick_from_page_ignored</code> | | Markdown documents
+get the buttons too | Playwright
+<code>::test_markdown_document_has_buttons</code> | | Full suite | 236
+passed (was 222 on main) | | Findings parsed from a real REVIEW.md |
+<code>tests/test_review.py::test_parse_findings_table</code> (made-up
+fixture shaped like a real REVIEW.md): 11 findings, H1 H2 open;
+<code>::test_parse_bullet_findings_from_this_repo</code> (spec-003
+REVIEW.md, bullets L1-L6) | | Waive needs a reason; decisions written
+back | <code>tests/test_review.py::test_waive_needs_reason</code>,
+<code>::test_decision_written_back</code> | | Open High blocks
+Implemented |
+<code>tests/test_review.py::test_high_blocks_implemented</code>,
+<code>::test_review_routes_decide_and_gate</code> (409 naming H1,
+spec.md unchanged; passes after the waiver) | | Run sends the project's
+<code>/code-review</code> |
+<code>tests/test_review.py::test_action_runs_project_command</code>
+(refused with a plain message when
+<code>.claude/commands/code-review.md</code> is missing) | | Fix on a
+busy agent changes nothing |
+<code>tests/test_review.py::test_fix_on_busy_agent_leaves_review_unchanged</code>
+| | Paths, unknown fields, foreign origin refused |
+<code>tests/test_review.py::test_review_refuses_bad_spec_paths_and_missing_review</code>
+| | Missing PRD section flagged in the navigator |
+<code>tests/test_prd_check.py::test_missing_architecture_flagged</code>,
+<code>::test_spec_glob_reader_carries_warning</code>,
+<code>::test_this_repos_specs_pass</code> | | Review standard present |
+<code>tests/test_repo_docs.py::test_review_standard_present</code>,
+<code>::test_command_asks_for_the_table_the_desk_reads</code> | | Works
+in a real browser |
+<code>tests/e2e/test_review_e2e.py::test_findings_decisions_and_gate</code>
+(Chromium, fake agent: badge, panel, Waive with reason, Fix turn, gate,
+Mark Implemented, Run then REVIEW.md opens);
+<code>::test_no_panel_outside_spec_folders</code> | | Nothing else broke
+| full suite: 243 passed (was 222),
+<code>PYTHONPATH=&lt;worktree&gt; .venv/Scripts/python -m pytest -q</code>,
+2026-12-18 | | Real agent | not run (no paid run in this package); to do
+with 3.5 on sim-bench |</p>
 <h2 id="2026-11-28--open-questions-settled-for-a-trial">2026-11-28 —
 Open questions settled for a trial</h2>
 <p>Owner: "let's try and we'll see how it goes". The three [NEEDS
@@ -289,7 +551,7 @@ click (Claude's proposal, not measured).</p>
 asks of 2026-11-28: personas as markdown files that can be asked for an
 opinion, easy Like / Dislike / Question feedback, and a code review
 action using sim-bench's standard. brief.html is not written yet.</p>
-<h3 id="how-it-was-verified">How it was verified</h3>
+<h3 id="how-it-was-verified-1">How it was verified</h3>
 <table>
 <thead>
 <tr>

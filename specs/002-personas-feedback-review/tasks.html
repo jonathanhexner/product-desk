@@ -296,46 +296,63 @@ copy a real one.</li>
 </ul>
 <h2 id="w1--personas-1-day">W1 — Personas (~1 day)</h2>
 <ul class="task-list">
-<li><label><input type="checkbox" />T1.1 Five default persona files in
-<code>product_desk/personas/</code> (start from this repo's
+<li><label><input type="checkbox" checked="" />T1.1 Five default persona
+files in <code>product_desk/personas/</code> (start from this repo's
 <code>.claude/agents/*.md</code>) — R1</label></li>
-<li><label><input type="checkbox" />T1.2 <code>PersonaRegistry</code>
-(project override first) and <code>personas:</code> in
-<code>DeskConfig</code> — R2</label></li>
-<li><label><input type="checkbox" />T1.3 <code>PersonaService.ask</code>
-/ <code>ask_all</code> with cost cap; Ask menu in the page — R3
-R4</label></li>
-<li><label><input type="checkbox" />T1.4 Tests
+<li><label><input type="checkbox" checked="" />T1.2
+<code>PersonaRegistry</code> (project override first) and
+<code>personas:</code> in <code>DeskConfig</code> — R2</label></li>
+<li><label><input type="checkbox" checked="" />T1.3
+<code>PersonaService.ask</code> / <code>ask_all</code> with cost cap;
+Ask menu in the page — R3 R4</label></li>
+<li><label><input type="checkbox" checked="" />T1.4 Tests
 <code>tests/test_personas.py</code>, persona cases in
 <code>tests/test_config.py</code> — R1-R4</label></li>
 </ul>
 <h2 id="w2--feedback-1-day">W2 — Feedback (~1 day)</h2>
 <ul class="task-list">
-<li><label><input type="checkbox" />T2.1 <code>FeedbackStore</code> in
-<code>product_desk/feedback.py</code> — R6</label></li>
-<li><label><input type="checkbox" />T2.2 Like / Dislike / Question
-buttons on sections, mock regions, findings — R5</label></li>
-<li><label><input type="checkbox" />T2.3 Question → persona answer
-appended; <code>feedback</code> reader for the navigator; revise prompt
-names feedback.md — R7 R8</label></li>
-<li><label><input type="checkbox" />T2.4 Tests
+<li><label><input type="checkbox" checked="" />T2.1
+<code>FeedbackStore</code> in <code>product_desk/feedback.py</code> — R6
+(2026-12-18; plus Remove for the owner)</label></li>
+</ul>
+<ul>
+<li>[~] T2.2 Like / Dislike / Question buttons on sections, mock
+regions, findings — R5 (2026-12-18: <code>##</code>/<code>###</code>
+sections and <code>[data-feedback]</code> regions done; review findings
+wait for 3.3's findings table)</li>
+<li>[~] T2.3 Question → persona answer appended; <code>feedback</code>
+reader for the navigator; revise prompt names feedback.md — R7 R8
+(2026-12-18: revise prompt done; <code>add_answer</code> /
+<code>open_questions</code> in the store; the persona button waits for
+3.1, the navigator reader is open)</li>
+</ul>
+<ul class="task-list">
+<li><label><input type="checkbox" checked="" />T2.4 Tests
 <code>tests/test_feedback.py</code>, feedback case in
 <code>tests/test_readers.py</code>; Playwright
-<code>tests/e2e/test_feedback_e2e.py</code> — R5-R8</label></li>
+<code>tests/e2e/test_feedback_e2e.py</code> — R5-R8 (2026-12-18; the
+<code>test_readers.py</code> case comes with the reader)</label></li>
 </ul>
 <h2 id="w3--code-review-1-day">W3 — Code review (~1 day)</h2>
 <ul class="task-list">
-<li><label><input type="checkbox" />T3.1 Check
+<li><label><input type="checkbox" checked="" />T3.1 Check
 <code>docs/CODE_REVIEW_CHECKLIST.md</code> and
-<code>.claude/commands/code-review.md</code> against sim-bench's —
-R14</label></li>
-<li><label><input type="checkbox" />T3.2 <code>ReviewService</code>:
-run, parse findings, decide, Implemented gate — R9-R12</label></li>
-<li><label><input type="checkbox" />T3.3 <code>PrdChecker</code> for the
-eight sections — R13</label></li>
-<li><label><input type="checkbox" />T3.4 Tests
+<code>.claude/commands/code-review.md</code> against sim-bench's — R14
+(2026-12-18: §1-§8 match, §9 + Part 4 are ours; command now asks for the
+findings table the desk reads)</label></li>
+<li><label><input type="checkbox" checked="" />T3.2
+<code>ReviewService</code>: run, parse findings, decide, Implemented
+gate — R9-R12 (2026-12-18: functions in <code>review.py</code>, routes
+in <code>review_api.py</code>, page in <code>static/review.js</code>;
+Ask persona on a finding waits for 3.1)</label></li>
+<li><label><input type="checkbox" checked="" />T3.3
+<code>PrdChecker</code> for the eight sections — R13 (2026-12-18:
+<code>prd_check.py</code>; <code>spec_glob</code> items carry
+<code>warning</code>, shown as a badge)</label></li>
+<li><label><input type="checkbox" checked="" />T3.4 Tests
 <code>tests/test_review.py</code>, <code>tests/test_prd_check.py</code>,
-<code>tests/test_repo_docs.py</code> — R9-R14</label></li>
+<code>tests/test_repo_docs.py</code>; Playwright
+<code>tests/e2e/test_review_e2e.py</code> — R9-R14</label></li>
 </ul>
 <h2 id="w4--close-out-½-day">W4 — Close-out (~½ day)</h2>
 <ul class="task-list">

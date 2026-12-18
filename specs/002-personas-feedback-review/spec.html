@@ -356,11 +356,12 @@ id="toc-decisions-risks-non-goals">Decisions, risks, non-goals</a></li>
 <h1
 id="spec-002--personas-feedback-and-code-review-on-the-desk">spec-002 —
 Personas, feedback and code review on the desk</h1>
-<p><strong>Status:</strong> Approved (owner, 2026-12-18) ·
-<strong>Created:</strong> 2026-11-28 · <strong>Roadmap:</strong> Stage 2
-· <strong>Depends on:</strong> spec-001 W3 (chat, approvals) ·
-<strong>Brief:</strong> <a href="brief.html">brief.html</a> ·
-<strong>Origin:</strong> owner asks, 2026-11-28</p>
+<p><strong>Status:</strong> In Progress (approved by the owner
+2026-12-18) · <strong>Created:</strong> 2026-11-28 ·
+<strong>Roadmap:</strong> Stage 2 · <strong>Depends on:</strong>
+spec-001 W3 (chat, approvals) · <strong>Brief:</strong> <a
+href="brief.html">brief.html</a> · <strong>Origin:</strong> owner asks,
+2026-11-28</p>
 <p class="legend">Colour = type of change: <span class="tag new">NEW</span> <span class="tag chg">CHANGED</span> <span class="tag del">REMOVED</span>. Progress = ● done · ◐ partly done · ○ planned. In the class diagram: ✚ new member · ✎ changed · ✖ removed · unmarked = unchanged.</p>
 
 <h2 id="1-objective">1. Objective</h2>
@@ -385,7 +386,7 @@ accept, waive or fix each finding; High findings block
 <tbody>
 <tr>
 <td>R1</td>
-<td>○</td>
+<td>●</td>
 <td>Five default personas ship as Claude Code subagent files in
 <code>product_desk/personas/*.md</code> (ceo, eng-lead, architect,
 app-designer, product-designer), each with role, what it checks, and
@@ -394,7 +395,7 @@ answer style (verdict Like / Concerns / Block first)</td>
 </tr>
 <tr>
 <td>R2</td>
-<td>○</td>
+<td>●</td>
 <td>A project's own <code>.claude/agents/&lt;name&gt;.md</code>
 overrides the default; <code>desk.yaml</code> <code>personas:</code>
 maps role → agent name + brief anchor; a bad mapping gives a plain error
@@ -404,7 +405,7 @@ naming the key</td>
 </tr>
 <tr>
 <td>R3</td>
-<td>○</td>
+<td>●</td>
 <td>"Ask &lt;persona&gt;" on a document or a section sends one agent
 turn using that subagent, with the file and section as context; the
 answer shows in chat tagged with the persona</td>
@@ -413,7 +414,7 @@ real: ask the architect about spec-001 §3a</td>
 </tr>
 <tr>
 <td>R4</td>
-<td>○</td>
+<td>●</td>
 <td>"Ask all" returns one short view per persona, shown side by side; it
 stops when the cost cap is reached</td>
 <td><code>tests/test_personas.py::test_ask_all_one_view_each</code>,
@@ -421,7 +422,7 @@ stops when the cost cap is reached</td>
 </tr>
 <tr>
 <td>R5</td>
-<td>○</td>
+<td>◐</td>
 <td>Like / Dislike / Question buttons on every
 <code>##</code>/<code>###</code> section of a document, every mock
 region marked <code>data-feedback</code>, and every review finding</td>
@@ -430,7 +431,7 @@ region marked <code>data-feedback</code>, and every review finding</td>
 </tr>
 <tr>
 <td>R6</td>
-<td>○</td>
+<td>●</td>
 <td>Each entry is appended to <code>specs/NNN-x/feedback.md</code>:
 date, target (<code>file#anchor</code>), kind, text; append-only;
 ASCII-safe on Windows</td>
@@ -439,7 +440,7 @@ ASCII-safe on Windows</td>
 </tr>
 <tr>
 <td>R7</td>
-<td>○</td>
+<td>◐</td>
 <td>A Question can be sent to a persona; its answer is appended under
 the entry; the navigator lists open questions per spec</td>
 <td><code>tests/test_feedback.py::test_answer_appended</code>;
@@ -447,7 +448,7 @@ the entry; the navigator lists open questions per spec</td>
 </tr>
 <tr>
 <td>R8</td>
-<td>○</td>
+<td>●</td>
 <td>When the agent revises a spec, <code>feedback.md</code> is named in
 the prompt and entries it acted on are marked <code>done</code> with
 what changed</td>
@@ -692,7 +693,7 @@ app-designer, product-designer), started from this repo's
 <code>.claude/agents/</code></td>
 <td>—</td>
 <td>—</td>
-<td>○</td>
+<td>●</td>
 </tr>
 <tr>
 <td><code>product_desk/personas.py</code></td>
@@ -703,17 +704,39 @@ or all personas</td>
 <td><code>load</code>, <code>get</code>, <code>ask</code>,
 <code>ask_all</code></td>
 <td><code>registry</code>, <code>cost_cap_usd</code></td>
-<td>○</td>
+<td>● (<code>ask_all</code> is <code>run</code> over all personas)</td>
+</tr>
+<tr>
+<td><code>product_desk/personas_api.py</code></td>
+<td><code>personas_router</code></td>
+<td><code>GET /api/personas</code>, <code>POST /api/personas/ask</code>,
+<code>/ask_all</code>, <code>/stop</code>; answers as
+<code>persona_*</code> socket events</td>
+<td>—</td>
+<td>—</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>product_desk/static/personas.js</code>,
+<code>personas.css</code></td>
+<td>page</td>
+<td>Persona picker in the composer, answer cards side by side in the
+chat</td>
+<td>—</td>
+<td>—</td>
+<td>●</td>
 </tr>
 <tr>
 <td><code>product_desk/feedback.py</code></td>
 <td><code>FeedbackEntry</code>, <code>FeedbackStore</code></td>
-<td>Append, read and answer entries in
-<code>specs/NNN-x/feedback.md</code></td>
+<td>Append, read, answer and remove entries in the
+<code>feedback.md</code> next to a document; the
+<code>/api/feedback</code> routes</td>
 <td><code>append</code>, <code>entries</code>,
-<code>open_questions</code>, <code>add_answer</code></td>
-<td><code>spec_dir</code></td>
-<td>○</td>
+<code>open_questions</code>, <code>add_answer</code>,
+<code>remove</code></td>
+<td><code>path</code></td>
+<td>●</td>
 </tr>
 <tr>
 <td><code>product_desk/review.py</code></td>
@@ -790,7 +813,7 @@ extends them.</p>
 <td>navigator, render, roles, actions</td>
 <td>✚ <code>personas</code> map with validation</td>
 <td>R2</td>
-<td>○</td>
+<td>●</td>
 </tr>
 <tr>
 <td><code>product_desk/readers.py</code></td>

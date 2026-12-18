@@ -94,10 +94,10 @@ flowchart LR
 | # | Feature | State | Size |
 |---|---|---|---|
 | 3.0 | Owner approves the spec (brief is written; trial settings agreed) | 🟩 Done: approved 2026-12-18 | – |
-| 3.1 | "Ask the architect / CEO / ..." on any document or section; "Ask all" with a $1 cap | ⬜ To do. The five persona files already work from the CLI | ~1 day |
-| 3.2 | Like / Dislike / Question on every section, saved to `feedback.md` | ⬜ To do | ~1 day |
-| 3.3 | Code review button; findings table with Accept / Waive / Fix; High finding blocks "Implemented" | ⬜ To do. Checklist and `/code-review` already exist in the repo | ~1 day |
-| 3.4 | Navigator flags a spec missing any of its eight sections | ⬜ To do | (in 3.3) |
+| 3.1 | "Ask the architect / CEO / ..." on any document or section; "Ask all" with a $1 cap | 🟦 Built 2026-12-18: read-only personas, $1 cap per click; real check: architect on spec-001, ~$0.10 | ~1 day |
+| 3.2 | Like / Dislike / Question on every section, saved to `feedback.md` | 🟦 Built 2026-12-18 (R5, R7 partly: on-finding buttons and question → persona still to do) | ~1 day |
+| 3.3 | Code review button; findings table with Accept / Waive / Fix; High finding blocks "Implemented" | 🟦 Built 2026-12-18; not yet run with the real CLI (check in 3.5) | ~1 day |
+| 3.4 | Navigator flags a spec missing any of its eight sections | 🟦 Built 2026-12-18 (⚠ format badge) | (in 3.3) |
 | 3.5 | Same on sim-bench with only its `desk.yaml` | ⬜ To do | ~½ day |
 
 ## Speed-up with parallel agents
@@ -137,7 +137,7 @@ flowchart TB
 | Spec | Title | Stage | Status | Links |
 |---|---|---|---|---|
 | [001](specs/001-desk-core/spec.html) | Desk core: navigator, documents, chat with the agent, approvals; later sessions, actions, layouts, roles | 1, then 2 | In Progress: Stage 1 built; Stage 2 W4-W6 built and merged 2026-12-18 (sessions, actions, layouts/roles/chat toggle); W7 (sim-bench + code review) next | [brief](specs/001-desk-core/brief.html) · [tasks](specs/001-desk-core/tasks.html) · [updates](specs/001-desk-core/updates.html) |
-| [002](specs/002-personas-feedback-review/spec.html) | Personas, feedback and code review on the desk | 2 | Draft, awaiting owner approval | [brief](specs/002-personas-feedback-review/brief.html) · [tasks](specs/002-personas-feedback-review/tasks.html) · [updates](specs/002-personas-feedback-review/updates.html) |
+| [002](specs/002-personas-feedback-review/spec.html) | Personas, feedback and code review on the desk | 2 | In Progress: approved 2026-12-18; 3.1-3.4 built and merged 2026-12-18 (275 tests); 3.5 on sim-bench next | [brief](specs/002-personas-feedback-review/brief.html) · [tasks](specs/002-personas-feedback-review/tasks.html) · [updates](specs/002-personas-feedback-review/updates.html) |
 | [003](specs/003-ask-from-page/spec.html) | Ask and edit from the page: Ask mode in the document pane; click any element, ask the agent or ask for an edit (Approve / Deny, live refresh) | 1 add-on | Code Review: approved and built 2026-12-04; 137 tests pass; real agent checks done; [REVIEW](specs/003-ask-from-page/REVIEW.md) 0 High; waiting for your own try | [brief](specs/003-ask-from-page/brief.html) · [tasks](specs/003-ask-from-page/tasks.html) · [updates](specs/003-ask-from-page/updates.html) |
 
 **Code:** `main` (created 2026-12-18 from `poc/persona-pipeline`, which contains `spec/001-w1`), pushed to the public repo github.com/jonathanhexner/product-desk. 182 tests pass (incl. browser).
