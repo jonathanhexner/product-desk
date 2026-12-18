@@ -35,6 +35,8 @@ def test_options_use_project(tmp_path):
     assert o.can_use_tool == s.broker.ask
     assert set(o.hooks) == {"PreToolUse", "PostToolUse", "PostToolUseFailure"}
     assert s.broker.git_guard in o.hooks["PreToolUse"][0].hooks
+    writes = next(m for m in o.hooks["PreToolUse"] if "Write" in (m.matcher or ""))
+    assert s.broker.ask_turn_guard in writes.hooks          # spec-003 L5: Ask turns can't write, even if rules allow
 
 
 def test_bypass_mode_refused_by_session(tmp_path):

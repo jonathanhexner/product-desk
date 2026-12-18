@@ -105,3 +105,20 @@ def test_card_shows_target_not_contents():
     card = seen[0].to_dict()
     assert card["target"] == "secret.txt" and card["summary"] == "2 lines" and card["reason"] == "git guard"
     assert "hunter2" not in str(card)
+
+
+def test_ask_turn_denies_writes_without_asking():
+    """spec-003 L5: in an Ask turn, Edit / Write are denied by can_use_tool (no card) and by the PreToolUse hook."""
+    seen = []
+    b = broker(seen)
+    b.read_only = True
+    for tool in ("Edit", "Write", "MultiEdit", "NotebookEdit"):
+        result = asyncio.run(b.ask(tool, {"file_path": "a.md"}, CTX))
+        assert isinstance(result, PermissionResultDeny) and "Ask turn" in result.message
+        hook = asyncio.run(b.ask_turn_guard({"tool_name": tool, "tool_input": {"file_path": "a.md"}}, "t", None))
+        assert hook["hookSpecificOutput"]["permissionDecision"] == "deny"
+    assert seen == []                                  # the owner was never asked
+    b.read_only = False
+    assert asyncio.run(b.ask_turn_guard({"tool_name": "Edit", "tool_input": {}}, "t", None)) == {}
+    result = asyncio.run(answered(b, seen, "Edit", {"file_path": "a.md"}, lambda r: b.answer(r.request_id, True)))
+    assert isinstance(result, PermissionResultAllow)   # outside an Ask turn, Edit asks as before

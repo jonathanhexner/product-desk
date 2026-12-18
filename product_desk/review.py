@@ -5,6 +5,9 @@ HTTP routes live in `review_api.py`.
 REVIEW.md layout (the standard REVIEW.md, as written by `.claude/commands/code-review.md`): findings sit under a
 heading that names a severity (`### High`, `### Medium`, `### Low`; also Critical / Major / Minor), either
 as table rows (`| # | Finding | Evidence | Status |`) or as bullets that start with a bold id (`- **L1** ...`).
+Older REVIEW.md files (one `### §N <area> — <verdict>` heading per checklist section) are read too: a finding
+tagged with its severity anywhere in a line (`**F2 (high)** ...`), and a section whose verdict is `fail` with no
+High finding of its own counts as a High finding named after the section (`§7`), so it blocks `Implemented`.
 """
 
 from __future__ import annotations
@@ -34,6 +37,8 @@ SEVERITY_WORDS = (("High", re.compile(r"\b(high|critical)\b", re.I)),
                   ("Low", re.compile(r"\b(low|minor)\b", re.I)))
 BULLET = re.compile(r"^(\s*[-*]\s+)\*\*([A-Za-z]{1,3}-?\d+)\*\*:?\s*(.*)$")
 BULLET_STATUS = re.compile(r"\s*·?\s*\*\*Status:\*\*\s*(.*)$")
+INLINE = re.compile(r"\*\*([A-Za-z]{1,3}-?\d+)\s*\((high|critical|medium|major|low|minor)\)\*\*(?:\s*\[Status:\s*([^\]]*)\])?", re.I)
+SECTION_FAIL = re.compile(r"^#{2,4}\s+(§\s*\d+)\s+(.*?)\s+[—–-]+\s*\**\s*fail\b[^\[]*(?:\[Status:\s*([^\]]*)\])?", re.I)
 # Closed: fixed / waived / resolved / closed / done, in words or with a ✅ mark. "Accepted"
 # means the owner agrees it is a real finding; it stays open until it is fixed or waived.
 CLOSED = re.compile(r"^\W*(fixed|waived|resolved|closed|done)\b|✅|\bRESOLVED\b", re.I)
@@ -62,7 +67,7 @@ class Finding(BaseModel):
 class _Place:
     """Where a finding sits, so a decision can be written back into the same place."""
 
-    kind: Literal["row", "bullet"]
+    kind: Literal["row", "bullet", "inline", "section"]
     line: int                                          # 0-based
     table: Tuple[int, int] = (0, 0)                    # first and last line of the table (rows only)
     status_col: Optional[int] = None
@@ -90,14 +95,48 @@ def _table_end(lines: List[str], start: int) -> int:
     return end
 
 
+def _inline(line: str, i: int) -> List[Tuple[Finding, _Place]]:
+    """Findings tagged with their severity inside a line: `**F2 (high)** text`."""
+    found = []
+    tags = list(INLINE.finditer(line))
+    for n, tag in enumerate(tags):
+        end = tags[n + 1].start() if n + 1 < len(tags) else len(line)
+        severity = _severity(tag.group(2)) or "Low"
+        found.append((Finding(id=tag.group(1), severity=severity, text=_plain(line[tag.end():end]).lstrip("-: "),
+                              status=(tag.group(3) or "").strip(), line=i + 1), _Place("inline", i)))
+    return found
+
+
+def _with_failed_sections(lines: List[str], found: List[Tuple[Finding, _Place]]) -> List[Tuple[Finding, _Place]]:
+    """A checklist section marked `fail` with no High finding inside it is itself a High finding."""
+    out = list(found)
+    for i, line in enumerate(lines):
+        fail = SECTION_FAIL.match(line)
+        if not fail:
+            continue
+        end = next((j for j in range(i + 1, len(lines)) if HEADING.match(lines[j])), len(lines))
+        if any(f.severity == "High" and i < f.line - 1 < end for f, _ in found):
+            continue
+        sid = fail.group(1).replace(" ", "")
+        out.append((Finding(id=sid, severity="High", text=f"{_plain(fail.group(2))}: checklist verdict fail",
+                            status=(fail.group(3) or "").strip(), line=i + 1), _Place("section", i)))
+    return sorted(out, key=lambda fp: fp[0].line)
+
+
 def _scan(lines: List[str]) -> List[Tuple[Finding, _Place]]:
+    return _with_failed_sections(lines, _scan_tagged(lines))
+
+
+def _scan_tagged(lines: List[str]) -> List[Tuple[Finding, _Place]]:
     out: List[Tuple[Finding, _Place]] = []
     severity: Optional[str] = None
     i = 0
     while i < len(lines):
         line = lines[i]
         head = HEADING.match(line)
-        if head:
+        if INLINE.search(line) and not head:
+            out.extend(_inline(line, i))
+        elif head:
             severity = _severity(head.group(1))
         elif severity and line.lstrip().startswith("|"):
             end = _table_end(lines, i)
@@ -171,7 +210,14 @@ def apply_decision(text: str, finding_id: str, status: str) -> Tuple[str, Findin
     if hit is None:
         raise ReviewError(f"finding {finding_id} is not in REVIEW.md any more; reload the review", 409)
     finding, place = hit
-    if place.kind == "bullet":
+    if place.kind in ("inline", "section"):
+        mark = f"[Status: {status.replace(']', ')')}]"
+        if place.kind == "inline":
+            lines[place.line] = INLINE.sub(lambda m: (f"**{m.group(1)} ({m.group(2)})** {mark}" if m.group(1) == finding_id
+                                                      else m.group(0)), lines[place.line])
+        else:
+            lines[place.line] = re.sub(r"\s*\[Status:[^\]]*\]\s*$", "", lines[place.line]).rstrip() + " " + mark
+    elif place.kind == "bullet":
         lines[place.line] = BULLET_STATUS.sub("", lines[place.line]).rstrip() + f" · **Status:** {status}"
     else:
         start, end = place.table

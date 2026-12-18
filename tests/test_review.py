@@ -194,3 +194,41 @@ def test_review_refuses_bad_spec_paths_and_missing_review(sample_project, prefs_
         assert extra.status_code == 422
         foreign = client.post("/api/review/implemented", json={"project": pid, "spec": spec}, headers={"Origin": "http://evil.example"})
         assert foreign.status_code == 403
+
+
+# The older REVIEW.md layout: one heading per checklist section with its verdict, findings tagged inline.
+SECTIONED = """# spec-900 REVIEW
+
+## Part 2 — Findings
+
+### §1 Structure — fail
+- **F1 (high)** Module too big to review. -> TODO
+
+### §2 Code quality — **fail**
+- Nothing tagged here.
+
+### §3 Naming — pass-with-followup
+- **F2 (low)** Odd name. Also see **F3 (medium)** the duplicate helper.
+
+## Part 3 — Verdict
+"""
+
+
+def test_parse_sectioned_review_with_inline_tags():
+    """3.5 real check: a review in the per-section layout was read as 0 findings and didn't block Implemented."""
+    found = parse_findings(SECTIONED)
+    assert [(f.id, f.severity) for f in found] == [("F1", "High"), ("§2", "High"), ("F2", "Low"), ("F3", "Medium")]
+    assert found[2].text == "Odd name. Also see" and found[3].text == "the duplicate helper."
+    assert [f.id for f in blockers(found)] == ["F1", "§2"]            # §1 fail is covered by its own F1
+
+
+def test_sectioned_decisions_written_back():
+    text, _ = apply_decision(SECTIONED, "§2", "Waived 2026-12-18: style only")
+    text, _ = apply_decision(text, "F3", "Fixed 2026-12-18")
+    text, _ = apply_decision(text, "F1", "Accepted 2026-12-18")
+    text, _ = apply_decision(text, "F1", "Fixed 2026-12-19: split")     # a second decision replaces the first
+    assert "### §2 Code quality — **fail** [Status: Waived 2026-12-18: style only]" in text
+    assert "- **F1 (high)** [Status: Fixed 2026-12-19: split] Module too big" in text
+    assert "**F2 (low)** Odd name. Also see **F3 (medium)** [Status: Fixed 2026-12-18] the duplicate" in text
+    assert blockers(parse_findings(text)) == []
+    assert len(parse_findings(text)) == 4
