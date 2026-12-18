@@ -80,10 +80,12 @@ textarea{width:100%;font:inherit;color:inherit;background:var(--surface);border:
 <link rel="stylesheet" href="/static/personas.css">
 <link rel="stylesheet" href="/static/feedback.css">
 <link rel="stylesheet" href="/static/review.css">
+<link rel="stylesheet" href="/static/home.css">
 </head>
 <body>
 <header>
   <b>product-desk</b>
+  <button id="homebtn" type="button" aria-pressed="false" title="Overview of this project: status board, lists, sessions, actions">Home</button>
   <label for="proj">Project</label>
   <select id="proj"></select>
   <input id="newpath" placeholder="Add a project folder, e.g. D:\my-project" aria-label="Project folder to add">
@@ -108,6 +110,7 @@ textarea{width:100%;font:inherit;color:inherit;background:var(--surface);border:
   </section>
 </main>
 <script src="/static/layout.js"></script>
+<script src="/static/home.js"></script>
 <script src="/static/desk.js"></script>
 <script src="/static/actions.js"></script>
 <script src="/static/sessions.js"></script>

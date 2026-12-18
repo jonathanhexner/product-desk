@@ -29,6 +29,7 @@
     });
     loadNav(sel.value);
     connect(sel.value);
+    if (!current.path) showHome();
   }
   async function loadNav(pid){
     nav.textContent = '';
@@ -148,8 +149,20 @@
   });
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && askOn) setAsk(false); });
   window.DeskAsk = {state: function(){ return {target: askTarget, doc: current}; }};   // read by personas.js (spec-002)
+  // Home screen (spec-004): shown in the document pane whenever no document is open.
+  var homeBtn = document.getElementById('homebtn');
+  function showHome(){
+    current = {pid: sel.value, path: '', shown: ''}; docFrame = null; askReady = false;
+    nav.querySelectorAll('li.doc[aria-current]').forEach(function(li){ li.removeAttribute('aria-current'); });
+    if (homeBtn) homeBtn.setAttribute('aria-pressed', 'true');
+    if (window.DeskHome && sel.value){ DeskHome.show(sel.value); return; }
+    docPane.textContent = ''; docPane.appendChild(el('p', 'Pick a document in the navigator.'));
+  }
+  if (homeBtn) homeBtn.addEventListener('click', function(){ if (askOn) setAsk(false); showHome(); });
   async function openDoc(pid, path, flag){
     current = {pid: pid, path: path, shown: ''};
+    if (window.DeskHome) DeskHome.hide();
+    if (homeBtn) homeBtn.setAttribute('aria-pressed', 'false');
     docFrame = null;
     nav.querySelectorAll('li.doc').forEach(function(li){
       if (li.dataset.path === path) li.setAttribute('aria-current', 'true'); else li.removeAttribute('aria-current');
@@ -201,6 +214,7 @@
       document.dispatchEvent(new CustomEvent('desk:event', {detail: m}));   // for sessions.js and other add-ons
       if (m.type !== 'files'){ chatEvent(m); return; }
       loadNav(pid);
+      if (!current.path && window.DeskHome) DeskHome.refresh();
       var hit = m.changes.filter(function(c){ return c.path === current.path || c.path === current.shown; });
       if (hit.length && current.pid === pid){
         var outside = hit.filter(function(c){ return c.origin !== 'own'; })[0];
@@ -219,8 +233,7 @@
     try {
       await json('/api/projects/' + encodeURIComponent(sel.value) + '/select', {method:'POST'});
       current = {pid: '', path: '', shown: ''}; docFrame = null; setTarget(null);
-      docPane.textContent = ''; docPane.appendChild(el('p', 'Pick a document in the navigator.'));
-      loadNav(sel.value); connect(sel.value);
+      loadNav(sel.value); connect(sel.value); showHome();
     }
     catch (e){ msg.textContent = e.message; }
   });
@@ -364,6 +377,6 @@
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); if (askTarget) askAbout('ask'); else submit(); }
   });
   stopBtn.addEventListener('click', function(){ if (send('stop', {})) setState('stopping'); });
-  window.DeskDoc = {open: function(path){ if (sel.value) openDoc(sel.value, path); }};   // for review.js (spec-002)
+  window.DeskDoc = {open: function(path){ if (sel.value) openDoc(sel.value, path); }, home: showHome};   // for review.js (spec-002)
   loadProjects().catch(function(e){ msg.textContent = e.message; });
 })();

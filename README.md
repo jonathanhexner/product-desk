@@ -8,6 +8,8 @@ A local web page that replaces the Claude Code terminal for product work, for an
                    | issues, TODO           | diagrams, reports         | run in the selected project
 ```
 
+- **Home:** with no document open, a visual overview: every project as a tile with a progress bar, a status board
+  (lanes from the navigator's status columns), list counts, recent sessions to resume and the action buttons.
 - **Navigator:** lists what the project tracks (roadmap rows, specs and their status, open issues, open TODOs).
 - **Document pane:** shows the PRD, its brief and diagrams; refreshes within seconds when a file changes.
 - **Chat:** Claude Code through the Claude Agent SDK (`claude-agent-sdk`), with the project's own `CLAUDE.md`,

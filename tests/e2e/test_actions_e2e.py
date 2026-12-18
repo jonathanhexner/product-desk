@@ -23,11 +23,11 @@ def test_action_buttons_send_turns(desk, page):
     labels = page.locator("#actions button.action").all_inner_texts()
     assert [s.rstrip(" …") for s in labels] == ["Draft spec", "Code review", "Push branch"]
 
-    page.get_by_role("button", name="Code review").click()                       # plain action: sends at once
+    page.locator("#actions").get_by_role("button", name="Code review").click()                       # plain action: sends at once
     page.wait_for_selector("#log .summary")
     assert page.locator("#log .you").last.inner_text() == "/code-review"
 
-    page.get_by_role("button", name="Draft spec").click()                        # {input}: asks for text first
+    page.locator("#actions").get_by_role("button", name="Draft spec").click()                        # {input}: asks for text first
     page.wait_for_selector("#actinput")
     page.locator(".actpanel button.primary").click()
     assert "Type the text" in page.locator(".actpanel").inner_text()
@@ -38,14 +38,14 @@ def test_action_buttons_send_turns(desk, page):
     page.wait_for_function("document.querySelectorAll('#log .summary').length === 2")
     assert page.locator(".actpanel").count() == 0
 
-    page.get_by_role("button", name="Push branch").click()                       # needs_approval: asks on the page
+    page.locator("#actions").get_by_role("button", name="Push branch").click()                       # needs_approval: asks on the page
     panel = page.wait_for_selector(".actpanel")
     assert "asks before it runs" in panel.inner_text()
     shot(page, "10-action-approve")
     page.locator(".actpanel").get_by_role("button", name="Cancel").click()
     assert page.locator(".actpanel").count() == 0
     assert page.locator("#log .you").count() == 2                                 # cancel sent nothing
-    page.get_by_role("button", name="Push branch").click()
+    page.locator("#actions").get_by_role("button", name="Push branch").click()
     page.locator(".actpanel").get_by_role("button", name="Yes, send").click()
     page.wait_for_selector("#log .you:has-text('push the current branch')")
     page.wait_for_function("document.querySelectorAll('#log .summary').length === 3")

@@ -138,8 +138,9 @@ flowchart TB
 | [001](specs/001-desk-core/spec.html) | Desk core: navigator, documents, chat with the agent, approvals; later sessions, actions, layouts, roles | 1, then 2 | Implemented 2026-12-18: W1-W7 built; works on a sim-bench copy with only its desk.yaml; [REVIEW](specs/001-desk-core/REVIEW.md) 0 open High (self-review); open: your Telegram tap (R9) and the week of real use | [brief](specs/001-desk-core/brief.html) · [tasks](specs/001-desk-core/tasks.html) · [updates](specs/001-desk-core/updates.html) · [review](specs/001-desk-core/REVIEW.html) |
 | [002](specs/002-personas-feedback-review/spec.html) | Personas, feedback and code review on the desk | 2 | In Progress: approved 2026-12-18; 3.1-3.4 built; 3.5 checked on a sim-bench copy 2026-12-18; open: buttons on findings, question → persona, its own REVIEW.md | [brief](specs/002-personas-feedback-review/brief.html) · [tasks](specs/002-personas-feedback-review/tasks.html) · [updates](specs/002-personas-feedback-review/updates.html) |
 | [003](specs/003-ask-from-page/spec.html) | Ask and edit from the page: Ask mode in the document pane; click any element, ask the agent or ask for an edit (Approve / Deny, live refresh) | 1 add-on | Code Review: approved and built 2026-12-04; synced with Stage 2 and spec-002 2026-12-18 (L1 L3 L4 L5 fixed); [REVIEW](specs/003-ask-from-page/REVIEW.md) 0 High; waiting for your own try | [brief](specs/003-ask-from-page/brief.html) · [tasks](specs/003-ask-from-page/tasks.html) · [updates](specs/003-ask-from-page/updates.html) |
+| [004](specs/004-home-screen/spec.html) | Home screen: project tiles, status board with lanes, list counts, sessions to resume, action buttons; shown when no document is open | 2 add-on | Code Review: built 2026-12-18 on the owner's "just do it"; 3 browser tests, checked on the owner's three projects; waiting for your try | [brief](specs/004-home-screen/brief.html) · [tasks](specs/004-home-screen/tasks.html) · [updates](specs/004-home-screen/updates.html) |
 
-**Code:** `main` (created 2026-12-18 from `poc/persona-pipeline`, which contains `spec/001-w1`), pushed to the public repo github.com/jonathanhexner/product-desk. 284 tests pass (39 in a browser), 2026-12-18 on `closeout/w7`.
+**Code:** `main` (created 2026-12-18 from `poc/persona-pipeline`, which contains `spec/001-w1`), pushed to the public repo github.com/jonathanhexner/product-desk. 287 tests pass (42 in a browser), 2026-12-18 on `feat/home-screen`.
 
 ## Decisions
 
@@ -149,6 +150,7 @@ flowchart TB
 - 2026-11-28: browser tests (Playwright) pulled forward from W6 into W3.
 - 2026-11-28: spec-002 trial settings: feedback.md in git; personas read the whole repo, read-only; Ask all capped at $1.00 per click.
 
+- 2026-12-18 (owner): the desk felt "too close to reading a document"; add a visual home screen, "just do it" (spec-004, written after the build).
 - 2026-12-18 (owner, on the status page): commit the pipeline work (done, `main` created); Stage 2 before the pipeline; phone approvals reuse the owner's existing Telegram bot (configured, test message sent); week of real use on **trip-notebook and sim-bench** (`.desk/desk.yaml` in both, kept out of their git via `.git/info/exclude`); second project = sim-bench; **spec-002 approved**; spec-003 own try later, sync it with the latest work first; the chat stays available in every layout and role, as an open / close panel (no role hides it); **public GitHub repo** (github.com/jonathanhexner/product-desk, `main` pushed).
 
 ## Open questions (owner)

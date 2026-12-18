@@ -2,6 +2,11 @@
 
 Every change, newest first: date, tag ([FEATURE]/[BUGFIX]/[REFACTOR]/[DOCS]/[TEST]/[CONFIG]/[PERF]), files, change, reason.
 
+### 2026-12-18 [FEATURE] Home screen in the document pane (spec-004)
+**Files**: new `product_desk/static/home.js`, `product_desk/static/home.css`, `tests/e2e/test_home_e2e.py`, `specs/004-home-screen/*`; changed `product_desk/static/desk.js`, `product_desk/static/index.html`, `tests/e2e/test_actions_e2e.py`, `ROADMAP.md`, `README.md`.
+**Change**: with no document open the pane shows project tiles with progress bars, a status board (lanes from the navigator's status text), list counts, recent sessions with Resume and the action buttons; a Home button brings it back. Action tests now find buttons inside the chat's `#actions`.
+**Reason**: owner, 2026-12-18: the desk felt "too close to reading a document"; "add a visual home screen" ("just do it").
+
 ### 2026-12-18 [DOCS] W7 close-out: spec-001 Implemented, REVIEW.md, roadmap 2.4 / 2.5 / 3.5
 **Files**: new `specs/001-desk-core/REVIEW.md`; changed `specs/001-desk-core/{spec,tasks,updates}.md`, `specs/001-desk-core/brief.html`, `specs/002-personas-feedback-review/{spec,tasks,updates}.md`, `specs/003-ask-from-page/{spec,tasks,updates,REVIEW}.md`, `ROADMAP.md`, `TODO.md`, regenerated `.html`.
 **Change**: real checks on a throwaway copy of sim-bench with only its desk.yaml (navigator, document, chat, persona from a picked heading, feedback, real `/code-review`, switcher badge; ~$1.25); self-review of spec-001 (1 High fixed, Medium / Low in TODO.md); spec-001 Implemented with the owner's Telegram tap (R9) open; spec-003 stays Code Review.
