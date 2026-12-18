@@ -93,7 +93,7 @@ flowchart LR
 
 | # | Feature | State | Size |
 |---|---|---|---|
-| 3.0 | Owner approves the spec (brief is written; trial settings agreed) | 🟥 Waiting on owner | – |
+| 3.0 | Owner approves the spec (brief is written; trial settings agreed) | 🟩 Done: approved 2026-12-18 | – |
 | 3.1 | "Ask the architect / CEO / ..." on any document or section; "Ask all" with a $1 cap | ⬜ To do. The five persona files already work from the CLI | ~1 day |
 | 3.2 | Like / Dislike / Question on every section, saved to `feedback.md` | ⬜ To do | ~1 day |
 | 3.3 | Code review button; findings table with Accept / Waive / Fix; High finding blocks "Implemented" | ⬜ To do. Checklist and `/code-review` already exist in the repo | ~1 day |
@@ -140,7 +140,7 @@ flowchart TB
 | [002](specs/002-personas-feedback-review/spec.html) | Personas, feedback and code review on the desk | 2 | Draft, awaiting owner approval | [brief](specs/002-personas-feedback-review/brief.html) · [tasks](specs/002-personas-feedback-review/tasks.html) · [updates](specs/002-personas-feedback-review/updates.html) |
 | [003](specs/003-ask-from-page/spec.html) | Ask and edit from the page: Ask mode in the document pane; click any element, ask the agent or ask for an edit (Approve / Deny, live refresh) | 1 add-on | Code Review: approved and built 2026-12-04; 137 tests pass; real agent checks done; [REVIEW](specs/003-ask-from-page/REVIEW.md) 0 High; waiting for your own try | [brief](specs/003-ask-from-page/brief.html) · [tasks](specs/003-ask-from-page/tasks.html) · [updates](specs/003-ask-from-page/updates.html) |
 
-**Code:** branch `spec/001-w1`, 5 commits, last on 2026-11-29; not merged to `main`; no remote.
+**Code:** `main` (created 2026-12-18 from `poc/persona-pipeline`, which contains `spec/001-w1`), pushed to the public repo github.com/jonathanhexner/product-desk. 182 tests pass (incl. browser).
 
 ## Decisions
 
@@ -150,12 +150,8 @@ flowchart TB
 - 2026-11-28: browser tests (Playwright) pulled forward from W6 into W3.
 - 2026-11-28: spec-002 trial settings: feedback.md in git; personas read the whole repo, read-only; Ask all capped at $1.00 per click.
 
+- 2026-12-18 (owner, on the status page): commit the pipeline work (done, `main` created); Stage 2 before the pipeline; phone approvals reuse the owner's existing Telegram bot (configured, test message sent); week of real use on **trip-notebook and sim-bench** (`.desk/desk.yaml` in both, kept out of their git via `.git/info/exclude`); second project = sim-bench; **spec-002 approved**; spec-003 own try later, sync it with the latest work first; the chat stays available in every layout and role, as an open / close panel (no role hides it); **public GitHub repo** (github.com/jonathanhexner/product-desk, `main` pushed).
+
 ## Open questions (owner)
 
-1. Telegram bot token and chat id, or drop the phone check from the Stage 1 gate (1.9).
-2. Start the week of use, and on which project (1.12).
-3. The second test project (2.4).
-4. Approve spec-002 (3.0).
-4a. Try spec-003 (Ask mode) on a real project; to see `docs/roadmap.html` or briefs in the navigator, a project needs a `.desk/desk.yaml` entry for them.
-5. Merge `spec/001-w1` into `main`? Public or private repo, if ever pushed.
-6. Whether the CEO role hides the chat; default actions (tracked in [spec-001](specs/001-desk-core/spec.md)).
+None open (all answered 2026-12-18). Still owed by the owner: the week of real use, and one tap on a Telegram approval to close 1.9.

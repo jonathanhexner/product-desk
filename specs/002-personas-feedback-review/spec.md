@@ -1,6 +1,6 @@
 # spec-002 — Personas, feedback and code review on the desk
 
-**Status:** Draft · **Created:** 2026-11-28 · **Roadmap:** Stage 2 · **Depends on:** spec-001 W3 (chat, approvals) · **Brief:** [brief.html](brief.html) · **Origin:** owner asks, 2026-11-28
+**Status:** Approved (owner, 2026-12-18) · **Created:** 2026-11-28 · **Roadmap:** Stage 2 · **Depends on:** spec-001 W3 (chat, approvals) · **Brief:** [brief.html](brief.html) · **Origin:** owner asks, 2026-11-28
 
 <p class="legend">Colour = type of change: <span class="tag new">NEW</span> <span class="tag chg">CHANGED</span> <span class="tag del">REMOVED</span>. Progress = ● done · ◐ partly done · ○ planned. In the class diagram: ✚ new member · ✎ changed · ✖ removed · unmarked = unchanged.</p>
 

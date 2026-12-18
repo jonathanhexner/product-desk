@@ -432,8 +432,8 @@ All <span class="tag chg">CHANGED</span>. The repo is new; only the docs written
 - **Risk:** Telegram's servers see tool names, file paths and short replies. Mitigation: messages carry only the tool, target and line counts; diffs and documents stay on the PC unless the owner taps Show diff.
 - **Risk:** a leaked bot token. Mitigation: only the configured chat id is obeyed (R9); revoke the token with BotFather.
 - **Decision (2026-11-28):** desk turns use the owner's Claude subscription login, the same as the terminal. This PC's shell sets `ANTHROPIC_API_KEY`, which takes precedence over the login, so `AgentSession` removes `ANTHROPIC_API_KEY` and `ANTHROPIC_AUTH_TOKEN` from the agent's environment (the owner's shell is untouched). The page warns when the session's `init` message reports any `apiKeySource` other than `none` (R11). The per-turn cost (R8) is then labelled an estimate, since a subscription isn't billed per turn. Checked: with the key set, `apiKeySource` = `ANTHROPIC_API_KEY`; with it removed, `none`, and the turn succeeded.
-- [NEEDS CLARIFICATION] Does the CEO role hide the chat and show documents full width?
-- [NEEDS CLARIFICATION] Which second project tests the config (R15)?
-- [NEEDS CLARIFICATION] Default action list shipped in the example config (draft spec, code review, render docs, push branch, others?).
-- [NEEDS CLARIFICATION] GitHub remote for this repo: public or private, and when (no remote until the owner says).
+- Decided 2026-12-18: no role hides the chat; it is an open / close panel in every layout.
+- Decided 2026-12-18: sim-bench is the second project (R15); real use also on trip-notebook.
+- Default action list: Draft spec, Code review, Push branch (needs approval), as in the README example; revisit after the week of use.
+- Decided 2026-12-18: public GitHub repo, github.com/jonathanhexner/product-desk.
 - **Non-goals:** no cloud hosting, single user on one PC; no phone layout in Stage 1 (Telegram covers approvals away from the PC); no editing documents by hand in the page; no replacement for GitHub reviews.

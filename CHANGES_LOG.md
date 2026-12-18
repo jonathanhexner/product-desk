@@ -2,6 +2,11 @@
 
 Every change, newest first: date, tag ([FEATURE]/[BUGFIX]/[REFACTOR]/[DOCS]/[TEST]/[CONFIG]/[PERF]), files, change, reason.
 
+### 2026-12-18 [DOCS] Owner decisions recorded; main created; public repo; Telegram wired
+**Files**: `ROADMAP.md`, `specs/001-desk-core/spec.md`, `specs/002-personas-feedback-review/spec.md`, `CHANGES_LOG.md`; outside the repo: `~/.product_desk/prefs.json` (telegram channel, trip-notebook added), `.desk/desk.yaml` in trip-notebook and sim-bench.
+**Change**: the owner answered 9 questions on the status page (claude.ai/artifact/87xfKuPmkd8NwZmKygxE7E). Pipeline work committed; `main` created and pushed to github.com/jonathanhexner/product-desk (public; history scanned for secrets first, none found). Telegram channel reuses the owner's existing bot (token and chat id read from the Claude Code Telegram plugin's files); a real test message was sent. spec-002 approved. CEO-role question settled: chat in every layout as an open / close panel. 182 tests pass.
+**Reason**: owner decisions, 2026-12-18.
+
 ### 2026-12-06 [FEATURE] Pipeline shared core: safe editing of run.yaml, tests run by the desk, owner-only decisions
 **Files**: new `product_desk/pipeline/{owner,testcmd}.py`, `.desk/skills/desk-security/SKILL.md`; changed `product_desk/pipeline/{config,runner,agent,plan,page,__main__}.py`, `.claude/skills/desk-{build,verify,plan-tests}/SKILL.md`, `docs/PIPELINE.md`, `.gitignore`, `tests/test_pipeline.py`.
 **Change**:
