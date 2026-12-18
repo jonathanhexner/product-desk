@@ -73,7 +73,7 @@ flowchart LR
 | 1.6 | Open document and navigator refresh within 3 s; outside edits flagged | 🟩 Done | yes, also in a browser | yes: 0.33 s |
 | 1.7 | Chat with the Claude Code agent inside the project, streamed, with cost per turn | 🟩 Done | yes, also in a browser | yes: two projects, two answers |
 | 1.8 | Approve / Deny cards on the page, questions and plans too; git commit / push always asks | 🟩 Done | yes, also in a browser | yes: scratch project |
-| 1.9 | Approve / Deny from the phone (Telegram) | 🟥 Built, waiting on owner: needs a bot token and chat id | yes (fake Telegram) | **no** |
+| 1.9 | Approve / Deny from the phone (Telegram) | 🟥 Built and wired to the owner's bot (test message sent 2026-12-18); waiting on one real Approve tap | yes (fake Telegram) | **no** |
 | 1.10 | Stop button cuts a running answer cleanly | 🟩 Done | yes, also in a browser | yes: stopped at 2.2 s |
 | 1.11 | Plain error messages with Retry; uses your subscription, not the API key | 🟩 Done | yes | yes |
 | 1.12 | **Gate:** a week of real use | 🟥 Waiting on owner: not started, project not chosen | – | – |
