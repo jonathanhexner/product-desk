@@ -8,7 +8,7 @@ Turn the approved request into a plan a developer can follow.
 ## Produce
 - Bullets: requirements (R1..), each with the test that proves it (file::test name) or a real check.
 - Tasks in order, each small enough for one sitting, naming files.
-- The exact test command to run.
+- Which tests prove each requirement. The desk runs the run's test command itself (named in the prompt); no stage has a shell.
 - A diagram of the planned change (classDiagram or flowchart).
 
 ## Verdict: `go` when it is buildable, else `concerns` with what is missing.

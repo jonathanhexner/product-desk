@@ -1,14 +1,15 @@
 ---
 name: desk-verify
-description: Check the build against the plan by running the tests and reading the diff.
+description: Check the build against the plan, using the desk's test run and the changed files.
 ---
 # Verify
 Check, don't trust. Work in the worktree.
 
 ## Check
-1. Run the test command; report the counts.
+1. The desk ran the test command just before you; its output is in the prompt. Report the counts.
 2. Each requirement from plan-tests: met? Point at the test or the line.
-3. Read the diff (`git -C <worktree> diff` is not available; read the changed files): anything risky, missing, or unrelated?
+3. Read the changed files in the worktree (the build stage lists them): anything risky, missing, or unrelated?
+4. Failing tests always mean `fail`.
 
 ## Verdict: `pass` or `fail`.
 

@@ -21,13 +21,25 @@ The full ceremony (plan, build, verify) is only for big changes.
 .venv/Scripts/python -m product_desk.pipeline go "Add an album export command" --project D:/my-project \
     --template full --test-command "D:/my-project/.venv/Scripts/python -m pytest"
 
-# plan only: writes run.yaml so you can read or edit it, then run it
+# plan only: writes run.yaml so you (or Claude) can read or edit it; check it; then run it
 .venv/Scripts/python -m product_desk.pipeline plan "Add a dark mode" --project D:/my-project
+.venv/Scripts/python -m product_desk.pipeline check D:/my-project/.desk/runs/<run>
 .venv/Scripts/python -m product_desk.pipeline run D:/my-project/.desk/runs/<run>
 
-# where is it?
+# where is it? / recent runs / remove a run's build worktree
 .venv/Scripts/python -m product_desk.pipeline status D:/my-project/.desk/runs/<run>
+.venv/Scripts/python -m product_desk.pipeline list --project D:/my-project
+.venv/Scripts/python -m product_desk.pipeline clean D:/my-project/.desk/runs/<run>
 ```
+
+## Two kinds of command
+
+| For Claude (or you) | For you only |
+|---|---|
+| `plan`, `go`, `run`, `check`, `status`, `list`, `clean` | `approve <run> <gate> [--answer "..."]`, `answer <run> "..."`, `override <run> <stage>`, `approve-plan <run>` |
+| Safe to allow in Claude Code's permissions | Ask you to type `yes` at a terminal; they refuse when run from a pipe or an agent's shell |
+
+Your decisions are stored outside the project, in `~/.product_desk/runs/<id>.json`, written only by your commands.
 
 Open `<run>/index.html` in a browser, or in the desk: runs are listed under **Pipeline runs** in the navigator
 (projects without a `desk.yaml` get this by default; see below).
@@ -42,10 +54,11 @@ copy is used; the first line of output always says which one runs.
 
 | The run says | What it means | What you type |
 |---|---|---|
-| `status: waiting`, waiting on `intake` / `integrate` | A **gate** (full template): it wants your OK and maybe answers | `run <run> --approve intake --answer "Use zip files."` |
-| `status: stopped`, stopped by `intake` (park) | The request is too vague; intake asked questions | `run <run> --answer "Families = my own trips; better = fewer strangers in photos"` (intake runs again with your answers) |
-| `status: stopped`, stopped by `program-manager` (park / drop) | It judged the change not worth doing now; the Overview says why and what to do instead | Accept it, or go ahead anyway: `run <run> --override program-manager` |
-| `status: failed` | A stage errored, or build / verify said `fail` | Read the red stage's tab; fix the cause; `run <run>` again (only failed and skipped stages re-run) |
+| `status: needs-approval` | run.yaml's safety settings changed since you approved them (or it is a new run that can change code); the page lists what changed | If you agree: `approve-plan <run>`, then `run <run>` |
+| `status: waiting`, waiting on `intake` / `integrate` | A **gate** (full template): it wants your OK and maybe answers | `approve <run> intake --answer "Use zip files."`, then `run <run>` |
+| `status: stopped`, stopped by `intake` (park) | The request is too vague; intake asked questions | `answer <run> "Families = my own trips; better = fewer strangers in photos"`, then `run <run>` (intake runs again with your answers) |
+| `status: stopped`, stopped by `program-manager` (park / drop) | It judged the change not worth doing now; the Overview says why and what to do instead | Accept it, or go ahead anyway: `override <run> program-manager`, then `run <run>` |
+| `status: failed` | A stage errored, the tests failed, or a stage said `fail` | Read the red stage's tab; fix the cause; `run <run>` again (only failed and skipped stages re-run) |
 | `status: done` | Everything ran and nothing objected | Read the Overview |
 
 The command line prints one line per stage as it changes, and the final status with the exact next command.
@@ -91,22 +104,31 @@ A stop skips the later stages, but the Product lead still runs and explains the 
 
 ## The run file (`<run>/run.yaml`)
 
-The planner (an AI stage) chooses a template and extra personas; the desk writes `run.yaml` and checks it before
-anything runs. You can edit it and run again.
+`plan` writes a first `run.yaml` from a template. **Claude (or you) may then edit it freely**: add or remove personas,
+add custom stages with their own skills, change `needs`, models, budgets. `check` validates it without running, and
+`run` validates it again. Edits that change a **safety setting** need your `approve-plan` before the run starts:
+gates, stop rights, build stages, the test command, the skills of stages that touch code, the project folder, a
+stage budget above $5, or a run budget above $15. Adding an ordinary read-only persona needs no approval.
 
 | Field | Meaning |
 |---|---|
 | `request`, `project`, `template`, `reason` | What was asked, where, and why this template |
 | `concurrency` | How many stages may run at once (1-8, default 3) |
+| `test_command` | The command the desk runs for `run_tests` stages: one plain command, no `&`, `|`, `;` or redirection; a relative program path is taken from the project |
+| `max_run_usd` | Stop starting new stages once the run has spent this much (default $15, estimate) |
 | `stages[].id` / `skill` / `title` | Stage name, the skill file it follows, the tab title |
 | `stages[].needs` | Stages whose output it reads; this is what makes the DAG |
 | `stages[].gate` | Pause after this stage until the owner approves |
 | `stages[].stops_run` | A `block` / `park` / `drop` verdict here skips everything after it |
-| `stages[].kind` | `analysis` (read-only) or `build` (writes, only inside the run's worktree) |
+| `stages[].after` | Stages that must finish first, without reading their output (cheap stops first) |
+| `stages[].always` | Runs even when earlier stages were skipped (the product lead, to explain a stop) |
+| `stages[].kind` | `analysis` (read-only) or `build` (edits files, only inside the run's worktree) |
+| `stages[].in_worktree` | Reads the worktree instead of the project (verify) |
+| `stages[].run_tests` | The desk runs `test_command`: after a build (with `fix_loops` rounds of fixes), before a check |
 | `stages[].model`, `max_usd`, `timeout_s` | Per-stage model, budget cap and time limit |
-| `stages[].bash_allow` | Build stages: command prefixes Bash may run (the test command) |
 
-Checks: no cycles, no unknown `needs`, a template's required stages can't be removed, and only `full` may build.
+Checks: no cycles, no unknown `needs`, every skill exists, a template's required stages stay, only `full` may build,
+and `run_tests` needs a `test_command`.
 
 ## The shared project map
 
@@ -118,13 +140,25 @@ and corrects it against the code, so maps stay consistent between runs.
 ```
 <project>/.desk/runs/<date-time>-<request>/
   run.yaml          the plan (stages and what each needs)
-  state.json        status, verdict and cost per stage; gates approved; your answers
+  state.json        status, verdict, test result and cost per stage (written only by the runner)
   stages/<id>.json  each stage's output, written once by the runner (stages can't write each other's notes)
   index.html        the run page
 ```
 
-A stage only reads the outputs of the stages it `needs`, quoted as data. Analysis stages can only Read / Grep /
-Glob. Build stages may write only inside the run's git worktree (`~/.product_desk/wt/<id>`, a short path because of Windows' path limit; `state.json` names it) and run only the allowed test command; `git push` is always refused.
+## What a stage can touch
+
+- **No stage has a shell.** The desk runs the test command itself: an argument list, no shell, a time limit.
+- **Reads:** only inside the project (and the run's worktree). Search patterns must be relative.
+- **Writes:** only build stages, only inside the run's git worktree (`~/.product_desk/wt/<id>`), never in
+  `.claude/`, `.git/`, `.desk/`, `.mcp.json` or a top-level `conftest.py`.
+- **Settings:** stages load no settings files; the project's `CLAUDE.md` is passed to them as text.
+- **Inputs:** a stage reads only the outputs of the stages it `needs`, quoted as data. One `run` per run folder at a time.
+
+**Limits to know.**
+- The tests a build stage writes are code, and the desk runs them with your user rights. That is why a run that
+  builds needs your `approve-plan` and its gates.
+- The owner commands stop an agent's shell, not a program that can run arbitrary code as you. Keep Claude Code's
+  permissions so that it asks you before running arbitrary commands or writing outside the project.
 
 ## Add or change a persona
 
@@ -145,10 +179,12 @@ navigator:
 
 | File | Role |
 |---|---|
-| `product_desk/pipeline/config.py` | Run file model, DAG checks, templates |
-| `product_desk/pipeline/plan.py` | Planner: AI picks the template; the desk builds `run.yaml` |
-| `product_desk/pipeline/runner.py` | Runs the DAG: parallel stages, gates, stop verdicts, cache, retries |
-| `product_desk/pipeline/agent.py` | One Claude Code call per stage (Agent SDK); tool limits and the build guard |
+| `product_desk/pipeline/config.py` | Run file model, DAG checks, safety fields, templates |
+| `product_desk/pipeline/plan.py` | Planner: AI picks the template; the desk writes the first `run.yaml` |
+| `product_desk/pipeline/runner.py` | Runs the DAG: safety check, lock, parallel stages, gates, stops, tests, cache, `check` |
+| `product_desk/pipeline/owner.py` | Your decisions, stored outside the project |
+| `product_desk/pipeline/testcmd.py` | The test command, run without a shell |
+| `product_desk/pipeline/agent.py` | One Claude Code call per stage (Agent SDK); the guard on every tool call |
 | `product_desk/pipeline/output.py` | The output contract: verdict, bullets (5-10, ≤20 words), questions, diagrams |
 | `product_desk/pipeline/page.py` | The run page |
 | `product_desk/pipeline/skills.py` | Loads `SKILL.md` files |

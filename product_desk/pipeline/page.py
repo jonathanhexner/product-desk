@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import html
 
-from product_desk.pipeline.config import STOP_VERDICTS
 from product_desk.pipeline.runner import Run
 
 COLORS = {  # status -> mermaid class
@@ -49,6 +48,7 @@ def card(run: Run, sid: str) -> str:
     stage = run.config.stage(sid)
     st = run.state["stages"][sid]
     out = run.output(sid) if st["status"] in ("done", "cached") else None
+    tests = f'<p class="small"><b>Tests run by the desk:</b> {esc(st["tests"])}</p>' if st.get("tests") else ""
     head = f'<header><h3>{esc(stage.title or sid)}</h3><span class="chip {VERDICT_TONE.get(st.get("verdict", ""), "neutral")}">{esc(st.get("verdict") or st["status"])}</span></header>'
     if out is None:
         why = st.get("error") or st.get("reason") or ("running now" if st["status"] == "running" else "not run yet")
@@ -60,7 +60,7 @@ def card(run: Run, sid: str) -> str:
     note = '<p class="muted small">Cut to the length limit after one retry.</p>' if st.get("trimmed") else ""
     return (f'<article class="card" id="s-{esc(sid)}">{head}<p class="summary">{esc(out.summary)}</p>'
             f'<ul class="bullets">{bullets}</ul>'
-            + (f'<h4>Questions for you</h4><ul class="qs">{qs}</ul>' if qs else "") + dia + note
+            + (f'<h4>Questions for you</h4><ul class="qs">{qs}</ul>' if qs else "") + tests + dia + note
             + f'<p class="muted small">cost ~${st.get("cost_usd", 0):.2f} (estimate)</p></article>')
 
 
@@ -79,15 +79,21 @@ def render(run: Run) -> str:
             out = run.output(g)
             qs += out.questions if out else []
         qlist = "".join(f"<li>{esc(q)}</li>" for q in qs)
+        cmd = "python -m product_desk.pipeline"
         waiting = (f'<div class="gate"><b>Waiting for you after: {esc(gates)}</b>'
                    + (f"<ul>{qlist}</ul>" if qlist else "")
-                   + f'<p>Approve to continue: <code>python -m product_desk.pipeline run "{esc(run.folder)}" '
-                   f'--approve {esc(gates.split(",")[0])} --answer "..."</code></p></div>')
-    stops = [s.id for s in cfg.stages if state["stages"][s.id].get("verdict") in STOP_VERDICTS and s.stops_run]
-    stops = [s for s in stops if s not in state.get("overridden", [])]
+                   + f'<p>Approve, then continue: <code>{cmd} approve "{esc(run.folder)}" {esc(gates.split(",")[0])} '
+                   f'--answer "..."</code> then <code>{cmd} run "{esc(run.folder)}"</code></p></div>')
+    if state["status"] == "needs-approval":
+        diff = "".join(f"<li><code>{esc(d)}</code></li>" for d in state.get("pending_safety", []))
+        waiting += (f'<div class="gate bad"><b>Not started: safety settings changed since you approved them.</b>'
+                    f'<ul>{diff}</ul><p>If that is what you want: <code>python -m product_desk.pipeline approve-plan '
+                    f'"{esc(run.folder)}"</code></p></div>')
+    stops = run.stopped_by()
     stop_note = (f'<div class="gate bad"><b>Stopped by {esc(", ".join(stops))}.</b> Later stages were skipped. '
-                 f'Answer its questions and re-run it: <code>python -m product_desk.pipeline run "{esc(run.folder)}" --answer "..."</code>'
-                 f' · or go ahead anyway: <code>... run "{esc(run.folder)}" --override {esc(stops[0])}</code></div>') if stops else ""
+                 f'Answer its questions and it runs again: <code>python -m product_desk.pipeline answer "{esc(run.folder)}" "..."</code>'
+                 f' · or go ahead anyway: <code>python -m product_desk.pipeline override "{esc(run.folder)}" {esc(stops[0])}</code>'
+                 f' (then <code>run</code> it)</div>') if stops else ""
     pictures = "".join(card_pictures(run, s.id) for s in cfg.stages)
     panels = (
         f'<section role="tabpanel" data-panel="overview">{waiting}{stop_note}'

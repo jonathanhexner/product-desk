@@ -5,8 +5,6 @@ from __future__ import annotations
 
 import json
 import re
-import shlex
-import shutil
 import time
 from pathlib import Path
 from typing import List, Literal, Optional
@@ -14,7 +12,9 @@ from typing import List, Literal, Optional
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from product_desk.pipeline.agent import Agent
-from product_desk.pipeline.config import PERSONAS, ConfigError, RunConfig, Stage, build_config
+from product_desk.pipeline import owner
+from product_desk.pipeline.config import PERSONAS, ConfigError, RunConfig, Stage, build_config, risky, safety
+from product_desk.pipeline.testcmd import check_command
 from product_desk.pipeline.skills import load_skill
 
 JSON_BLOCK = re.compile(r"```json\s*(\{.*?\})\s*```", re.S)
@@ -33,16 +33,6 @@ class PlanChoice(BaseModel):
     reason: str = ""
     extra_personas: List[str] = Field(default_factory=list)
     test_command: str = ""
-
-
-def check_command(command: str, project: Path) -> None:
-    """The test command's program must exist (an absolute path, a path in the project, or on PATH)."""
-    program = shlex.split(command, posix=False)[0].strip('"') if command.strip() else ""
-    relative = not Path(program).is_absolute() and ("/" in program or "\\" in program)
-    found = program and ((project / program).is_file() if relative else (Path(program).is_file() or shutil.which(program)))
-    if not found:
-        raise ConfigError(f"the test command can't run: '{program}' not found. Pass --test-command with a full path, "
-                          "e.g. --test-command \"D:/my-project/.venv/Scripts/python -m pytest\"")
 
 
 def slug(text: str) -> str:
@@ -87,4 +77,6 @@ async def make_run(request: str, project: Path, out: Path, agent: Agent, templat
                                      choice.test_command)
     folder = new_folder(out, request)
     config.save(folder / "run.yaml")
+    if not risky(config):                              # read-only runs built from a template need no approval;
+        owner.approve_safety(folder, safety(config))   # this baseline catches later edits to gates and stops
     return folder

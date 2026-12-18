@@ -4,3 +4,7 @@ __pycache__/
 .pytest_cache/
 build/
 dist/
+
+# product-desk pipeline output (runs and the shared project map)
+.desk/runs/
+.desk/context/

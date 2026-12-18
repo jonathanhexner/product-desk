@@ -7,12 +7,13 @@ Implement the plan from the plan-tests stage **inside the worktree only** (its p
 
 ## Rules
 - Follow the project's own CLAUDE.md / contributing rules.
-- Write the tests from the plan first or alongside; run them with the allowed test command.
+- Write the tests from the plan first or alongside. You have no shell: the desk runs the run's test command after you
+  finish and sends you the output if it fails, for one round of fixes.
 - Small, readable changes; no unrelated refactors. Never push, never touch files outside the worktree.
 
 ## Report
-- Bullets: files changed and why; tests added; test result (pass/fail counts).
-- Verdict: `pass` if the tests pass, else `fail` with the failing test names.
+- Bullets: files changed and why; tests added; anything you could not do.
+- Verdict: `pass` when you believe it is done (the desk's test run decides in the end), else `fail` with the reason.
 
 ## Rules for every stage
 - Read the project yourself (Read, Grep, Glob); never guess a file's content. Name real files and parts.

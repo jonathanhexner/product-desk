@@ -2,6 +2,26 @@
 
 Every change, newest first: date, tag ([FEATURE]/[BUGFIX]/[REFACTOR]/[DOCS]/[TEST]/[CONFIG]/[PERF]), files, change, reason.
 
+### 2026-12-06 [FEATURE] Pipeline shared core: safe editing of run.yaml, tests run by the desk, owner-only decisions
+**Files**: new `product_desk/pipeline/{owner,testcmd}.py`, `.desk/skills/desk-security/SKILL.md`; changed `product_desk/pipeline/{config,runner,agent,plan,page,__main__}.py`, `.claude/skills/desk-{build,verify,plan-tests}/SKILL.md`, `docs/PIPELINE.md`, `.gitignore`, `tests/test_pipeline.py`.
+**Change**:
+- **Editing:** run.yaml may be edited freely, and `check` validates it (structure, skills, test command). Safety fields need the owner's `approve-plan` before a run starts: project, gates, stops, build stages, test command, code-stage skills, budgets over the caps.
+- **No shell for any stage:** the desk runs the test command itself (argument list, no shell, timeout). A failing build gets one fix round, and the tests decide pass or fail.
+- **Guard on every tool call:**
+  - reads only in the project or worktree;
+  - search patterns must be relative;
+  - writes only in the worktree, never in `.claude`, `.git`, `.desk`, `.mcp.json` or a top-level `conftest.py`.
+- **Settings:** stages load no settings files; the project's CLAUDE.md is passed as text.
+- **Owner decisions:** gates, answers, overrides and approvals live outside the project (`~/.product_desk/runs`). The owner commands (`approve`, `answer`, `override`, `approve-plan`) need "yes" typed at a terminal.
+- **Runner:** one writer per file; a lock per run; atomic `state.json`; a run-wide spend cap (default $15).
+- **Commands:** `list` and `clean` (removes the worktree). `.desk/runs` and `.desk/context` are git-ignored.
+- **Tests:** 182 pass.
+- **Real checks:**
+  - a product-desk run, edited to add a custom security persona (`check` first caught its missing skill);
+  - a full build on a toy project: the plan needed approval, an agent shell couldn't approve, the build was tested by the desk, verify passed, and the worktree was cleaned.
+
+**Reason**: the owner asked for a shared core before choosing skill/CLI or MCP. The self-review and the security persona found these holes: a bypassable shell check, settings hooks a build could plant, the test program resolved from the worktree, an approval fingerprint without the project, self-approval, a state.json race, worktrees left behind.
+
 ### 2026-12-05 [CONFIG] Agent runs the installed Claude Code CLI by default
 **Files**: new `product_desk/claude_cli.py`, `tests/test_claude_cli.py`; changed `product_desk/{prefs,agent_session,app,__main__}.py`, `product_desk/pipeline/{agent,__main__}.py`, `docs/PIPELINE.md`.
 **Change**:
