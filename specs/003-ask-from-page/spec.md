@@ -1,6 +1,6 @@
 # spec-003 — Ask and edit from the page
 
-**Status:** Code Review (built 2026-12-04; waiting for the owner's own try) · **Created:** 2026-12-04 · **Roadmap:** Stage 1 add-on (before Stage 2) · **Depends on:** spec-001 W3 (chat, approvals, live refresh) · **Brief:** [brief.html](brief.html) · **Origin:** owner ask, 2026-12-04 ("click any element to ask questions, and potentially edit"; "build a quick prototype we can try on our projects")
+**Status:** Code Review (built 2026-12-04; synced with Stage 2 and spec-002 2026-12-18, review items L1 L3 L4 L5 fixed; waiting for the owner's own try) · **Created:** 2026-12-04 · **Roadmap:** Stage 1 add-on (before Stage 2) · **Depends on:** spec-001 W3 (chat, approvals, live refresh) · **Brief:** [brief.html](brief.html) · **Origin:** owner ask, 2026-12-04 ("click any element to ask questions, and potentially edit"; "build a quick prototype we can try on our projects")
 
 <p class="legend">Colour = type of change: <span class="tag new">NEW</span> <span class="tag chg">CHANGED</span> <span class="tag del">REMOVED</span>. Progress = ● done · ◐ partly done · ○ planned. In the class diagram: ✚ new member · ✎ changed · ✖ removed · unmarked = unchanged.</p>
 
@@ -181,11 +181,13 @@ All <span class="tag chg">CHANGED</span>. Files that exist in this repo today.
 
 | File | Class / function | Today | After this spec | Req | Status |
 |---|---|---|---|---|---|
-| `product_desk/app.py` | `raw_document`, `handle`, ✚ `ask_prompt` | serves the file as is; socket takes prompt, approve, deny, stop, retry | HTML gets the picker script added; socket takes `ask` (target, mode, words); `ask_prompt` checks it against `AskTarget`, resolves the file inside the project and finds the `.md` source | R4 R6 R7 R8 | ● |
+| `product_desk/app.py` → `product_desk/routes/documents.py`, `product_desk/routes/chat.py` (moved 2026-12-18, L1) | `raw_document`, `handle`, ✚ `ask_prompt` | serves the file as is; socket takes prompt, approve, deny, stop, retry | HTML gets the picker script added; socket takes `ask` (target, mode, words); `ask_prompt` checks it against `AskTarget`, resolves the file inside the project and finds the `.md` source | R4 R6 R7 R8 | ● |
 | `product_desk/static/desk.js` | `openDoc`, `markdownPage`, chat | opens documents; chat box | Ask toggle; frame message check; About chip (shows the described target) with Ask / Edit; picker in markdown pages | R1 R2 R3 R5 R6 | ● |
 | `product_desk/static/index.html` | page styles | three panes | styles for the toggle, outline note and chip | R1 R5 | ● |
-| `tests/test_generic.py` | `test_no_project_names_in_package` | checks `product_desk/` for project names | also covers `ask.py` and `ask_bridge.js` | R9 | ◐ |
-| `tests/test_chat_app.py` | — | chat over the socket | ✚ `ask` message starts a turn | R6 | ● |
+| `tests/test_generic.py` | `test_no_project_names_in_package` | checks `product_desk/` for project names | also covers `ask.py` and `ask_bridge.js` | R9 | ● |
+| `tests/test_chat_app.py` | — | chat over the socket | ✚ `ask` message starts a turn; ✚ an Ask turn can't edit (L5) | R6 | ● |
+| `product_desk/permissions.py`, `agent_session.py` | `PermissionBroker.read_only`, ✚ `ask_turn_guard`; `AgentSession.send(read_only)` | an Ask turn asks before an edit, like any turn | Ask turns deny Edit / Write / MultiEdit / NotebookEdit without asking, also when the project's rules allow them (2026-12-18, L5) | R6 | ● |
+| `product_desk/static/ask_bridge.js` | `ours`, ✚ `textOf` | — | the desk's feedback buttons work in Ask mode; a picked block's text leaves out the desk's buttons (2026-12-18, sync with spec-002) | R3 R4 | ● |
 
 ## Decisions, risks, non-goals
 

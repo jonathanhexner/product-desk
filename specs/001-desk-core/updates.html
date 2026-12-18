@@ -267,6 +267,11 @@
 id="toc-spec-001--progress--verification-updates">spec-001 — Progress
 &amp; verification updates</a>
 <ul>
+<li><a
+href="#2026-12-18--w7-close-out-sim-bench-with-only-its-deskyaml-24-r15-code-review-25-implemented"
+id="toc-2026-12-18--w7-close-out-sim-bench-with-only-its-deskyaml-24-r15-code-review-25-implemented">2026-12-18
+— W7 close-out: sim-bench with only its desk.yaml (2.4, R15), code
+review (2.5), Implemented</a></li>
 <li><a href="#2026-12-18--w5-actions-built-feature-22"
 id="toc-2026-12-18--w5-actions-built-feature-22">2026-12-18 — W5 Actions
 built (feature 2.2)</a></li>
@@ -311,6 +316,102 @@ UI mock, Telegram option</a></li>
 <h1 id="spec-001--progress--verification-updates">spec-001 — Progress
 &amp; verification updates</h1>
 <p>Newest first.</p>
+<h2
+id="2026-12-18--w7-close-out-sim-bench-with-only-its-deskyaml-24-r15-code-review-25-implemented">2026-12-18
+— W7 close-out: sim-bench with only its desk.yaml (2.4, R15), code
+review (2.5), Implemented</h2>
+<p><strong>Status:</strong> Implemented, with one owner-only item open:
+a real Telegram tap for R9. Branch <code>closeout/w7</code> (not
+merged).</p>
+<p><strong>How the second project was checked.</strong> sim-bench itself
+was not touched (nothing written or committed there). A throwaway
+project folder (outside both repos) held copies of sim-bench's
+<code>.desk/desk.yaml</code>, <code>ROADMAP.md</code>,
+<code>TODO.md</code>, <code>CLAUDE.md</code>,
+<code>docs/project/SIGHTINGS.md</code>, the review checklist and
+<code>/code-review</code> command, and three spec folders. The real desk
+(worktree code, throwaway prefs, the installed Claude Code CLI) was
+started on it and driven with Playwright. Nothing from sim-bench was
+copied into this repo.</p>
+<p><strong>Code review (2.5):</strong> <a
+href="REVIEW.md">REVIEW.md</a>, a self-review against
+<code>docs/CODE_REVIEW_CHECKLIST.md</code>. One High: the Telegram bot
+token reached the console log (httpx logs request URLs at INFO). Fixed,
+with a test. Five Medium (two fixed: <code>extra="forbid"</code> on page
+inputs, <code>app.py</code> split into <code>routes/</code>), six Low
+(three fixed). Open items are in TODO.md. No High remains, so the status
+is Implemented (owner's rule for this close-out). R9 stays ◐ until the
+owner taps one approval on the phone; the Stage 1 week of real use is
+still owed.</p>
+<h3 id="how-it-was-verified">How it was verified</h3>
+<table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R15 navigator from sim-bench's desk.yaml alone</td>
+<td>real: 4 sections (Roadmap 16, Sightings 143, TODO 122, Specs 3), no
+page errors; the three old-format specs carry the "⚠ format" badge (they
+predate the eight-section PRD)</td>
+</tr>
+<tr>
+<td>R15 a document opens</td>
+<td>real: a sim-bench spec served as HTML, 7 <code>##</code> sections,
+feedback buttons and the Ask picker added on the way out</td>
+</tr>
+<tr>
+<td>R15 chat</td>
+<td>real: "what is the first rule in CLAUDE.md?" answered from that
+project's CLAUDE.md, ~$0.15</td>
+</tr>
+<tr>
+<td>R4 switcher badge, real</td>
+<td>real: a Write waiting in a second scratch project showed as
+"scratch2 - 1 waiting" while the other project was open (after a page
+reload, see REVIEW L2); denied, file not created, ~$0.16</td>
+</tr>
+<tr>
+<td>R15 no project names in the package</td>
+<td><code>tests/test_generic.py::test_no_project_names_in_package</code>
+(now also <code>.md</code> / <code>.yaml</code>, and trip-notebook)</td>
+</tr>
+<tr>
+<td>H1 token not logged</td>
+<td><code>tests/test_telegram.py::test_token_never_in_logs</code> (fails
+with the fix removed)</td>
+</tr>
+<tr>
+<td>M1 page inputs refuse unknown fields</td>
+<td><code>routes/projects.py</code> <code>AddProject</code>,
+<code>actions.py</code> <code>RunAction</code>
+(<code>extra="forbid"</code>); full suite</td>
+</tr>
+<tr>
+<td>M2 routes split, behaviour unchanged</td>
+<td><code>product_desk/routes/</code> (guard, hub, projects, documents,
+chat); <code>app.py</code> 472 → 134 lines; every existing test
+unchanged and green</td>
+</tr>
+<tr>
+<td>Full suite</td>
+<td><code>PYTHONPATH=D:/pd-wt/closeout .venv/Scripts/python -m pytest -q</code>
+→ 284 passed (39 in Chromium), 2026-12-18</td>
+</tr>
+<tr>
+<td>Real spend for all W7 / 3.5 / spec-003 checks</td>
+<td>about $1.25 (estimates from the turn summaries)</td>
+</tr>
+<tr>
+<td>Not done</td>
+<td>the owner's Telegram tap (R9); the week of real use (Stage 1 gate);
+Part 4 persona views on REVIEW.md</td>
+</tr>
+</tbody>
+</table>
 <h2 id="2026-12-18--w5-actions-built-feature-22">2026-12-18 — W5 Actions
 built (feature 2.2)</h2>
 <p>Stage 2 greenlit by the owner on 2026-12-18. Action buttons sit above
@@ -428,7 +529,7 @@ at load).</li>
 <li><code>desk.css</code> was not created; W6 styles live in
 <code>layout.css</code>.</li>
 </ul>
-<h3 id="how-it-was-verified">How it was verified</h3>
+<h3 id="how-it-was-verified-1">How it was verified</h3>
 <table>
 <thead>
 <tr>
@@ -572,7 +673,7 @@ labels, and the "pick an option" note stayed after answering.</li>
 <li><strong>On a phone-width screen</strong> the navigator kept a 340 px
 column and a stray border.</li>
 </ul>
-<h3 id="how-it-was-verified-1">How it was verified</h3>
+<h3 id="how-it-was-verified-2">How it was verified</h3>
 <table>
 <thead>
 <tr>
@@ -677,7 +778,7 @@ the phone; others say "answer on the desk".</li>
 <li><code>desk.css</code> was not split out; the styles stay in
 <code>index.html</code> (small; one file fewer).</li>
 </ul>
-<h3 id="how-it-was-verified-2">How it was verified</h3>
+<h3 id="how-it-was-verified-3">How it was verified</h3>
 <table>
 <thead>
 <tr>
@@ -802,7 +903,7 @@ is resolved (Decisions); T3.1 done.</p>
 agent uses it ahead of the subscription login, so desk turns would have
 been billed to the API key. The desk therefore removes it from the
 agent's environment.</p>
-<h3 id="how-it-was-verified-3">How it was verified</h3>
+<h3 id="how-it-was-verified-4">How it was verified</h3>
 <table>
 <thead>
 <tr>
@@ -872,7 +973,7 @@ jsdelivr, so markdown without a render command needs internet.</li>
 is W6. Wiring of <code>mark_own</code> / <code>bash_started</code> to
 the agent's tools is W3.</li>
 </ul>
-<h3 id="how-it-was-verified-4">How it was verified</h3>
+<h3 id="how-it-was-verified-5">How it was verified</h3>
 <table>
 <thead>
 <tr>
@@ -972,7 +1073,7 @@ on another local port (for example a dev server on localhost:3000) is
 refused too; a broken navigator source shows its error in its own
 section instead of failing the page; config paths that leave the project
 folder are refused.</p>
-<h3 id="how-it-was-verified-5">How it was verified</h3>
+<h3 id="how-it-was-verified-6">How it was verified</h3>
 <table>
 <thead>
 <tr>
@@ -1124,7 +1225,7 @@ drawn; CLAUDE.md row renamed</td>
 <p>Not applied: listing test files in the New files table. sim-bench's
 WORKFLOW.md puts test files in tasks.md per task, which tasks.md already
 does.</p>
-<h3 id="how-it-was-verified-6">How it was verified</h3>
+<h3 id="how-it-was-verified-7">How it was verified</h3>
 <table>
 <thead>
 <tr>
@@ -1175,7 +1276,7 @@ chat), <code>TelegramNotifier</code> in
 <code>product_desk/telegram_bot.py</code>, task T3.7, two risks, and an
 owner decision line. The phone layout stays out of Stage 1.</li>
 </ul>
-<h3 id="how-it-was-verified-7">How it was verified</h3>
+<h3 id="how-it-was-verified-8">How it was verified</h3>
 <table>
 <thead>
 <tr>

@@ -357,8 +357,9 @@ id="toc-decisions-risks-non-goals">Decisions, risks, non-goals</a></li>
 id="spec-002--personas-feedback-and-code-review-on-the-desk">spec-002 —
 Personas, feedback and code review on the desk</h1>
 <p><strong>Status:</strong> In Progress (approved by the owner
-2026-12-18) · <strong>Created:</strong> 2026-11-28 ·
-<strong>Roadmap:</strong> Stage 2 · <strong>Depends on:</strong>
+2026-12-18; W1-W3 built, 3.5 checked on sim-bench 2026-12-18; open: R5 /
+R7 / R10 / R11 parts, REVIEW.md) · <strong>Created:</strong> 2026-11-28
+· <strong>Roadmap:</strong> Stage 2 · <strong>Depends on:</strong>
 spec-001 W3 (chat, approvals) · <strong>Brief:</strong> <a
 href="brief.html">brief.html</a> · <strong>Origin:</strong> owner asks,
 2026-11-28</p>
@@ -456,23 +457,28 @@ what changed</td>
 </tr>
 <tr>
 <td>R9</td>
-<td>○</td>
+<td>●</td>
 <td>The Code review action runs the project's <code>/code-review</code>;
 the resulting <code>REVIEW.md</code> opens in the document pane</td>
-<td><code>tests/test_review.py::test_action_runs_project_command</code></td>
+<td><code>tests/test_review.py::test_action_runs_project_command</code>;
+real (2026-12-18): the CLI ran the project's own
+<code>.claude/commands/code-review.md</code>, REVIEW.md written, panel
+read it</td>
 </tr>
 <tr>
 <td>R10</td>
-<td>○</td>
+<td>◐</td>
 <td><code>REVIEW.md</code> findings are read into a table: id, severity,
 finding, evidence, status (sim-bench REVIEW.md format, plus Part 4
 persona views)</td>
 <td><code>tests/test_review.py::test_parse_findings_table</code>
-(fixture copied from a sim-bench REVIEW.md)</td>
+(fixture copied from a sim-bench REVIEW.md);
+<code>::test_parse_sectioned_review_with_inline_tags</code> (per-section
+layout, 2026-12-18); Part 4 persona views not read yet</td>
 </tr>
 <tr>
 <td>R11</td>
-<td>○</td>
+<td>◐</td>
 <td>Each finding has Accept / Waive / Fix now / Ask persona; Waive needs
 a reason; the decision is written back to REVIEW.md's status column</td>
 <td><code>tests/test_review.py::test_waive_needs_reason</code>,
@@ -480,7 +486,7 @@ a reason; the decision is written back to REVIEW.md's status column</td>
 </tr>
 <tr>
 <td>R12</td>
-<td>○</td>
+<td>●</td>
 <td>While a High finding (a checklist <code>fail</code>) is open and not
 waived, the desk refuses to set the spec's Status to
 <code>Implemented</code></td>
@@ -488,7 +494,7 @@ waived, the desk refuses to set the spec's Status to
 </tr>
 <tr>
 <td>R13</td>
-<td>○</td>
+<td>●</td>
 <td>PRD check: a spec missing any of the eight sections (incl.
 <code>3a. Architecture</code>, <code>4a. Code sketches</code>) is
 flagged in the navigator</td>
@@ -496,7 +502,7 @@ flagged in the navigator</td>
 </tr>
 <tr>
 <td>R14</td>
-<td>○</td>
+<td>●</td>
 <td>This repo carries the review standard:
 <code>docs/CODE_REVIEW_CHECKLIST.md</code> and
 <code>.claude/commands/code-review.md</code>, adapted from
@@ -505,11 +511,13 @@ sim-bench</td>
 </tr>
 <tr>
 <td>R15</td>
-<td>○</td>
+<td>●</td>
 <td>Generic: no project names in the new code; sim-bench uses personas,
 feedback and review with only its <code>desk.yaml</code></td>
 <td><code>tests/test_generic.py::test_no_project_names_in_package</code>;
-real: a sim-bench review shown on the desk</td>
+real: a sim-bench review shown on the desk; real (2026-12-18): persona,
+feedback and <code>/code-review</code> on a copy of sim-bench with only
+its desk.yaml</td>
 </tr>
 </tbody>
 </table>
@@ -518,13 +526,15 @@ updates.md; <code>/code-review</code> → REVIEW.md with no High finding;
 <code>prd_lint.py</code> passes; brief.html agrees with this spec.</p>
 <h2 id="3-plan">3. Plan</h2>
 <pre class="mermaid"><code>flowchart TD
-  S1[&quot;&lt;b&gt;○ W1 Personas&lt;/b&gt;&lt;br/&gt;&lt;i&gt;product_desk/personas.py, personas/*.md; config.py&lt;/i&gt;&quot;] --&gt; C1{{&quot;check R1 R2 R3 R4&quot;}}
-  C1 --&gt; S2[&quot;&lt;b&gt;○ W2 Feedback&lt;/b&gt;&lt;br/&gt;&lt;i&gt;product_desk/feedback.py; readers.py; static/desk.js&lt;/i&gt;&quot;] --&gt; C2{{&quot;check R5 R6 R7 R8&quot;}}
-  C2 --&gt; S3[&quot;&lt;b&gt;○ W3 Code review&lt;/b&gt;&lt;br/&gt;&lt;i&gt;product_desk/review.py, prd_check.py; docs/CODE_REVIEW_CHECKLIST.md&lt;/i&gt;&quot;] --&gt; C3{{&quot;check R9 R10 R11 R12 R13 R14&quot;}}
-  C3 --&gt; S4[&quot;&lt;b&gt;○ W4 Close-out&lt;/b&gt;&lt;br/&gt;&lt;i&gt;examples/sim-bench.desk.yaml, Playwright e2e, /code-review&lt;/i&gt;&quot;] --&gt; C4{{&quot;check R15&quot;}}
+  S1[&quot;&lt;b&gt;● W1 Personas&lt;/b&gt;&lt;br/&gt;&lt;i&gt;product_desk/personas.py, personas/*.md; config.py&lt;/i&gt;&quot;] --&gt; C1{{&quot;check R1 R2 R3 R4&quot;}}
+  C1 --&gt; S2[&quot;&lt;b&gt;◐ W2 Feedback&lt;/b&gt;&lt;br/&gt;&lt;i&gt;product_desk/feedback.py; readers.py; static/desk.js&lt;/i&gt;&quot;] --&gt; C2{{&quot;check R5 R6 R7 R8&quot;}}
+  C2 --&gt; S3[&quot;&lt;b&gt;◐ W3 Code review&lt;/b&gt;&lt;br/&gt;&lt;i&gt;product_desk/review.py, prd_check.py; docs/CODE_REVIEW_CHECKLIST.md&lt;/i&gt;&quot;] --&gt; C3{{&quot;check R9 R10 R11 R12 R13 R14&quot;}}
+  C3 --&gt; S4[&quot;&lt;b&gt;◐ W4 Close-out&lt;/b&gt;&lt;br/&gt;&lt;i&gt;real check on sim-bench, Playwright e2e, /code-review&lt;/i&gt;&quot;] --&gt; C4{{&quot;check R15&quot;}}
   classDef todo fill:#FFFFFF,stroke:#A89F92,stroke-width:1px,stroke-dasharray:5 4,color:#4A4239
   classDef check fill:#F7F4EE,stroke:#A89F92,color:#1B1714
-  class S1,S2,S3,S4 todo
+  class S4 todo
+  class S1,S2,S3 done
+  classDef done fill:#E3F3E5,stroke:#3E8A4B,color:#1B1714
   class C1,C2,C3,C4 check</code></pre>
 <h2 id="3a-architecture">3a. Architecture</h2>
 <p>New parts (green) plug into spec-001's desk; nothing leaves the PC
@@ -746,7 +756,7 @@ decisions back, the Implemented gate</td>
 <td><code>run</code>, <code>findings</code>, <code>decide</code>,
 <code>can_implement</code></td>
 <td>—</td>
-<td>○</td>
+<td>●</td>
 </tr>
 <tr>
 <td><code>product_desk/prd_check.py</code></td>
@@ -754,7 +764,7 @@ decisions back, the Implemented gate</td>
 <td>Flag a spec missing any of the eight PRD sections</td>
 <td><code>check</code></td>
 <td><code>SECTIONS</code></td>
-<td>○</td>
+<td>●</td>
 </tr>
 </tbody>
 </table>

@@ -1,6 +1,6 @@
 # spec-003 — Tasks
 
-**Spec:** [spec.md](spec.html) · **Status:** Code Review 2026-12-04 (approved and built the same day) · **Depends on:** spec-001 W3
+**Spec:** [spec.md](spec.html) · **Status:** Code Review 2026-12-04 (approved and built the same day); synced 2026-12-18 · **Depends on:** spec-001 W3
 
 Rough size (estimate, not measured): about 1 day.
 
@@ -16,3 +16,4 @@ Rough size (estimate, not measured): about 1 day.
 - [x] T4 `ask.py` `build_prompt` (quoted, capped; `.md` source for edits); socket message `ask` in `app.py` — R6 R7 R8
 - [x] T5 Tests `tests/test_ask.py`, `tests/test_chat_app.py` (ask message), `tests/e2e/test_ask_e2e.py` — R1-R8
 - [~] T6 Real check: Asks on sim-bench and product-desk documents and an Edit + refresh on a scratch copy done; REVIEW.md written. Owner's own try on the real repos still open — R7 R9
+- [x] T7 (2026-12-18) Sync with Stage 2 + spec-002: feedback buttons work in Ask mode, picked text leaves out the desk's buttons; L1 L3 L4 L5 fixed; real Ask turn on a sim-bench copy — R4 R6 R9

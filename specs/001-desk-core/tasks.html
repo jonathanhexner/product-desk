@@ -277,8 +277,9 @@ full desk</a></li>
 <h1 id="spec-001--tasks">spec-001 — Tasks</h1>
 <p><strong>Spec:</strong> <a href="spec.html">spec.md</a> ·
 <strong>Brief:</strong> <a href="brief.html">brief.html</a> ·
-<strong>Status:</strong> In Progress: approved 2026-11-28; W1-W2 done,
-W3 built 2026-11-28 (Telegram real check pending)</p>
+<strong>Status:</strong> Implemented 2026-12-18 (W1-W7 built; <a
+href="REVIEW.md">REVIEW</a> 0 open High; open: the owner's Telegram tap
+for R9)</p>
 <p>Rough size (estimate, not measured): thin version W1-W3 about 4 days;
 W4-W7 about 3-4 more. Each W merges on its own.</p>
 <h2 id="design-notes">Design notes</h2>
@@ -461,14 +462,18 @@ on disk, outside git) — R6 R14 (2026-12-18)</label></li>
 <h3 id="w7--second-project-and-close-out-1-day">W7 — Second project and
 close-out (~1 day)</h3>
 <ul class="task-list">
-<li><label><input type="checkbox" />T7.1
-<code>examples/sim-bench.desk.yaml</code>; a <code>desk.yaml</code> for
-the second project (to be named) — R15</label></li>
-<li><label><input type="checkbox" />T7.2
-<code>tests/test_generic.py::test_no_project_names_in_package</code> —
+<li><label><input type="checkbox" checked="" />T7.1 sim-bench's own
+<code>.desk/desk.yaml</code> (git-excluded there) is the second
+project's config; real check on a copy (2026-12-18). No
+<code>examples/sim-bench.desk.yaml</code>: this repo is public —
 R15</label></li>
-<li><label><input type="checkbox" />T7.3 README, CLAUDE.md, ROADMAP
-updates; full suite on Windows; <code>/code-review</code> → REVIEW.md —
+<li><label><input type="checkbox" checked="" />T7.2
+<code>tests/test_generic.py::test_no_project_names_in_package</code>
+(2026-12-18: also <code>.md</code> / <code>.yaml</code>, and
+trip-notebook) — R15</label></li>
+<li><label><input type="checkbox" checked="" />T7.3 README, CLAUDE.md,
+ROADMAP updates; full suite on Windows; <code>/code-review</code> →
+REVIEW.md (self-review 2026-12-18: 1 High found and fixed) —
 R15</label></li>
 </ul>
 </div>

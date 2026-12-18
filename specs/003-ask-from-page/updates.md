@@ -2,6 +2,42 @@
 
 Newest first.
 
+## 2026-12-18 — Synced with Stage 2 and spec-002; L1 L3 L4 L5 fixed
+
+Owner (2026-12-18): "sync it with the latest activities" before his own try. Status stays **Code Review** until then.
+
+What changed:
+- **Two bridges in one frame.** The feedback buttons (spec-002) are added next to the Ask picker. In Ask mode a
+  click on a feedback button used to be swallowed by the picker; now it opens the feedback note and picking still
+  works. A picked block's text left the buttons in ("... Like Dislike Question"); now the desk's own elements are
+  left out.
+- **L5:** an Ask turn can't change files: `PermissionBroker` denies Edit / Write / MultiEdit / NotebookEdit without
+  asking, as `can_use_tool` and as a PreToolUse hook (so a project rule or `acceptEdits` can't let it through).
+  Bash still asks as usual. Edit turns are unchanged.
+- **L3:** a markdown page whose picker didn't load shows no Ask toggle and says why; if an HTML frame never answers
+  after Ask is turned on, the bar says so.
+- **L4:** headings in markdown shown in the page get ids (the same slug the feedback buttons use), so Ask prompts and
+  feedback name the same `#anchor`.
+- **L1:** routes moved from `app.py` into `product_desk/routes/` (`ask_prompt` and the socket in `routes/chat.py`,
+  `raw_document` in `routes/documents.py`).
+- Checked with the rest: sessions picker (the About chip is cleared on project switch, kept across a session
+  switch), the chat open / close panel (a pick opens it), persona asks from a picked element (real check in
+  spec-002 updates).
+
+### How it was verified
+
+| Claim | Evidence |
+|---|---|
+| Feedback buttons work in Ask mode; picking still works | `tests/e2e/test_ask_e2e.py::test_feedback_buttons_work_in_ask_mode`; real: on a sim-bench copy, Question opened the note, the chip stayed empty |
+| Picked text leaves out the desk's buttons | `tests/e2e/test_ask_e2e.py::test_picked_text_leaves_out_desk_buttons` |
+| L5 Ask turn can't edit; the next Edit turn asks | `tests/test_permissions.py::test_ask_turn_denies_writes_without_asking`, `tests/test_chat_app.py::test_ask_turn_cannot_edit_but_edit_turn_can`, `tests/test_agent_session.py::test_options_use_project` (hook registered) |
+| L3 missing picker | `tests/e2e/test_ask_e2e.py::test_missing_picker_says_so` |
+| L4 heading anchors | `tests/e2e/test_ask_e2e.py::test_markdown_headings_have_anchors`; real: picked heading carried `#3-goal` |
+| Real Ask turn | real: a heading of a sim-bench spec (HTML) picked, Ask: correct one-sentence answer, no approval asked, ~$0.17 |
+| L1 behaviour unchanged | every existing test unchanged and green |
+| Full suite | 284 passed (39 in Chromium), 2026-12-18 |
+| Not done | the owner's own try; L2 and L6 wait for a week of use |
+
 ## 2026-12-04 — Approved, built, reviewed (Code Review)
 
 **Status:** Code Review. The owner approved the spec on 2026-12-04 ("approve spec-003, build it"). T1-T5 are done and T6 is partly done: the real agent checks below ran, and the owner's own try is still open. 140 tests pass, 22 of them new. REVIEW.md has 0 High findings. Nothing is committed.

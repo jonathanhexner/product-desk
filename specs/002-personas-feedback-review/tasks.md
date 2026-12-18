@@ -1,6 +1,6 @@
 # spec-002 — Tasks
 
-**Spec:** [spec.md](spec.html) · **Status:** Draft 2026-11-28, awaiting owner approval · **Depends on:** spec-001 W3
+**Spec:** [spec.md](spec.html) · **Status:** In Progress (approved 2026-12-18; W1-W3 built; W4 real check done 2026-12-18) · **Depends on:** spec-001 W3
 
 Rough size (estimate, not measured): about 3-4 days.
 
@@ -28,5 +28,5 @@ Rough size (estimate, not measured): about 3-4 days.
 - [x] T3.4 Tests `tests/test_review.py`, `tests/test_prd_check.py`, `tests/test_repo_docs.py`; Playwright `tests/e2e/test_review_e2e.py` — R9-R14
 
 ## W4 — Close-out (~½ day)
-- [ ] T4.1 `personas:` in `examples/sim-bench.desk.yaml`; real check on sim-bench — R15
-- [ ] T4.2 brief.html for spec-002; `/code-review` → REVIEW.md; ROADMAP update — R15
+- [x] T4.1 Real check on a copy of sim-bench with only its desk.yaml (no `personas:` key: the five defaults) (2026-12-18; no examples file, the repo is public) — R15
+- [~] T4.2 brief.html for spec-002 (exists); ROADMAP update (done 2026-12-18); `/code-review` → REVIEW.md still to do — R15

@@ -1,7 +1,7 @@
 # product-desk — Roadmap
 
 The one roadmap for this repo. Every spec gets a row in the Specs table; stage and decision changes are recorded here.
-**Status as of 2026-12-04.** Interactive version with product mock, system design, subsystems and roadmap: [docs/roadmap.html](docs/roadmap.html).
+**Status as of 2026-12-18.** Interactive version with product mock, system design, subsystems and roadmap: [docs/roadmap.html](docs/roadmap.html).
 
 ## Colour key
 
@@ -53,10 +53,9 @@ flowchart LR
   classDef part fill:#FFF1C2,stroke:#C98A1B,color:#000
   classDef todo fill:#EEEEEE,stroke:#888,color:#000
   classDef owner fill:#F9D3D3,stroke:#B33,color:#000
-  class A1,A2,A3,A5,A6,A7,A8,A10,A11 done
-  class A4,B2 part
-  class A9,A12,B4,C0 owner
-  class B1,B3,B5,C1,C2,C3,C4,C5 todo
+  class A1,A2,A3,A4,A5,A6,A7,A8,A10,A11,B4,B5,C0,C5 done
+  class B1,B2,B3,C1,C2,C3,C4 built
+  class A9,A12 owner
   class D,S1,S2,P2 todo
 ```
 
@@ -69,7 +68,7 @@ flowchart LR
 | 1.1 | One command starts the desk; only this PC's browser can use it | 🟩 Done | yes | yes: sim-bench, foreign page refused |
 | 1.2 | Per-project settings file (`.desk/desk.yaml`), plain error when wrong | 🟩 Done | yes | yes |
 | 1.3 | Navigator: specs, open tasks, tables listed on the left | 🟩 Done | yes | yes: 113 sim-bench specs |
-| 1.4 | Project switcher; badge when another project waits for an approval | 🟨 Partly: switching tried for real; the badge only with a fake agent | yes | switching yes, badge no |
+| 1.4 | Project switcher; badge when another project waits for an approval | 🟩 Done (badge tried for real 2026-12-18; it updates on page load, not live: TODO) | yes | yes |
 | 1.5 | Document viewer: HTML as is, Markdown rendered, diagrams drawn | 🟩 Done | yes, also in a browser | yes: sim-bench spec 115 |
 | 1.6 | Open document and navigator refresh within 3 s; outside edits flagged | 🟩 Done | yes, also in a browser | yes: 0.33 s |
 | 1.7 | Chat with the Claude Code agent inside the project, streamed, with cost per turn | 🟩 Done | yes, also in a browser | yes: two projects, two answers |
@@ -86,8 +85,8 @@ flowchart LR
 | 2.1 | Session list per project; continue an old session after a restart | 🟦 Built (W4, 2026-12-18): picker above the chat, resume via the SDK; real check: agent recalled a code word after close + resume | ~½ day |
 | 2.2 | One-click action buttons from `desk.yaml` | ✅ Built (W5, 2026-12-18): buttons, `{input}`, asks before `needs_approval`; git-always-asks guard from 1.8 | ~½ day |
 | 2.3 | Layouts and roles: show / hide panes, pick a role, briefs open at that role's tab; the chat is an open / close panel in every role | 🟩 Built 2026-12-18 (W6), waiting on owner's try | ~1 day |
-| 2.4 | A second project works with only its `desk.yaml` | 🟥 Waiting on owner: which project? (W7) | ~½ day |
-| 2.5 | `/code-review` of spec-001 → REVIEW.md, close-out | ⬜ To do (W7) | ~½ day |
+| 2.4 | A second project works with only its `desk.yaml` | 🟩 Done 2026-12-18: a copy of sim-bench with only its desk.yaml: navigator, documents, chat, switcher badge ([updates](specs/001-desk-core/updates.html)) | ~½ day |
+| 2.5 | `/code-review` of spec-001 → REVIEW.md, close-out | 🟩 Done 2026-12-18: [REVIEW](specs/001-desk-core/REVIEW.md) (self-review): 1 High (bot token in the console log) fixed; spec-001 Implemented | ~½ day |
 
 ### spec-002 — personas, feedback, code review on the desk · needs Stage 1 done
 
@@ -96,9 +95,9 @@ flowchart LR
 | 3.0 | Owner approves the spec (brief is written; trial settings agreed) | 🟩 Done: approved 2026-12-18 | – |
 | 3.1 | "Ask the architect / CEO / ..." on any document or section; "Ask all" with a $1 cap | 🟦 Built 2026-12-18: read-only personas, $1 cap per click; real check: architect on spec-001, ~$0.10 | ~1 day |
 | 3.2 | Like / Dislike / Question on every section, saved to `feedback.md` | 🟦 Built 2026-12-18 (R5, R7 partly: on-finding buttons and question → persona still to do) | ~1 day |
-| 3.3 | Code review button; findings table with Accept / Waive / Fix; High finding blocks "Implemented" | 🟦 Built 2026-12-18; not yet run with the real CLI (check in 3.5) | ~1 day |
+| 3.3 | Code review button; findings table with Accept / Waive / Fix; High finding blocks "Implemented" | 🟦 Built 2026-12-18; real run in 3.5: the CLI uses the project's own `/code-review` command | ~1 day |
 | 3.4 | Navigator flags a spec missing any of its eight sections | 🟦 Built 2026-12-18 (⚠ format badge) | (in 3.3) |
-| 3.5 | Same on sim-bench with only its `desk.yaml` | ⬜ To do | ~½ day |
+| 3.5 | Same on sim-bench with only its `desk.yaml` | 🟩 Done 2026-12-18 on a copy: persona from a picked heading, feedback saved, real `/code-review`; found and fixed: older REVIEW.md layouts read as 0 findings (did not block Implemented) | ~½ day |
 
 ## Speed-up with parallel agents
 
@@ -136,11 +135,11 @@ flowchart TB
 
 | Spec | Title | Stage | Status | Links |
 |---|---|---|---|---|
-| [001](specs/001-desk-core/spec.html) | Desk core: navigator, documents, chat with the agent, approvals; later sessions, actions, layouts, roles | 1, then 2 | In Progress: Stage 1 built; Stage 2 W4-W6 built and merged 2026-12-18 (sessions, actions, layouts/roles/chat toggle); W7 (sim-bench + code review) next | [brief](specs/001-desk-core/brief.html) · [tasks](specs/001-desk-core/tasks.html) · [updates](specs/001-desk-core/updates.html) |
-| [002](specs/002-personas-feedback-review/spec.html) | Personas, feedback and code review on the desk | 2 | In Progress: approved 2026-12-18; 3.1-3.4 built and merged 2026-12-18 (275 tests); 3.5 on sim-bench next | [brief](specs/002-personas-feedback-review/brief.html) · [tasks](specs/002-personas-feedback-review/tasks.html) · [updates](specs/002-personas-feedback-review/updates.html) |
-| [003](specs/003-ask-from-page/spec.html) | Ask and edit from the page: Ask mode in the document pane; click any element, ask the agent or ask for an edit (Approve / Deny, live refresh) | 1 add-on | Code Review: approved and built 2026-12-04; 137 tests pass; real agent checks done; [REVIEW](specs/003-ask-from-page/REVIEW.md) 0 High; waiting for your own try | [brief](specs/003-ask-from-page/brief.html) · [tasks](specs/003-ask-from-page/tasks.html) · [updates](specs/003-ask-from-page/updates.html) |
+| [001](specs/001-desk-core/spec.html) | Desk core: navigator, documents, chat with the agent, approvals; later sessions, actions, layouts, roles | 1, then 2 | Implemented 2026-12-18: W1-W7 built; works on a sim-bench copy with only its desk.yaml; [REVIEW](specs/001-desk-core/REVIEW.md) 0 open High (self-review); open: your Telegram tap (R9) and the week of real use | [brief](specs/001-desk-core/brief.html) · [tasks](specs/001-desk-core/tasks.html) · [updates](specs/001-desk-core/updates.html) · [review](specs/001-desk-core/REVIEW.html) |
+| [002](specs/002-personas-feedback-review/spec.html) | Personas, feedback and code review on the desk | 2 | In Progress: approved 2026-12-18; 3.1-3.4 built; 3.5 checked on a sim-bench copy 2026-12-18; open: buttons on findings, question → persona, its own REVIEW.md | [brief](specs/002-personas-feedback-review/brief.html) · [tasks](specs/002-personas-feedback-review/tasks.html) · [updates](specs/002-personas-feedback-review/updates.html) |
+| [003](specs/003-ask-from-page/spec.html) | Ask and edit from the page: Ask mode in the document pane; click any element, ask the agent or ask for an edit (Approve / Deny, live refresh) | 1 add-on | Code Review: approved and built 2026-12-04; synced with Stage 2 and spec-002 2026-12-18 (L1 L3 L4 L5 fixed); [REVIEW](specs/003-ask-from-page/REVIEW.md) 0 High; waiting for your own try | [brief](specs/003-ask-from-page/brief.html) · [tasks](specs/003-ask-from-page/tasks.html) · [updates](specs/003-ask-from-page/updates.html) |
 
-**Code:** `main` (created 2026-12-18 from `poc/persona-pipeline`, which contains `spec/001-w1`), pushed to the public repo github.com/jonathanhexner/product-desk. 182 tests pass (incl. browser).
+**Code:** `main` (created 2026-12-18 from `poc/persona-pipeline`, which contains `spec/001-w1`), pushed to the public repo github.com/jonathanhexner/product-desk. 284 tests pass (39 in a browser), 2026-12-18 on `closeout/w7`.
 
 ## Decisions
 

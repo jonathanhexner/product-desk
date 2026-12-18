@@ -352,8 +352,9 @@ id="toc-decisions-risks-non-goals">Decisions, risks, non-goals</a></li>
 </nav>
 <h1 id="spec-003--ask-and-edit-from-the-page">spec-003 — Ask and edit
 from the page</h1>
-<p><strong>Status:</strong> Code Review (built 2026-12-04; waiting for
-the owner's own try) · <strong>Created:</strong> 2026-12-04 ·
+<p><strong>Status:</strong> Code Review (built 2026-12-04; synced with
+Stage 2 and spec-002 2026-12-18, review items L1 L3 L4 L5 fixed; waiting
+for the owner's own try) · <strong>Created:</strong> 2026-12-04 ·
 <strong>Roadmap:</strong> Stage 1 add-on (before Stage 2) ·
 <strong>Depends on:</strong> spec-001 W3 (chat, approvals, live refresh)
 · <strong>Brief:</strong> <a href="brief.html">brief.html</a> ·
@@ -661,7 +662,9 @@ repo today.</p>
 </thead>
 <tbody>
 <tr>
-<td><code>product_desk/app.py</code></td>
+<td><code>product_desk/app.py</code> →
+<code>product_desk/routes/documents.py</code>,
+<code>product_desk/routes/chat.py</code> (moved 2026-12-18, L1)</td>
 <td><code>raw_document</code>, <code>handle</code>, ✚
 <code>ask_prompt</code></td>
 <td>serves the file as is; socket takes prompt, approve, deny, stop,
@@ -696,14 +699,36 @@ target) with Ask / Edit; picker in markdown pages</td>
 <td>checks <code>product_desk/</code> for project names</td>
 <td>also covers <code>ask.py</code> and <code>ask_bridge.js</code></td>
 <td>R9</td>
-<td>◐</td>
+<td>●</td>
 </tr>
 <tr>
 <td><code>tests/test_chat_app.py</code></td>
 <td>—</td>
 <td>chat over the socket</td>
-<td>✚ <code>ask</code> message starts a turn</td>
+<td>✚ <code>ask</code> message starts a turn; ✚ an Ask turn can't edit
+(L5)</td>
 <td>R6</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>product_desk/permissions.py</code>,
+<code>agent_session.py</code></td>
+<td><code>PermissionBroker.read_only</code>, ✚
+<code>ask_turn_guard</code>;
+<code>AgentSession.send(read_only)</code></td>
+<td>an Ask turn asks before an edit, like any turn</td>
+<td>Ask turns deny Edit / Write / MultiEdit / NotebookEdit without
+asking, also when the project's rules allow them (2026-12-18, L5)</td>
+<td>R6</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>product_desk/static/ask_bridge.js</code></td>
+<td><code>ours</code>, ✚ <code>textOf</code></td>
+<td>—</td>
+<td>the desk's feedback buttons work in Ask mode; a picked block's text
+leaves out the desk's buttons (2026-12-18, sync with spec-002)</td>
+<td>R3 R4</td>
 <td>●</td>
 </tr>
 </tbody>
