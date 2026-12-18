@@ -7,6 +7,11 @@ Every change, newest first: date, tag ([FEATURE]/[BUGFIX]/[REFACTOR]/[DOCS]/[TES
 **Change**: persona picker + "Ask persona" under the chat box; asks one persona or all five about the picked section or the open document; each persona turn is its own read-only Claude Code process (`--agent`, only Read/Grep/Glob, guard on every tool); $1.00 cap per click; answers as cards (verdict, likes, concerns + fixes, questions). 240 tests pass; one real check (~$0.10).
 **Reason**: spec-002 approved by the owner 2026-12-18; trial settings: personas read-only, Ask all capped at $1.00.
 
+### 2026-12-18 [FEATURE] Like / Dislike / Question on every section (spec-002 R5-R8, roadmap 3.2)
+**Files**: new `product_desk/feedback.py`, `product_desk/static/feedback_bridge.js`, `product_desk/static/feedback.js`, `product_desk/static/feedback.css`, `tests/test_feedback.py`, `tests/e2e/test_feedback_e2e.py`; changed `product_desk/app.py` (+4 lines: router, script injection, revise note), `product_desk/static/desk.js` (+4: feedback script in markdown pages, `desk:doc` event), `product_desk/static/index.html` (+2), `specs/002-personas-feedback-review/{spec,tasks,updates}.md`.
+**Change**: buttons under each `##`/`###` section and `[data-feedback]` region in the document pane; the desk page asks for an optional note and saves to `feedback.md` next to the document; "Feedback (n)" list with Remove; Edit turns name feedback.md. 236 tests pass.
+**Reason**: Stage 2 feature 3.2; spec-002 approved by the owner 2026-12-18 (feedback.md kept in git).
+
 ### 2026-12-18 [FEATURE] W5 one-click actions (spec-001 R13, roadmap 2.2)
 **Files**: `product_desk/actions.py` (new), `product_desk/static/actions.js` (new), `product_desk/static/actions.css` (new), `product_desk/config.py`, `product_desk/app.py` (+2 lines), `product_desk/static/index.html` (+3 lines), `tests/test_actions.py` (new), `tests/e2e/test_actions_e2e.py` (new), `specs/001-desk-core/{spec,tasks,updates}.md`, `ROADMAP.md`.
 **Change**: action buttons from desk.yaml `actions:` above the chat box; `{input}` asks for text, `needs_approval` asks on the page (and the server refuses unconfirmed); `GET /api/actions`, `POST /api/actions/{id}`; default list Draft spec / Code review / Push branch when desk.yaml has none. 190 tests pass.
