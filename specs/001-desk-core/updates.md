@@ -2,6 +2,28 @@
 
 Newest first.
 
+## 2026-12-18 — W5 Actions built (feature 2.2)
+
+Stage 2 greenlit by the owner on 2026-12-18. Action buttons sit above the chat box, one per `actions:` entry in the project's `.desk/desk.yaml`. A click sends the prompt as a turn in the project's chat. An action whose prompt has `{input}` first opens a small box for the text. An action with `needs_approval: true` first shows what Claude will get, with **Yes, send** / **Cancel**. The server refuses an unconfirmed `needs_approval` action (409), so the check doesn't rely only on the page. With no `actions:` key the desk uses the owner's default list (decision 2026-12-18): Draft spec (`/prd {input}`), Code review (`/code-review`), Push branch (needs approval). `actions: []` means no buttons. The git-always-asks guard (1.8) is unchanged, so Push branch asks twice: once on the page and once more when Claude runs `git push`.
+
+New: `product_desk/actions.py` (`ActionRunner`, `actions_router`), `static/actions.js`, `static/actions.css`. Small additions to shared files: two lines in `app.py` (import, `include_router`), three in `index.html` (stylesheet, `#actions` box, script). `desk.js` unchanged. `config.py` gets `default_actions`. Both routes re-read desk.yaml (as `/api/nav` does), and a click carries the action's label, so a list that changed in the meantime gets "reload the page" instead of running the wrong action.
+
+### How it was verified
+
+| Claim | Evidence |
+|---|---|
+| `{input}` is filled, empty text refused, other braces kept | `tests/test_actions.py::test_input_is_substituted` |
+| `needs_approval` sends nothing until confirmed | `tests/test_actions.py::test_needs_approval_asks_first` |
+| Changed list refused, not misrun | `tests/test_actions.py::test_changed_action_list_is_refused` |
+| Default list when desk.yaml has none; `actions: []` means none | `tests/test_actions.py::test_default_actions_when_desk_yaml_has_none` |
+| Route sends a real chat turn (fake agent), 409 without confirm | `tests/test_actions.py::test_action_route_sends_a_chat_turn` |
+| Busy session 409, unknown project 404, foreign origin 403, bad desk.yaml 422 naming the key | `tests/test_actions.py::test_action_route_refuses_busy_and_foreign` |
+| Buttons, text box, confirm / cancel in a real browser, no page errors | `tests/e2e/test_actions_e2e.py::test_action_buttons_send_turns` (screenshots looked at) |
+| git push still always asks | `tests/test_permissions.py::test_git_push_asks_even_if_allowed` (unchanged) |
+| Full suite | `pytest -q` → 190 passed (2026-12-18) |
+
+Not done: the button list doesn't refresh live when desk.yaml changes. It refreshes on page load or project switch.
+
 ## 2026-11-28 — W3 committed; the page checked in a real browser
 
 Owner: "commit W3 and install playwright to check the page". W3 committed as `fec4e96`. Installed `playwright==1.65.2` (dev dependency) and Chromium. Added `tests/e2e/test_desk_e2e.py`: 9 tests that drive the page in Chromium against a real uvicorn server, using the sample project and the fake agent (no real turns). I looked at the screenshots, and at one of your running desk with a sim-bench spec.

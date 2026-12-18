@@ -2,6 +2,11 @@
 
 Every change, newest first: date, tag ([FEATURE]/[BUGFIX]/[REFACTOR]/[DOCS]/[TEST]/[CONFIG]/[PERF]), files, change, reason.
 
+### 2026-12-18 [FEATURE] W5 one-click actions (spec-001 R13, roadmap 2.2)
+**Files**: `product_desk/actions.py` (new), `product_desk/static/actions.js` (new), `product_desk/static/actions.css` (new), `product_desk/config.py`, `product_desk/app.py` (+2 lines), `product_desk/static/index.html` (+3 lines), `tests/test_actions.py` (new), `tests/e2e/test_actions_e2e.py` (new), `specs/001-desk-core/{spec,tasks,updates}.md`, `ROADMAP.md`.
+**Change**: action buttons from desk.yaml `actions:` above the chat box; `{input}` asks for text, `needs_approval` asks on the page (and the server refuses unconfirmed); `GET /api/actions`, `POST /api/actions/{id}`; default list Draft spec / Code review / Push branch when desk.yaml has none. 190 tests pass.
+**Reason**: Stage 2 greenlit by the owner, 2026-12-18; default list per owner decision of the same day.
+
 ### 2026-12-18 [DOCS] Owner decisions recorded; main created; public repo; Telegram wired
 **Files**: `ROADMAP.md`, `specs/001-desk-core/spec.md`, `specs/002-personas-feedback-review/spec.md`, `CHANGES_LOG.md`; outside the repo: `~/.product_desk/prefs.json` (telegram channel, trip-notebook added), `.desk/desk.yaml` in trip-notebook and sim-bench.
 **Change**: the owner answered 9 questions on the status page (claude.ai/artifact/87xfKuPmkd8NwZmKygxE7E). Pipeline work committed; `main` created and pushed to github.com/jonathanhexner/product-desk (public; history scanned for secrets first, none found). Telegram channel reuses the owner's existing bot (token and chat id read from the Claude Code Telegram plugin's files); a real test message was sent. spec-002 approved. CEO-role question settled: chat in every layout as an open / close panel. 182 tests pass.

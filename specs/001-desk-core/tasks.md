@@ -54,9 +54,9 @@ Rough size (estimate, not measured): thin version W1-W3 about 4 days; W4-W7 abou
 - [ ] T4.2 Tests `tests/test_transcripts.py` — R12
 
 ### W5 — Actions (~½ day)
-- [ ] T5.1 `ActionRunner` in `product_desk/actions.py`; action buttons in the page; `needs_approval` asks once before sending — R13
-- [ ] T5.3 `PermissionBroker.git_guard` `PreToolUse` hook for git commit / push / merge / rebase / reset / tag / branch -d; confirm hook names and return shape in the SDK reference first — R13
-- [ ] T5.2 Tests `tests/test_actions.py` — R13
+- [x] T5.1 `ActionRunner` in `product_desk/actions.py`; action buttons in the page; `needs_approval` asks once before sending — R13 (2026-12-18: `actions_router` adds `GET /api/actions`, `POST /api/actions/{id}`; page in `static/actions.js` + `actions.css`; default list in `config.default_actions`)
+- [x] T5.3 `PermissionBroker.git_guard` `PreToolUse` hook for git commit / push / merge / rebase / reset / tag / branch -d; confirm hook names and return shape in the SDK reference first — R13 (built in Stage 1 (1.8); kept unchanged)
+- [x] T5.2 Tests `tests/test_actions.py` (7) and `tests/e2e/test_actions_e2e.py` (1, browser) — R13
 
 ### W6 — Layouts and roles (~1 day)
 - [ ] T6.1 Pane visibility and widths, default role, pinned items through `PUT /api/prefs` — R14

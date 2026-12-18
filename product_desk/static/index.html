@@ -73,6 +73,7 @@ textarea{width:100%;font:inherit;color:inherit;background:var(--surface);border:
 @media (min-width:701px){main{height:calc(100vh - 58px);flex-wrap:nowrap}nav{overflow-y:auto}#doc{overflow:hidden}#frame{min-height:0}}
 @media (max-width:700px){nav{max-width:none;border-right:0;border-bottom:1px solid var(--line)}#chat{max-width:none;border-left:0;border-top:1px solid var(--line);max-height:none}#log{max-height:60vh}}
 </style>
+<link rel="stylesheet" href="/static/actions.css">
 </head>
 <body>
 <header>
@@ -90,6 +91,7 @@ textarea{width:100%;font:inherit;color:inherit;background:var(--surface);border:
     <div id="chathead"><b>Claude</b><span id="state" class="chip idle">ready</span></div>
     <div id="log" aria-live="polite"></div>
     <div id="cards" aria-live="assertive"></div>
+    <div id="actions" aria-label="Actions"></div>
     <div id="composer">
       <div id="about" hidden aria-live="polite"><div class="top"><b>About:</b><span id="aboutwhat"></span><button id="aboutclear" type="button" aria-label="Clear the picked target">&#x2715;</button></div><div id="aboutquote"></div></div>
       <div id="askmsg" role="status"></div>
@@ -99,5 +101,6 @@ textarea{width:100%;font:inherit;color:inherit;background:var(--surface);border:
   </section>
 </main>
 <script src="/static/desk.js"></script>
+<script src="/static/actions.js"></script>
 </body>
 </html>
