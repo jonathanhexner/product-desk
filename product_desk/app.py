@@ -28,6 +28,8 @@ from product_desk.documents import Document, DocumentError, DocumentService, Ren
 from product_desk.navigator import NavigatorIndex, NavResult
 from product_desk.prefs import PrefsError
 from product_desk.projects import Project, ProjectError, ProjectRegistry
+from product_desk.sessions_api import indexed, sessions_router
+from product_desk.transcripts import TranscriptStore
 from product_desk.watcher import Change, FileWatcher, patterns_for
 
 logger = logging.getLogger(__name__)
@@ -181,7 +183,8 @@ def create_app(registry: ProjectRegistry, launch_token: str, watch_interval: flo
         return AgentSession(project.root, project.name, hub.emit, watcher=hub.watcher,
                             permission_mode=registry.prefs.permission_mode, cli_path=cli_path)
 
-    registry.set_session_factory(session_factory or make_session)
+    store = TranscriptStore(registry.prefs.path.parent / "sessions")       # session list per project (R12)
+    registry.set_session_factory(indexed(session_factory or make_session, store))
 
     def answer_any(request_id: str, allow: bool, text: str = "", answers: Optional[Dict[str, str]] = None) -> bool:
         """An answer from the page or the phone; the first one wins across every project."""
@@ -241,6 +244,7 @@ def create_app(registry: ProjectRegistry, launch_token: str, watch_interval: flo
     app.state.registry = registry
     app.state.launch_token = launch_token
     app.state.hubs = hubs
+    app.include_router(sessions_router(registry, store))
 
     def hub_for(project: Project) -> ProjectHub:
         if project.id not in hubs:

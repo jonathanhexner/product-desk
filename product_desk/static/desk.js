@@ -172,6 +172,7 @@
     socket = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws/' + encodeURIComponent(pid) + '?t=' + encodeURIComponent(token));
     socket.onmessage = function(ev){
       var m = JSON.parse(ev.data);
+      document.dispatchEvent(new CustomEvent('desk:event', {detail: m}));   // for sessions.js and other add-ons
       if (m.type !== 'files'){ chatEvent(m); return; }
       loadNav(pid);
       var hit = m.changes.filter(function(c){ return c.path === current.path || c.path === current.shown; });
@@ -290,6 +291,12 @@
     if (m.type === 'approval_done' || m.type === 'answered'){ dropCard(m.request_id); return; }
     if (m.type === 'warning'){ line(m.message, 'flag'); return; }
     if (m.type === 'session'){ return; }
+    if (m.type === 'session_switched'){                 // R12: a saved session continues, or a new one starts
+      clearChat();
+      (m.history || []).forEach(function(h){ line(h.text, h.role === 'user' ? 'you' : 'claude'); });
+      if (m.note) line(m.note, 'summary');
+      return;
+    }
     if (m.type === 'turn_done'){
       cards.textContent = '';
       var bits = [m.stopped ? 'Stopped' : (m.is_error ? 'Failed' : 'Done')];

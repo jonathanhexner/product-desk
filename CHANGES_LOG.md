@@ -7,6 +7,11 @@ Every change, newest first: date, tag ([FEATURE]/[BUGFIX]/[REFACTOR]/[DOCS]/[TES
 **Change**: action buttons from desk.yaml `actions:` above the chat box; `{input}` asks for text, `needs_approval` asks on the page (and the server refuses unconfirmed); `GET /api/actions`, `POST /api/actions/{id}`; default list Draft spec / Code review / Push branch when desk.yaml has none. 190 tests pass.
 **Reason**: Stage 2 greenlit by the owner, 2026-12-18; default list per owner decision of the same day.
 
+### 2026-12-18 [FEATURE] W4 sessions: session list per project, continue a session after a restart (spec-001 R12)
+**Files**: new `product_desk/transcripts.py`, `product_desk/sessions_api.py`, `product_desk/static/sessions.js`, `tests/test_transcripts.py`, `tests/e2e/test_sessions_e2e.py`; changed `product_desk/agent_session.py` (`on_session`, `resume`), `product_desk/app.py` (3 lines: store, factory wrap, router), `product_desk/static/desk.js` (`desk:event`, `session_switched`), `product_desk/static/index.html` (session picker, script tag), `specs/001-desk-core/{spec,tasks,updates}.md`.
+**Change**: the desk keeps an index of its chat sessions per project in `~/.product_desk/sessions/`; a "Session" picker above the chat lists them, opens one (last 40 texts read from the SDK's transcript) and continues it through the SDK's `resume`, or starts a new conversation. 193 tests pass; real resume check done.
+**Reason**: Stage 2 feature 2.1, greenlit by the owner 2026-12-18.
+
 ### 2026-12-18 [DOCS] Owner decisions recorded; main created; public repo; Telegram wired
 **Files**: `ROADMAP.md`, `specs/001-desk-core/spec.md`, `specs/002-personas-feedback-review/spec.md`, `CHANGES_LOG.md`; outside the repo: `~/.product_desk/prefs.json` (telegram channel, trip-notebook added), `.desk/desk.yaml` in trip-notebook and sim-bench.
 **Change**: the owner answered 9 questions on the status page (claude.ai/artifact/87xfKuPmkd8NwZmKygxE7E). Pipeline work committed; `main` created and pushed to github.com/jonathanhexner/product-desk (public; history scanned for secrets first, none found). Telegram channel reuses the owner's existing bot (token and chat id read from the Claude Code Telegram plugin's files); a real test message was sent. spec-002 approved. CEO-role question settled: chat in every layout as an open / close panel. 182 tests pass.

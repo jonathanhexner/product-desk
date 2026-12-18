@@ -29,6 +29,7 @@ logger = logging.getLogger(__name__)
 
 Emit = Callable[[Dict[str, Any]], Awaitable[None]]
 ClientFactory = Callable[[ClaudeAgentOptions], Any]
+OnSession = Callable[[str, str], None]                 # (session id, title): feeds the session index (R12)
 
 # Either one would bill desk turns to an API key instead of the owner's subscription login (2026-11-28 decision).
 CREDENTIAL_VARS = ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN")
@@ -82,6 +83,8 @@ class AgentSession:
         self._streamed = False
         self._last_usage: Dict[str, Any] = {}
         self._cost_so_far = 0.0                        # the SDK reports a running total per session
+        self.title = ""                                # the session's first prompt, or the resumed session's title
+        self.on_session: Optional[OnSession] = None
 
     # --- options --------------------------------------------------------
     def options(self, resume: Optional[str] = None) -> ClaudeAgentOptions:
@@ -147,6 +150,8 @@ class AgentSession:
         if self.state != "idle":
             raise SessionBusy("a turn is running; press Stop first")
         self.last_prompt = prompt
+        if not self.title:
+            self.title = prompt
         if self._client is None:
             try:
                 await self.start()
@@ -175,6 +180,16 @@ class AgentSession:
         except Exception as exc:
             logger.warning("interrupt failed: %s", exc)
             await self._finish_turn({"type": "turn_done", "stopped": True})
+
+    async def resume(self, session_id: Optional[str], title: str = "") -> None:
+        """Continue `session_id` through the SDK's `resume` on the next prompt; None starts a new conversation (R12)."""
+        if self.state != "idle":
+            raise SessionBusy("a turn is running; press Stop first")
+        await self.close()
+        self.session_id = session_id
+        self.title = title if session_id else ""
+        self.last_prompt = ""
+        self._cost_so_far = 0.0
 
     async def close(self) -> None:
         self.broker.deny_all()
@@ -216,6 +231,7 @@ class AgentSession:
         if isinstance(message, SystemMessage):
             if message.subtype == "init":
                 self.session_id = message.data.get("session_id") or self.session_id
+                self._record()
                 source = message.data.get("apiKeySource")
                 await self.emit({"type": "session", "session_id": self.session_id, "model": message.data.get("model"),
                                  "credential": source})
@@ -252,6 +268,14 @@ class AgentSession:
             for block in message.content:
                 if isinstance(block, ToolResultBlock):
                     await self.emit({"type": "tool", "id": block.tool_use_id, "state": "failed" if block.is_error else "done"})
+
+    def _record(self) -> None:
+        if self.on_session is None or not self.session_id:
+            return
+        try:
+            self.on_session(self.session_id, self.title or self.last_prompt)
+        except Exception as exc:                       # the chat goes on without its index entry
+            logger.warning("session index not updated: %s", exc)
 
     def _summary(self, result: ResultMessage, stopped: bool) -> Dict[str, Any]:
         """Turn summary (R8): cost, and context fill as an estimate from the last call's input tokens."""

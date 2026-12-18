@@ -25,7 +25,7 @@ Thin first (W1-W3: navigator, live documents, chat with approvals), then session
 | R9 | ◐ | Every tool call the CLI would ask about shows Approve / Deny on the page and, when a message channel is set up in prefs, in the owner's chat through the `MessageChannel` interface, Telegram the first one (buttons; the first answer wins; other chats are ignored); questions the agent asks (`AskUserQuestion`) show their options and plan approvals (`ExitPlanMode`) show the plan, answered the same way; no answer in 10 min means deny; the desk refuses `bypassPermissions` from config or prefs | `tests/test_permissions.py::test_timeout_denies`, `::test_bypass_mode_refused`, `::test_question_shows_options`, `::test_plan_approval`; `tests/test_channels.py::test_first_answer_wins` (fake channel), `tests/test_telegram.py::test_other_chat_ignored`; real: approve one edit from the phone |
 | R10 | ● | Stop interrupts the running turn; the next prompt never shows the stopped turn's output | `tests/test_agent_session.py::test_interrupt_drains_old_output` |
 | R11 | ● | Failures are plain messages with Retry: agent fails to start, sign-in missing, agent process dies mid-turn, project folder gone; no stack traces on the page; the agent signs in with the owner's subscription (an API key in the environment is removed), and the page warns if a session reports another credential source | `tests/test_app.py::test_agent_start_failure_message`, `::test_missing_project_message`; `tests/test_agent_session.py::test_api_key_removed_from_env`; real: session `init` reports `apiKeySource` = `none` |
-| R12 | ○ | Sessions are listed per project (an index: id, title, date; the SDK keeps the transcripts); after a restart the owner can list, open and continue one through the SDK's `resume` | `tests/test_transcripts.py::test_resume_after_restart`; real: restart the desk, continue a session |
+| R12 | ● | Sessions are listed per project (an index: id, title, date; the SDK keeps the transcripts); after a restart the owner can list, open and continue one through the SDK's `resume` | `tests/test_transcripts.py::test_resume_after_restart`; Playwright `tests/e2e/test_sessions_e2e.py::test_continue_a_saved_session`; real: restart the desk, continue a session (2026-12-18: the agent recalled a code word after a close and `resume`) |
 | R13 | ● | One-click actions come from `desk.yaml` (`label`, `prompt` with `{input}`); an action with `needs_approval` asks once on the page before its prompt is sent; git commands that change history or remotes (commit, push, merge, rebase, reset, tag, branch -d) always go through Approve / Deny, even when the project's rules allow them, through a `PreToolUse` hook that answers "ask" | `tests/test_actions.py::test_input_is_substituted`, `::test_needs_approval_asks_first`; `tests/test_permissions.py::test_git_push_asks_even_if_allowed` |
 | R14 | ○ | Layout per owner: panes shown or hidden and their widths, default role, pinned items, saved in `~/.product_desk/prefs.json`; picking a role opens every brief at that role's anchor from `roles` | `tests/test_prefs.py::test_prefs_roundtrip`; Playwright `tests/e2e/test_desk_e2e.py::test_role_opens_brief_layer` |
 | R15 | ○ | Generic: sim-bench and a second project both work with only a `desk.yaml` each, no project names in `product_desk/`; full suite green on Windows | `tests/test_generic.py::test_no_project_names_in_package`; real: both projects open, navigate and chat |
@@ -42,15 +42,15 @@ flowchart TD
   C1 --> S2["<b>● W2 Document pane + file watcher</b><br/><i>product_desk/documents.py, watcher.py; static/index.html</i>"] --> C2{{"check R5 R6"}}
   C2 --> S3["<b>◐ W3 Chat, approvals (page + Telegram), stop</b><br/><i>product_desk/agent_session.py, permissions.py, channels/base.py, channels/telegram.py; static/desk.js; claude-agent-sdk</i>"] --> C3{{"check R7 R8 R9 R10 R11"}}
   C3 --> G1{{"Stage 1 gate: owner uses the thin desk for a week"}}
-  G1 --> S4["<b>○ W4 Sessions</b><br/><i>product_desk/transcripts.py</i>"] --> C4{{"check R12"}}
+  G1 --> S4["<b>● W4 Sessions</b><br/><i>product_desk/transcripts.py, sessions_api.py; static/sessions.js</i>"] --> C4{{"check R12"}}
   C4 --> S5["<b>● W5 Actions</b><br/><i>product_desk/actions.py</i>"] --> C5{{"check R13"}}
   C5 --> S6["<b>○ W6 Layouts and roles</b><br/><i>prefs.py, static/desk.js, desk.css</i>"] --> C6{{"check R14"}}
   C6 --> S7["<b>○ W7 Second project + close-out</b><br/><i>examples/*.desk.yaml, Playwright e2e, /code-review</i>"] --> C7{{"check R15"}}
   classDef todo fill:#FFFFFF,stroke:#A89F92,stroke-width:1px,stroke-dasharray:5 4,color:#4A4239
   classDef check fill:#F7F4EE,stroke:#A89F92,color:#1B1714
   classDef done fill:#E3F3E5,stroke:#3E8A4B,color:#1B1714
-  class S1,S2 done
-  class S3,S4,S5,S6,S7 todo
+  class S1,S2,S4,S5 done
+  class S3,S5,S6,S7 todo
   class C1,C2,C3,C4,C5,C6,C7,G1 check
 ```
 
@@ -400,7 +400,9 @@ All <span class="tag new">NEW</span>. Paths are relative to the `product-desk` r
 | `product_desk/channels/__init__.py` | — | `make_channel(prefs)`: build the channel named in prefs (`telegram` today), or none | `make_channel` | — | ● |
 | `product_desk/channels/base.py` | `MessageChannel`, `ApprovalRequest`, `ChannelReply` | The interface every message channel implements; `pump` routes replies to `PermissionBroker` and the project's agent | `pump` | — | ● |
 | `product_desk/channels/telegram.py` | `TelegramChannel` | First channel: approval message with Approve / Deny / Show diff buttons, turn-done note, `/ask` `/status` `/stop`; long-polls the Bot API (outbound only, no open port); obeys only the configured chat id | `send_approval`, `send_text`, `replies` | `chat_id`, `_token` | ● |
-| `product_desk/transcripts.py` | `TranscriptStore` | Index of sessions per project (id, title, date) in `~/.product_desk/sessions/<project>.json`; transcripts stay with the SDK | `add`, `sessions` | `root` | ○ |
+| `product_desk/transcripts.py` | `TranscriptStore` | Index of sessions per project (id, title, date) in `~/.product_desk/sessions/<project>.json`; transcripts stay with the SDK | `add`, `sessions`, `get`; `past_messages` | `root` | ● |
+| `product_desk/sessions_api.py` | — | Routes: `GET /api/sessions`, `POST /api/projects/{pid}/sessions/{sid}/resume`, `POST /api/projects/{pid}/sessions/new`; `indexed` makes every agent session record itself | `sessions_router`, `indexed` | — | ● |
+| `product_desk/static/sessions.js` | — | Session picker above the chat: lists the project's sessions, continues the picked one, or starts a new one | — | — | ● |
 | `product_desk/actions.py` | `ActionRunner` | Run a configured action: fill `{input}`, send the prompt to the project's agent | `run` | `actions` | ● |
 | `product_desk/static/index.html` | `DeskPage` | Switcher + three panes | — | — | ● |
 | `product_desk/static/desk.js` | — | Panes, chat over WebSocket, Approve / Deny, role switch, layout prefs | — | — | ● |

@@ -35,6 +35,7 @@ li.doc[aria-current]{background:var(--bg);outline:1px solid var(--line)}
 pre.text{white-space:pre-wrap;margin:0;color:var(--fg)}
 #chat{flex:1 1 320px;max-width:440px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:8px;padding:12px 14px;color:var(--fg);max-height:calc(100vh - 58px)}
 #chathead{display:flex;justify-content:space-between;align-items:center}
+#sessbar{display:flex;gap:6px;align-items:center;font-size:13px}#sessions{flex:1;min-width:0;min-height:32px}
 .chip{font-size:12px;border-radius:10px;padding:0 8px;border:1px solid var(--line)}
 .chip.running,.chip.stopping{color:var(--warn);background:var(--warn-bg)}
 #log{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;min-height:120px}
@@ -89,6 +90,7 @@ textarea{width:100%;font:inherit;color:inherit;background:var(--surface);border:
   <section class="pane" id="doc" aria-label="Document"><p>Pick a document in the navigator.</p></section>
   <section class="pane" id="chat" aria-label="Chat">
     <div id="chathead"><b>Claude</b><span id="state" class="chip idle">ready</span></div>
+    <div id="sessbar"><label for="sessions">Session</label><select id="sessions" aria-label="Chat session: pick one to continue it"></select></div>
     <div id="log" aria-live="polite"></div>
     <div id="cards" aria-live="assertive"></div>
     <div id="actions" aria-label="Actions"></div>
@@ -102,5 +104,6 @@ textarea{width:100%;font:inherit;color:inherit;background:var(--surface);border:
 </main>
 <script src="/static/desk.js"></script>
 <script src="/static/actions.js"></script>
+<script src="/static/sessions.js"></script>
 </body>
 </html>

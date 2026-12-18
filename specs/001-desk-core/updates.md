@@ -8,6 +8,22 @@ Stage 2 greenlit by the owner on 2026-12-18. Action buttons sit above the chat b
 
 New: `product_desk/actions.py` (`ActionRunner`, `actions_router`), `static/actions.js`, `static/actions.css`. Small additions to shared files: two lines in `app.py` (import, `include_router`), three in `index.html` (stylesheet, `#actions` box, script). `desk.js` unchanged. `config.py` gets `default_actions`. Both routes re-read desk.yaml (as `/api/nav` does), and a click carries the action's label, so a list that changed in the meantime gets "reload the page" instead of running the wrong action.
 
+## 2026-12-18 — W4 built: session list per project, continue a session after a restart (R12)
+
+Owner greenlit Stage 2 on 2026-12-18. Built on branch `stage2/w4-sessions` (not merged).
+
+Built:
+- `product_desk/transcripts.py` (`TranscriptStore`): an index only (id, title, started, updated) in `~/.product_desk/sessions/<project id>.json`, newest first, at most 200 per project. The title is the session's first prompt on one line (80 characters). A broken index file reads as empty. Transcripts stay with the SDK.
+- `AgentSession`: records its session id and title through `on_session` when the SDK's `init` arrives; `resume(session_id, title)` closes the agent process so the next prompt starts one with `resume=<id>`; `resume(None)` starts a new conversation. Refused while a turn runs.
+- `product_desk/sessions_api.py`: `GET /api/sessions?project=`, `POST /api/projects/{pid}/sessions/{sid}/resume`, `POST /api/projects/{pid}/sessions/new`. Only ids in the project's index reach the agent (404 otherwise; ids are also checked to be plain UUID-like text). `indexed()` wraps the session factory so every session records itself.
+- Opening a session shows where it left off: the last 40 user / Claude texts, read with the SDK's `get_session_messages` (tool calls left out). If the transcript can't be read, the session still continues and the page says so.
+- Page: a "Session" picker above the chat (`static/sessions.js`), disabled while a turn runs.
+
+Choices made in W4, not in the spec text:
+- Routes live in a new module, not in `app.py` (3 lines there: import, store, `include_router`). `desk.js` now re-sends every socket message as a `desk:event` DOM event so add-ons need no hooks inside it, and handles the new `session_switched` event (clear the chat, show the look-back and a note).
+- The index lists only sessions started on the desk, not every terminal session in the project folder (the SDK's `list_sessions` would show those too).
+- Resuming a session keeps its id (checked for real: the SDK returned the same id after `resume`).
+
 ### How it was verified
 
 | Claim | Evidence |
@@ -23,6 +39,15 @@ New: `product_desk/actions.py` (`ActionRunner`, `actions_router`), `static/actio
 | Full suite | `pytest -q` → 190 passed (2026-12-18) |
 
 Not done: the button list doesn't refresh live when desk.yaml changes. It refreshes on page load or project switch.
+
+| R12 index: newest first, first title kept, projects apart, broken file, odd ids refused, bounded | `tests/test_transcripts.py::test_store_roundtrip_newest_first`, `::test_store_broken_file_reads_empty`, `::test_store_refuses_odd_ids`, `::test_store_keeps_a_bounded_list`, `::test_title_is_one_short_line` |
+| R12 look-back is text only | `tests/test_transcripts.py::test_past_messages_keep_text_only`; real: `past_messages(sdk_messages(...))` on two real product-desk transcripts gave user / Claude texts |
+| R12 restart, list, open, continue through `resume` | `tests/test_transcripts.py::test_resume_after_restart` (new registry + app on the same prefs; next client has `options.resume == "s-day1"`; a reloaded page sees the switch) |
+| R12 refusals: unknown or other project's id 404, busy 409, unreadable transcript still continues, new conversation | `tests/test_transcripts.py::test_new_conversation_and_refusals`, `::test_list_unknown_project`, `::test_session_records_first_prompt_and_resumes` |
+| R12 in a browser | Playwright `tests/e2e/test_sessions_e2e.py::test_continue_a_saved_session` (pick, look-back shown, prompt continues with `resume`, back to New conversation, no page errors); screenshot looked at |
+| R12 real | real (2026-12-18, installed CLI): turn 1 "remember PELICAN-42", session closed, new `AgentSession` resumed from the index; turn 2 answered "PELICAN-42"; same session id; ~$0.52 |
+| Full suite | `pytest -q` → 193 passed (10 in Chromium) |
+| Not done | the owner's own try in the running desk |
 
 ## 2026-11-28 — W3 committed; the page checked in a real browser
 

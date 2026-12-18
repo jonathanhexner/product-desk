@@ -50,8 +50,8 @@ Rough size (estimate, not measured): thin version W1-W3 about 4 days; W4-W7 abou
 ## Stage 2 — full desk
 
 ### W4 — Sessions (~½ day)
-- [ ] T4.1 `TranscriptStore` in `product_desk/transcripts.py`: index only (id, title, date); continue through the SDK's `resume` — R12
-- [ ] T4.2 Tests `tests/test_transcripts.py` — R12
+- [x] T4.1 `TranscriptStore` in `product_desk/transcripts.py`: index only (id, title, date); continue through the SDK's `resume` — R12 (2026-12-18; routes in `product_desk/sessions_api.py`, page list in `static/sessions.js`)
+- [x] T4.2 Tests `tests/test_transcripts.py` — R12 (2026-12-18; 10 tests, plus Playwright `tests/e2e/test_sessions_e2e.py`)
 
 ### W5 — Actions (~½ day)
 - [x] T5.1 `ActionRunner` in `product_desk/actions.py`; action buttons in the page; `needs_approval` asks once before sending — R13 (2026-12-18: `actions_router` adds `GET /api/actions`, `POST /api/actions/{id}`; page in `static/actions.js` + `actions.css`; default list in `config.default_actions`)
