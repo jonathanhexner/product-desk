@@ -540,13 +540,18 @@ Deny, even when the project's rules allow them, through a
 </tr>
 <tr>
 <td>R14</td>
-<td>○</td>
-<td>Layout per owner: panes shown or hidden and their widths, default
+<td>●</td>
+<td>Layout per owner: navigator shown or hidden, pane widths, default
 role, pinned items, saved in <code>~/.product_desk/prefs.json</code>;
 picking a role opens every brief at that role's anchor from
-<code>roles</code></td>
-<td><code>tests/test_prefs.py::test_prefs_roundtrip</code>; Playwright
-<code>tests/e2e/test_desk_e2e.py::test_role_opens_brief_layer</code></td>
+<code>roles</code>; no role hides the chat: it is an open / close panel
+in every layout and role, its state remembered, waiting approvals
+counted on its button while closed</td>
+<td><code>tests/test_prefs.py::test_prefs_roundtrip_layout_role_pinned</code>,
+<code>tests/test_layout.py::test_brief_served_with_role_anchor_only_for_briefs</code>;
+Playwright
+<code>tests/e2e/test_layout_e2e.py::test_role_opens_brief_layer</code>,
+<code>::test_chat_panel_opens_and_closes_and_is_remembered</code></td>
 </tr>
 <tr>
 <td>R15</td>
@@ -572,7 +577,7 @@ before W4-W7 start.</p>
   C3 --&gt; G1{{&quot;Stage 1 gate: owner uses the thin desk for a week&quot;}}
   G1 --&gt; S4[&quot;&lt;b&gt;○ W4 Sessions&lt;/b&gt;&lt;br/&gt;&lt;i&gt;product_desk/transcripts.py&lt;/i&gt;&quot;] --&gt; C4{{&quot;check R12&quot;}}
   C4 --&gt; S5[&quot;&lt;b&gt;○ W5 Actions&lt;/b&gt;&lt;br/&gt;&lt;i&gt;product_desk/actions.py&lt;/i&gt;&quot;] --&gt; C5{{&quot;check R13&quot;}}
-  C5 --&gt; S6[&quot;&lt;b&gt;○ W6 Layouts and roles&lt;/b&gt;&lt;br/&gt;&lt;i&gt;prefs.py, static/desk.js, desk.css&lt;/i&gt;&quot;] --&gt; C6{{&quot;check R14&quot;}}
+  C5 --&gt; S6[&quot;&lt;b&gt;● W6 Layouts and roles&lt;/b&gt;&lt;br/&gt;&lt;i&gt;prefs.py, layout.py, app.py; static/layout.js, layout.css&lt;/i&gt;&quot;] --&gt; C6{{&quot;check R14&quot;}}
   C6 --&gt; S7[&quot;&lt;b&gt;○ W7 Second project + close-out&lt;/b&gt;&lt;br/&gt;&lt;i&gt;examples/*.desk.yaml, Playwright e2e, /code-review&lt;/i&gt;&quot;] --&gt; C7{{&quot;check R15&quot;}}
   classDef todo fill:#FFFFFF,stroke:#A89F92,stroke-width:1px,stroke-dasharray:5 4,color:#4A4239
   classDef check fill:#F7F4EE,stroke:#A89F92,color:#1B1714
@@ -622,7 +627,8 @@ context.</p>
     ✚ project switcher
     ✚ navigator pane
     ✚ document pane
-    ✚ chat pane
+    ✚ chat pane (open / close in every role)
+    ✚ role picker, pane toggles, splitters
   }
   class DeskConfig {
     ✚ name: str
@@ -636,6 +642,8 @@ context.</p>
     ✚ path: Path
     ✚ projects: List~Path~
     ✚ layout: Dict
+    ✚ role: str
+    ✚ pinned: Dict
     ✚ load() Prefs
     ✚ save()
   }
@@ -960,11 +968,14 @@ defaults when missing; plain error naming file + key</td>
 </tr>
 <tr>
 <td><code>product_desk/prefs.py</code></td>
-<td><code>Prefs</code></td>
+<td><code>Prefs</code>, <code>PrefsUpdate</code></td>
 <td>Owner prefs in <code>~/.product_desk/prefs.json</code>: project
-list, layout, default role, pinned items</td>
-<td><code>load</code>, <code>save</code></td>
-<td><code>path</code>, <code>projects</code>, <code>layout</code></td>
+list, layout, default role, pinned items; <code>PrefsUpdate</code> is
+all the page may change</td>
+<td><code>load</code>, <code>save</code>, <code>apply</code>,
+<code>page_prefs</code></td>
+<td><code>path</code>, <code>projects</code>, <code>layout</code>,
+<code>role</code>, <code>pinned</code></td>
 <td>●</td>
 </tr>
 <tr>
@@ -1109,10 +1120,40 @@ prefs</td>
 <tr>
 <td><code>product_desk/static/desk.css</code></td>
 <td>—</td>
-<td>Layout and both themes</td>
+<td>Layout and both themes (W3 kept the base styles in
+<code>index.html</code>; W6's are in <code>layout.css</code>)</td>
 <td>—</td>
 <td>—</td>
-<td>○</td>
+<td>✖ not needed</td>
+</tr>
+<tr>
+<td><code>product_desk/layout.py</code></td>
+<td>—</td>
+<td>Roles: a brief (<code>brief.html</code>) is served with its role's
+anchor set before its own scripts run, unless the link names one</td>
+<td><code>is_brief</code>, <code>role_anchor</code>,
+<code>inject_role_anchor</code></td>
+<td><code>BRIEF_NAME</code></td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>product_desk/static/layout.js</code></td>
+<td><code>DeskLayout</code></td>
+<td>Role picker, navigator show / hide, chat open / close (badge for
+waiting approvals), splitters for widths, pinned documents; saved
+through <code>PUT /api/prefs</code></td>
+<td><code>setProject</code>, <code>decorateNav</code>,
+<code>pinButton</code></td>
+<td>—</td>
+<td>●</td>
+</tr>
+<tr>
+<td><code>product_desk/static/layout.css</code></td>
+<td>—</td>
+<td>Styles for the above; hidden panes; widths only above 700 px</td>
+<td>—</td>
+<td>—</td>
+<td>●</td>
 </tr>
 <tr>
 <td><code>examples/sim-bench.desk.yaml</code></td>
@@ -1231,7 +1272,9 @@ isn't billed per turn. Checked: with the key set,
 <code>apiKeySource</code> = <code>ANTHROPIC_API_KEY</code>; with it
 removed, <code>none</code>, and the turn succeeded.</li>
 <li>Decided 2026-12-18: no role hides the chat; it is an open / close
-panel in every layout.</li>
+panel in every layout and role (a Chat button in the header; open /
+closed is remembered). Picking something in Ask mode opens it. Built in
+W6.</li>
 <li>Decided 2026-12-18: sim-bench is the second project (R15); real use
 also on trip-notebook.</li>
 <li>Default action list: Draft spec, Code review, Push branch (needs

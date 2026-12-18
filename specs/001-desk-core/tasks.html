@@ -435,16 +435,18 @@ R13</label></li>
 <h3 id="w6--layouts-and-roles-1-day">W6 — Layouts and roles (~1
 day)</h3>
 <ul class="task-list">
-<li><label><input type="checkbox" />T6.1 Pane visibility and widths,
-default role, pinned items through <code>PUT /api/prefs</code> —
-R14</label></li>
-<li><label><input type="checkbox" />T6.2 Role switch opens briefs at the
-<code>roles</code> anchors from <code>desk.yaml</code> —
-R14</label></li>
-<li><label><input type="checkbox" />T6.3 Tests
-<code>tests/test_prefs.py</code>; Playwright
-<code>tests/e2e/test_desk_e2e.py</code> (screenshots stay on disk,
-outside git) — R6 R14</label></li>
+<li><label><input type="checkbox" checked="" />T6.1 Pane visibility and
+widths, default role, pinned items through <code>PUT /api/prefs</code> —
+R14 (2026-12-18; navigator show / hide; the chat is an open / close
+panel in every role, owner 2026-12-18)</label></li>
+<li><label><input type="checkbox" checked="" />T6.2 Role switch opens
+briefs at the <code>roles</code> anchors from <code>desk.yaml</code> —
+R14 (2026-12-18; <code>product_desk/layout.py</code> sets the anchor in
+the served brief)</label></li>
+<li><label><input type="checkbox" checked="" />T6.3 Tests
+<code>tests/test_prefs.py</code>, <code>tests/test_layout.py</code>;
+Playwright <code>tests/e2e/test_layout_e2e.py</code> (screenshots stay
+on disk, outside git) — R6 R14 (2026-12-18)</label></li>
 </ul>
 <h3 id="w7--second-project-and-close-out-1-day">W7 — Second project and
 close-out (~1 day)</h3>

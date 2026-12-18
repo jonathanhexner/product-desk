@@ -1,0 +1,19 @@
+/* product-desk layouts and roles (W6, R14): header controls, hidden panes, pane widths, splitters. */
+.layoutbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.paneToggle[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.paneToggle.waiting{color:var(--warn);background:var(--warn-bg);border-color:var(--warn)}
+.waitbadge:not(:empty){margin-left:6px;font-size:12px;font-weight:600}
+#pinbtn{min-height:28px;padding:0 10px}
+#pinbtn[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+body.no-nav nav,body.no-nav .split[data-pane=nav]{display:none!important}
+body.no-chat #chat,body.no-chat .split[data-pane=chat]{display:none!important}
+.split{display:none}
+@media (min-width:701px){
+  .split{display:block;flex:0 0 6px;cursor:col-resize;background:transparent;touch-action:none}
+  .split:hover,.split:focus-visible{background:var(--line);outline:none}
+  body.nav-sized nav{flex:0 0 var(--nav-w);max-width:none}
+  body.chat-sized #chat{flex:0 0 var(--chat-w);max-width:none}
+  body.dragging{cursor:col-resize;user-select:none}
+  body.dragging #frame{pointer-events:none}
+}
+@media (max-width:700px){.paneToggle{min-height:44px}}

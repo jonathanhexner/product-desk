@@ -26,7 +26,8 @@ from product_desk.channels.base import ApprovalRequest, ChannelReply, MessageCha
 from product_desk.config import CONFIG_RELPATH, DeskConfigError
 from product_desk.documents import Document, DocumentError, DocumentService, RenderNeedsOk, render_key
 from product_desk.navigator import NavigatorIndex, NavResult
-from product_desk.prefs import PrefsError
+from product_desk.layout import inject_role_anchor, is_brief, role_anchor
+from product_desk.prefs import PrefsError, PrefsUpdate, page_prefs
 from product_desk.projects import Project, ProjectError, ProjectRegistry
 from product_desk.sessions_api import indexed, sessions_router
 from product_desk.transcripts import TranscriptStore
@@ -335,6 +336,34 @@ def create_app(registry: ProjectRegistry, launch_token: str, watch_interval: flo
             logger.info("render command allowed for %s", p.root)
         return {"ok": True, "command": p.config.render}
 
+    # --- Layouts and roles (W6, R14) ---------------------------------------------------------
+    @app.get("/api/prefs")
+    def get_prefs() -> Dict[str, Any]:
+        return page_prefs(registry.prefs)
+
+    @app.put("/api/prefs")
+    def put_prefs(body: PrefsUpdate) -> Dict[str, Any]:
+        """Layout, role and pinned items only; other prefs can't be changed from the page."""
+        for pid in (body.pinned or {}):
+            try:
+                registry.get(pid)
+            except ProjectError as exc:
+                raise plain(exc, 404)
+        body.apply(registry.prefs)
+        registry.prefs.save()
+        return page_prefs(registry.prefs)
+
+    @app.get("/api/projects/{pid}/roles")
+    def project_roles(pid: str) -> Dict[str, Any]:
+        """The project's `roles` from desk.yaml (role -> anchor in brief.html)."""
+        try:
+            p = registry.reload(pid)
+        except ProjectError as exc:
+            raise plain(exc, 404)
+        except DeskConfigError as exc:
+            raise plain(exc, 422)
+        return {"roles": dict(p.config.roles)}
+
     @app.get("/doc/{pid}/{path:path}")
     def raw_document(pid: str, path: str) -> Response:
         try:
@@ -348,7 +377,11 @@ def create_app(registry: ProjectRegistry, launch_token: str, watch_interval: flo
         if file.suffix.lower() in (".html", ".htm"):
             # The Ask picker is added on the way out (spec-003 R4); surrogateescape keeps every byte as it was.
             html = file.read_bytes().decode("utf-8", errors="surrogateescape")
-            body = inject_bridge(html, bridge_script()).encode("utf-8", errors="surrogateescape")
+            html = inject_bridge(html, bridge_script())
+            anchor = role_anchor(p.config.roles, registry.prefs.role) if is_brief(path) else None
+            if anchor:                                 # W6: briefs open at the owner's role (R14)
+                html = inject_role_anchor(html, anchor)
+            body = html.encode("utf-8", errors="surrogateescape")
             return Response(body, headers=headers, media_type="text/html")
         media = "text/plain; charset=utf-8" if file.suffix.lower() == ".md" else None
         return FileResponse(file, headers=headers, media_type=media)

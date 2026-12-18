@@ -59,9 +59,9 @@ Rough size (estimate, not measured): thin version W1-W3 about 4 days; W4-W7 abou
 - [x] T5.2 Tests `tests/test_actions.py` (7) and `tests/e2e/test_actions_e2e.py` (1, browser) — R13
 
 ### W6 — Layouts and roles (~1 day)
-- [ ] T6.1 Pane visibility and widths, default role, pinned items through `PUT /api/prefs` — R14
-- [ ] T6.2 Role switch opens briefs at the `roles` anchors from `desk.yaml` — R14
-- [ ] T6.3 Tests `tests/test_prefs.py`; Playwright `tests/e2e/test_desk_e2e.py` (screenshots stay on disk, outside git) — R6 R14
+- [x] T6.1 Pane visibility and widths, default role, pinned items through `PUT /api/prefs` — R14 (2026-12-18; navigator show / hide; the chat is an open / close panel in every role, owner 2026-12-18)
+- [x] T6.2 Role switch opens briefs at the `roles` anchors from `desk.yaml` — R14 (2026-12-18; `product_desk/layout.py` sets the anchor in the served brief)
+- [x] T6.3 Tests `tests/test_prefs.py`, `tests/test_layout.py`; Playwright `tests/e2e/test_layout_e2e.py` (screenshots stay on disk, outside git) — R6 R14 (2026-12-18)
 
 ### W7 — Second project and close-out (~1 day)
 - [ ] T7.1 `examples/sim-bench.desk.yaml`; a `desk.yaml` for the second project (to be named) — R15

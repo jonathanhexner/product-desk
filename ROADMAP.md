@@ -83,9 +83,9 @@ flowchart LR
 
 | # | Feature | State | Size |
 |---|---|---|---|
-| 2.1 | Session list per project; continue an old session after a restart | ⬜ To do (W4) | ~½ day |
+| 2.1 | Session list per project; continue an old session after a restart | 🟦 Built (W4, 2026-12-18): picker above the chat, resume via the SDK; real check: agent recalled a code word after close + resume | ~½ day |
 | 2.2 | One-click action buttons from `desk.yaml` | ✅ Built (W5, 2026-12-18): buttons, `{input}`, asks before `needs_approval`; git-always-asks guard from 1.8 | ~½ day |
-| 2.3 | Layouts and roles: show / hide panes, pick a role, briefs open at that role's tab | ⬜ To do (W6) | ~1 day |
+| 2.3 | Layouts and roles: show / hide panes, pick a role, briefs open at that role's tab; the chat is an open / close panel in every role | 🟩 Built 2026-12-18 (W6), waiting on owner's try | ~1 day |
 | 2.4 | A second project works with only its `desk.yaml` | 🟥 Waiting on owner: which project? (W7) | ~½ day |
 | 2.5 | `/code-review` of spec-001 → REVIEW.md, close-out | ⬜ To do (W7) | ~½ day |
 
@@ -136,7 +136,7 @@ flowchart TB
 
 | Spec | Title | Stage | Status | Links |
 |---|---|---|---|---|
-| [001](specs/001-desk-core/spec.html) | Desk core: navigator, documents, chat with the agent, approvals; later sessions, actions, layouts, roles | 1, then 2 | In Progress: Stage 1 built (120 tests green, 9 in a browser, re-run 2026-12-04); Stage 2 not started | [brief](specs/001-desk-core/brief.html) · [tasks](specs/001-desk-core/tasks.html) · [updates](specs/001-desk-core/updates.html) |
+| [001](specs/001-desk-core/spec.html) | Desk core: navigator, documents, chat with the agent, approvals; later sessions, actions, layouts, roles | 1, then 2 | In Progress: Stage 1 built; Stage 2 W4-W6 built and merged 2026-12-18 (sessions, actions, layouts/roles/chat toggle); W7 (sim-bench + code review) next | [brief](specs/001-desk-core/brief.html) · [tasks](specs/001-desk-core/tasks.html) · [updates](specs/001-desk-core/updates.html) |
 | [002](specs/002-personas-feedback-review/spec.html) | Personas, feedback and code review on the desk | 2 | Draft, awaiting owner approval | [brief](specs/002-personas-feedback-review/brief.html) · [tasks](specs/002-personas-feedback-review/tasks.html) · [updates](specs/002-personas-feedback-review/updates.html) |
 | [003](specs/003-ask-from-page/spec.html) | Ask and edit from the page: Ask mode in the document pane; click any element, ask the agent or ask for an edit (Approve / Deny, live refresh) | 1 add-on | Code Review: approved and built 2026-12-04; 137 tests pass; real agent checks done; [REVIEW](specs/003-ask-from-page/REVIEW.md) 0 High; waiting for your own try | [brief](specs/003-ask-from-page/brief.html) · [tasks](specs/003-ask-from-page/tasks.html) · [updates](specs/003-ask-from-page/updates.html) |
 

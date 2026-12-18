@@ -24,6 +24,22 @@ Choices made in W4, not in the spec text:
 - The index lists only sessions started on the desk, not every terminal session in the project folder (the SDK's `list_sessions` would show those too).
 - Resuming a session keeps its id (checked for real: the SDK returned the same id after `resume`).
 
+## 2026-12-18 — W6 built: layouts and roles (feature 2.3)
+
+Owner greenlit Stage 2 (2026-12-18) and decided **no role hides the chat**: it is an open / close panel in every layout and role, its state remembered. The spec text, brief and roadmap now say so.
+
+Built (on branch `stage2/w6-layouts`):
+- `product_desk/prefs.py`: `Prefs.role`, `Prefs.pinned` (project id -> paths); `PrefsUpdate`, the only thing the page may change (layout, role, pinned; `permission_mode`, channel and the rest are refused with 422); `page_prefs` (never sends the channel token).
+- `product_desk/layout.py`: a `brief.html` is served with its role's anchor set (`location.hash`) before its own scripts run, unless the link already names one. Works from the navigator, a pinned item or a link inside another document. Anchors from `desk.yaml` that aren't plain names are ignored.
+- `product_desk/app.py`: `GET` / `PUT /api/prefs`, `GET /api/projects/{pid}/roles`; the role anchor in `raw_document`.
+- `product_desk/static/layout.js` + `layout.css` (new): Role picker, Navigator and Chat buttons in the header; splitters for the navigator and chat widths (drag, arrow keys, double-click resets; desktop only); Pin / Unpin on the document bar and a Pinned section on top of the navigator. With the chat closed, waiting approvals show as "N waiting" on its button; picking a target in Ask mode opens it.
+- `desk.js` / `index.html`: four one-line hooks and two tags only (other packages edit these files in parallel).
+
+Choices made here, not in the spec text:
+- The document pane can't be hidden (it is the desk's centre); the navigator and chat can.
+- The anchor is applied server-side, so changing role re-opens the open document instead of a fragment jump (the brief reads its hash only at load).
+- `desk.css` was not created; W6 styles live in `layout.css`.
+
 ### How it was verified
 
 | Claim | Evidence |
@@ -48,6 +64,18 @@ Not done: the button list doesn't refresh live when desk.yaml changes. It refres
 | R12 real | real (2026-12-18, installed CLI): turn 1 "remember PELICAN-42", session closed, new `AgentSession` resumed from the index; turn 2 answered "PELICAN-42"; same session id; ~$0.52 |
 | Full suite | `pytest -q` → 193 passed (10 in Chromium) |
 | Not done | the owner's own try in the running desk |
+
+| R14 prefs: layout, role, pinned saved and merged | `tests/test_prefs.py::test_prefs_roundtrip_layout_role_pinned`, `::test_update_keeps_what_it_leaves_out`, `::test_old_prefs_file_without_role_still_loads` |
+| The page can't change other prefs (e.g. `bypassPermissions`) | `tests/test_prefs.py::test_update_refuses_other_keys_and_bad_values`; `tests/test_layout.py::test_put_prefs_cannot_change_other_prefs`, `::test_put_prefs_refused_from_foreign_origin` |
+| R14 roles: anchor only in briefs, Ask picker kept | `tests/test_layout.py::test_brief_served_with_role_anchor_only_for_briefs`, `::test_role_anchor`, `::test_inject_runs_before_the_page_scripts`, `::test_roles_route_reads_desk_yaml` |
+| R14 in a browser: role opens the brief's tab, switch re-opens, remembered | `tests/e2e/test_layout_e2e.py::test_role_opens_brief_layer` |
+| Chat open / close in every role, remembered, waiting approvals counted | `tests/e2e/test_layout_e2e.py::test_chat_panel_opens_and_closes_and_is_remembered` |
+| Navigator hide, chat width by drag, kept after reload | `tests/e2e/test_layout_e2e.py::test_hide_navigator_and_resize_chat` |
+| Pinned documents | `tests/e2e/test_layout_e2e.py::test_pin_button_adds_and_removes` |
+| Phone width still has no side scroll | `tests/e2e/test_layout_e2e.py::test_phone_width_layout_controls_fit`; `tests/e2e/test_desk_e2e.py::test_phone_width_has_no_side_scroll` |
+| Screenshots looked at | `DESK_E2E_SHOTS` run: role "arch" shows the Architecture layer; chat closed shows "Chat 1 waiting" with the document full width |
+| Full suite | `.venv/Scripts/python -m pytest -q` -> 203 passed (23 in Chromium) |
+| Not done | real: the owner's own try on sim-bench / trip-notebook briefs |
 
 ## 2026-11-28 — W3 committed; the page checked in a real browser
 
