@@ -48,3 +48,16 @@ def test_missing_config_uses_defaults(tmp_path):
         ("md_headings", "README.md"),
         ("runs", ".desk/runs/*/run.yaml"),
     ]
+
+
+def test_bad_persona_is_named(tmp_path):
+    """spec-002 R2: a persona mapping that isn't a plain agent name, or has an unknown key, names the key."""
+    write_config(tmp_path, "personas:\n  architect: {agent: ../../etc/passwd}\n")
+    with pytest.raises(DeskConfigError, match=r"'personas\.architect\.agent'"):
+        DeskConfig.load(tmp_path)
+    write_config(tmp_path, "personas:\n  architect: {agent: architect, tab: arch}\n")
+    with pytest.raises(DeskConfigError, match=r"'personas\.architect\.tab'"):
+        DeskConfig.load(tmp_path)
+    write_config(tmp_path, "personas:\n  security: {agent: sec-reviewer, anchor: sec}\n")
+    assert {k: v.agent for k, v in DeskConfig.load(tmp_path).personas.items()} == {"security": "sec-reviewer"}
+    assert list(DeskConfig.load(tmp_path / "nowhere").personas) == ["ceo", "eng-lead", "architect", "app-designer", "product-designer"]

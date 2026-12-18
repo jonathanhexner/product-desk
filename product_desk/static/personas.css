@@ -1,0 +1,31 @@
+/* Ask a persona (spec-002 R3, R4): picker in the composer, answer cards in the chat; colours from index.html's tokens. */
+#personabar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#personabar[hidden]{display:none}
+#personabar select{flex:1;min-width:0}
+.prun{border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px;background:var(--surface)}
+.prun .phead{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap;font-size:13px}
+.prun .phead .about{flex:1;min-width:0;overflow-wrap:anywhere;color:var(--muted)}
+.prun .phead button{min-height:26px;padding:0 8px;font-size:12px}
+.prun .pq{font-size:13px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+/* side by side: one column per persona, scrolling sideways when the chat pane is narrow */
+.prun .pgrid{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,1fr);gap:6px;overflow-x:auto;align-items:start;scroll-snap-type:x proximity;padding-bottom:4px}
+.prun .pgrid .pcard{scroll-snap-align:start}
+.pcard{border:1px solid var(--line);border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:4px;font-size:13px;min-width:0;overflow-wrap:anywhere}
+.pcard .ptop{display:flex;justify-content:space-between;gap:6px;align-items:baseline}
+.pcard .pstate{color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.pcard .verdict{font-size:12px;font-weight:600;border-radius:10px;padding:0 8px;border:1px solid currentColor;white-space:nowrap}
+.pcard .verdict.like{color:#2f7a3d}
+.pcard .verdict.concerns{color:var(--warn);background:var(--warn-bg)}
+.pcard .verdict.block{color:var(--bad)}
+.pcard .verdict.unclear,.pcard .verdict.stopped,.pcard .verdict.no-answer{color:var(--muted)}
+.pcard h4{margin:4px 0 0;font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:var(--muted)}
+.pcard ul{list-style:disc;padding-left:18px;display:block}
+.pcard li{display:list-item;padding:0}
+.pcard li:hover{background:none}
+.pcard .fix{color:var(--muted)}
+.pcard .pnote{color:var(--warn);font-size:12px}
+.pcard .pcost{color:var(--muted);font-size:12px}
+.pcard details pre{white-space:pre-wrap;margin:4px 0 0;max-height:240px;overflow:auto;background:var(--bg);padding:6px;border-radius:6px}
+.prun .pfoot{font-size:12px;color:var(--muted)}
+@media (prefers-color-scheme:dark){.pcard .verdict.like{color:#8fd19e}}
+@media (max-width:700px){#personabar button,#personabar select,.prun .phead button{min-height:44px}}

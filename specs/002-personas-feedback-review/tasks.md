@@ -10,10 +10,10 @@ Rough size (estimate, not measured): about 3-4 days.
 - **D3:** the review parser reads sim-bench's REVIEW.md tables (`# | Finding | Evidence | Status`); test fixtures copy a real one.
 
 ## W1 — Personas (~1 day)
-- [ ] T1.1 Five default persona files in `product_desk/personas/` (start from this repo's `.claude/agents/*.md`) — R1
-- [ ] T1.2 `PersonaRegistry` (project override first) and `personas:` in `DeskConfig` — R2
-- [ ] T1.3 `PersonaService.ask` / `ask_all` with cost cap; Ask menu in the page — R3 R4
-- [ ] T1.4 Tests `tests/test_personas.py`, persona cases in `tests/test_config.py` — R1-R4
+- [x] T1.1 Five default persona files in `product_desk/personas/` (start from this repo's `.claude/agents/*.md`) — R1
+- [x] T1.2 `PersonaRegistry` (project override first) and `personas:` in `DeskConfig` — R2
+- [x] T1.3 `PersonaService.ask` / `ask_all` with cost cap; Ask menu in the page — R3 R4
+- [x] T1.4 Tests `tests/test_personas.py`, persona cases in `tests/test_config.py` — R1-R4
 
 ## W2 — Feedback (~1 day)
 - [ ] T2.1 `FeedbackStore` in `product_desk/feedback.py` — R6

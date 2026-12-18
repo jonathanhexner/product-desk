@@ -2,6 +2,11 @@
 
 Every change, newest first: date, tag ([FEATURE]/[BUGFIX]/[REFACTOR]/[DOCS]/[TEST]/[CONFIG]/[PERF]), files, change, reason.
 
+### 2026-12-18 [FEATURE] Ask a persona (spec-002 W1, roadmap 3.1)
+**Files**: new `product_desk/personas.py`, `product_desk/personas_api.py`, `product_desk/personas/*.md` (5), `product_desk/static/personas.js`, `product_desk/static/personas.css`, `tests/test_personas.py`, `tests/e2e/test_personas_e2e.py`; changed `product_desk/permissions.py` (`ReadOnlyGuard`), `product_desk/config.py` (`personas:`), `product_desk/app.py` (+3 lines), `product_desk/static/desk.js` (+1 line, `window.DeskAsk`), `product_desk/static/index.html` (+2 lines), `pyproject.toml` (package data), `tests/test_config.py`, `specs/002-personas-feedback-review/{spec,tasks,updates}.md`.
+**Change**: persona picker + "Ask persona" under the chat box; asks one persona or all five about the picked section or the open document; each persona turn is its own read-only Claude Code process (`--agent`, only Read/Grep/Glob, guard on every tool); $1.00 cap per click; answers as cards (verdict, likes, concerns + fixes, questions). 240 tests pass; one real check (~$0.10).
+**Reason**: spec-002 approved by the owner 2026-12-18; trial settings: personas read-only, Ask all capped at $1.00.
+
 ### 2026-12-18 [FEATURE] W5 one-click actions (spec-001 R13, roadmap 2.2)
 **Files**: `product_desk/actions.py` (new), `product_desk/static/actions.js` (new), `product_desk/static/actions.css` (new), `product_desk/config.py`, `product_desk/app.py` (+2 lines), `product_desk/static/index.html` (+3 lines), `tests/test_actions.py` (new), `tests/e2e/test_actions_e2e.py` (new), `specs/001-desk-core/{spec,tasks,updates}.md`, `ROADMAP.md`.
 **Change**: action buttons from desk.yaml `actions:` above the chat box; `{input}` asks for text, `needs_approval` asks on the page (and the server refuses unconfirmed); `GET /api/actions`, `POST /api/actions/{id}`; default list Draft spec / Code review / Push branch when desk.yaml has none. 190 tests pass.
