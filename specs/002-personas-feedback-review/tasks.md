@@ -22,10 +22,10 @@ Rough size (estimate, not measured): about 3-4 days.
 - [x] T2.4 Tests `tests/test_feedback.py`, feedback case in `tests/test_readers.py`; Playwright `tests/e2e/test_feedback_e2e.py` — R5-R8 (2026-12-18; the `test_readers.py` case comes with the reader)
 
 ## W3 — Code review (~1 day)
-- [ ] T3.1 Check `docs/CODE_REVIEW_CHECKLIST.md` and `.claude/commands/code-review.md` against sim-bench's — R14
-- [ ] T3.2 `ReviewService`: run, parse findings, decide, Implemented gate — R9-R12
-- [ ] T3.3 `PrdChecker` for the eight sections — R13
-- [ ] T3.4 Tests `tests/test_review.py`, `tests/test_prd_check.py`, `tests/test_repo_docs.py` — R9-R14
+- [x] T3.1 Check `docs/CODE_REVIEW_CHECKLIST.md` and `.claude/commands/code-review.md` against sim-bench's — R14 (2026-12-18: §1-§8 match, §9 + Part 4 are ours; command now asks for the findings table the desk reads)
+- [x] T3.2 `ReviewService`: run, parse findings, decide, Implemented gate — R9-R12 (2026-12-18: functions in `review.py`, routes in `review_api.py`, page in `static/review.js`; Ask persona on a finding waits for 3.1)
+- [x] T3.3 `PrdChecker` for the eight sections — R13 (2026-12-18: `prd_check.py`; `spec_glob` items carry `warning`, shown as a badge)
+- [x] T3.4 Tests `tests/test_review.py`, `tests/test_prd_check.py`, `tests/test_repo_docs.py`; Playwright `tests/e2e/test_review_e2e.py` — R9-R14
 
 ## W4 — Close-out (~½ day)
 - [ ] T4.1 `personas:` in `examples/sim-bench.desk.yaml`; real check on sim-bench — R15

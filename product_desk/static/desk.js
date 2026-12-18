@@ -48,6 +48,7 @@
             }
             li.appendChild(el('span', it.label));
             if (it.status) li.appendChild(el('span', it.status, 'st'));
+            if (it.warning){ var w = el('span', '⚠ format', 'prdwarn'); w.title = it.warning; w.setAttribute('aria-label', it.warning); li.appendChild(w); }   // spec-002 R13
             ul.appendChild(li);
           });
           box.appendChild(ul);
@@ -345,5 +346,6 @@
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); if (askTarget) askAbout('ask'); else submit(); }
   });
   stopBtn.addEventListener('click', function(){ if (send('stop', {})) setState('stopping'); });
+  window.DeskDoc = {open: function(path){ if (sel.value) openDoc(sel.value, path); }};   // for review.js (spec-002)
   loadProjects().catch(function(e){ msg.textContent = e.message; });
 })();

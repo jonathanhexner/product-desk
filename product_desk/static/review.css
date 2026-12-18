@@ -1,0 +1,19 @@
+/* Code review panel and PRD-format badge (spec-002 R9-R13); colours come from the page's tokens in index.html. */
+.prdwarn{font-size:12px;color:var(--bad);border:1px solid var(--bad);border-radius:10px;padding:0 6px;white-space:nowrap;align-self:flex-start}
+#review{border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);padding:6px 10px;font-size:13px;max-height:45vh;overflow:auto}
+#review summary{cursor:pointer;font-weight:600}
+#review .revblock{margin-left:8px;font-weight:400;font-size:12px;color:var(--bad);border:1px solid var(--bad);border-radius:10px;padding:0 6px}
+#review .revbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+#review .revbar button{min-height:30px}
+#review .revstatus{color:var(--muted)}
+#review .revtable{overflow-x:auto}
+#review table{border-collapse:collapse;width:100%}
+#review th,#review td{border-top:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+#review th{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+#review td.sev.high{color:var(--bad);font-weight:600}
+#review td.acts{white-space:nowrap}
+#review td.acts button{min-height:26px;padding:0 8px;font-size:12px}
+#review .waive .wv{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#review .waive input{flex:1;min-width:180px}
+#review .muted{color:var(--muted);font-size:12px}
+@media (max-width:700px){#review button,#review td.acts button{min-height:44px}}

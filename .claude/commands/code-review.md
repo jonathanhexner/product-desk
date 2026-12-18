@@ -7,7 +7,7 @@ Apply `docs/CODE_REVIEW_CHECKLIST.md` to the active spec.
 ## Procedure
 
 1. **Identify the active spec**:
-   - If the owner named one, use that.
+   - If the owner named one, use that (the desk's Code review button sends `/code-review specs/<NNN>-<name>`).
    - Otherwise: the spec in `ROADMAP.md`'s Specs table with status `In Progress` or `Code Review`; if several, ask.
    - Say which spec dir you are reviewing before starting.
 
@@ -25,7 +25,9 @@ Apply `docs/CODE_REVIEW_CHECKLIST.md` to the active spec.
 4. **Write `specs/<NNN>-<name>/REVIEW.md`**:
    - Header: status (`Passed` / `Blocked, N High findings`), date, base, checklist path, and who reviewed (self-review or independent).
    - Part 1: How it works (module inventory, dependency map, data flow).
-   - Part 2: Findings, grouped High / Medium / Low, each with evidence and ticket.
+   - Part 2: Findings under `### High`, `### Medium`, `### Low`, each a table `| # | Finding | Evidence | Status |`
+     with ids H1, M1, L1... ("None." when empty). The desk reads these tables and writes the owner's
+     Accept / Waive / Fix decisions into the Status column; keep existing statuses when re-reviewing.
    - Part 3: Verdict per area (accept / accept with follow-up / reject) and the follow-up ticket list.
 
 5. **Part 4: Persona views**. Ask each persona subagent in `.claude/agents/` that is relevant to the change

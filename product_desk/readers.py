@@ -10,6 +10,7 @@ from typing import Dict, List, Optional
 from pydantic import BaseModel
 
 from product_desk.config import NavSource
+from product_desk.prd_check import warning as prd_warning
 
 LINK = re.compile(r"\[([^\]]*)\]\(([^)]+)\)")
 HEADING = re.compile(r"^(#{2,3})\s+(.*\S)\s*$")
@@ -30,6 +31,7 @@ class NavItem(BaseModel):
     path: str = ""
     status: str = ""
     line: Optional[int] = None
+    warning: str = ""                                 # spec_glob: missing PRD sections (spec-002 R13)
 
 
 def safe_path(project_root: Path, relative: str) -> Path:
@@ -135,7 +137,7 @@ class MdHeadingsReader(Reader):
 
 
 class SpecGlobReader(Reader):
-    """One item per spec file matched by `glob`, with its title and Status line."""
+    """One item per spec file matched by `glob`, with its title, Status line and PRD-format warning."""
 
     name = "spec_glob"
 
@@ -151,6 +153,7 @@ class SpecGlobReader(Reader):
                 label=h1.group(1) if h1 else path.parent.name,
                 path=_rel(project_root, path),
                 status=status.group(1).strip() if status else "",
+                warning=prd_warning(text),
             ))
         return items
 

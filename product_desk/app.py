@@ -31,6 +31,7 @@ from product_desk.personas_api import personas_router
 from product_desk.layout import inject_role_anchor, is_brief, role_anchor
 from product_desk.prefs import PrefsError, PrefsUpdate, page_prefs
 from product_desk.projects import Project, ProjectError, ProjectRegistry
+from product_desk.review_api import review_router
 from product_desk.sessions_api import indexed, sessions_router
 from product_desk.transcripts import TranscriptStore
 from product_desk.watcher import Change, FileWatcher, patterns_for
@@ -466,5 +467,6 @@ def create_app(registry: ProjectRegistry, launch_token: str, watch_interval: flo
     app.include_router(actions_router(registry))     # one-click actions (W5, R13)
     app.include_router(personas_router(registry, lambda p: hub_for(p).emit, persona_client_factory))  # spec-002 3.1
     app.include_router(feedback_router(registry, lambda p: hub_for(p).watcher.mark_own))   # spec-002 R5-R8
+    app.include_router(review_router(registry, lambda p, path: hub_for(p).watcher.mark_own(path)))   # spec-002 R9-R12
     app.mount("/static", StaticFiles(directory=STATIC), name="static")
     return LocalOnly(app, launch_token)

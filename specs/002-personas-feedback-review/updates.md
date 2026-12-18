@@ -38,6 +38,24 @@ this document's entries with Remove; each button shows its count ("Like 1"). Edi
 - **Not done here:** buttons on review findings (3.3's table), sending a Question to a persona (3.1), the navigator's
   open-questions reader (R7).
 
+## 2026-12-18 — W3 built: code review on the desk (3.3) and the PRD format check (3.4)
+
+**Status:** built on branch `spec002/review`, not merged. Requirements R9-R14 have code and tests; R10's Part 4
+persona views are not read into the table yet, and "Ask persona" on a finding waits for 3.1 (personas).
+
+- **Review panel:** when the open document sits in a spec folder (one with a `spec.md`), a panel under the
+  document bar shows the REVIEW.md findings (id, severity, finding, evidence, status) with Accept / Waive / Fix,
+  plus Run code review, Open REVIEW.md and Mark Implemented. Run sends `/code-review specs/NNN-x` as a chat turn
+  and opens REVIEW.md when the turn ends. Fix sends a turn naming the finding; Waive asks for a reason. Each
+  decision is written into the finding's Status column (a column is added if the table has none).
+- **Gate:** Mark Implemented is refused (HTTP 409, button disabled with the reason) while a High finding is
+  neither fixed nor waived, or when there is no REVIEW.md. "Accepted" means agreed, not closed. Only the Status
+  value in spec.md changes.
+- **PRD check:** `spec_glob` items carry a `warning` naming missing sections; the navigator shows a "⚠ format" badge
+  with the list as its tooltip. This repo's three specs pass; the sample project's fixture specs are flagged.
+- **Standard:** checklist §1-§8 match sim-bench's (§9 security and Part 4 persona views are ours). The
+  `/code-review` command now asks for `| # | Finding | Evidence | Status |` tables under High / Medium / Low.
+
 ### How it was verified
 
 | Claim | Evidence |
@@ -65,6 +83,17 @@ this document's entries with Remove; each button shows its count ("Like 1"). Edi
 | Forged pick from another window ignored | Playwright `::test_forged_pick_from_page_ignored` |
 | Markdown documents get the buttons too | Playwright `::test_markdown_document_has_buttons` |
 | Full suite | 236 passed (was 222 on main) |
+| Findings parsed from a real REVIEW.md | `tests/test_review.py::test_parse_findings_table` (made-up fixture shaped like a real REVIEW.md): 11 findings, H1 H2 open; `::test_parse_bullet_findings_from_this_repo` (spec-003 REVIEW.md, bullets L1-L6) |
+| Waive needs a reason; decisions written back | `tests/test_review.py::test_waive_needs_reason`, `::test_decision_written_back` |
+| Open High blocks Implemented | `tests/test_review.py::test_high_blocks_implemented`, `::test_review_routes_decide_and_gate` (409 naming H1, spec.md unchanged; passes after the waiver) |
+| Run sends the project's `/code-review` | `tests/test_review.py::test_action_runs_project_command` (refused with a plain message when `.claude/commands/code-review.md` is missing) |
+| Fix on a busy agent changes nothing | `tests/test_review.py::test_fix_on_busy_agent_leaves_review_unchanged` |
+| Paths, unknown fields, foreign origin refused | `tests/test_review.py::test_review_refuses_bad_spec_paths_and_missing_review` |
+| Missing PRD section flagged in the navigator | `tests/test_prd_check.py::test_missing_architecture_flagged`, `::test_spec_glob_reader_carries_warning`, `::test_this_repos_specs_pass` |
+| Review standard present | `tests/test_repo_docs.py::test_review_standard_present`, `::test_command_asks_for_the_table_the_desk_reads` |
+| Works in a real browser | `tests/e2e/test_review_e2e.py::test_findings_decisions_and_gate` (Chromium, fake agent: badge, panel, Waive with reason, Fix turn, gate, Mark Implemented, Run then REVIEW.md opens); `::test_no_panel_outside_spec_folders` |
+| Nothing else broke | full suite: 243 passed (was 222), `PYTHONPATH=<worktree> .venv/Scripts/python -m pytest -q`, 2026-12-18 |
+| Real agent | not run (no paid run in this package); to do with 3.5 on sim-bench |
 
 ## 2026-11-28 — Open questions settled for a trial
 
