@@ -1,0 +1,17 @@
+/* Feedback list and note box under the document bar (spec-002 R5, R6). */
+#fbpanel{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--fg)}
+#fbpanel .fbcompose{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px dashed var(--accent);border-radius:8px;padding:6px 8px}
+#fbpanel .fbcompose[hidden]{display:none}
+#fbpanel #fbnote{flex:1 1 220px;min-width:0}
+#fbpanel summary{cursor:pointer;color:var(--muted)}
+#fbpanel ul{margin:4px 0 0;max-height:9em;overflow-y:auto}
+#fbpanel li{align-items:baseline;justify-content:flex-start}
+#fbpanel .fbbody{flex:1;min-width:0;overflow-wrap:anywhere}
+#fbpanel .fbdate{color:var(--muted)}
+#fbpanel .fbkind{font-size:12px;border-radius:10px;padding:0 8px;border:1px solid var(--line);white-space:nowrap}
+#fbpanel .fbkind.dislike{color:var(--bad)}
+#fbpanel .fbkind.question{color:var(--accent)}
+#fbpanel .fbremove{min-height:24px;padding:0 8px;font-size:12px}
+#fbpanel .fbnone{color:var(--muted)}
+#fbmsg:empty{display:none}
+@media (max-width:700px){#fbpanel .fbremove,#fbpanel .fbcompose button{min-height:44px}}

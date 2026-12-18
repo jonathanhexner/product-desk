@@ -24,6 +24,7 @@ from product_desk.channels import ChannelError, make_channel
 from product_desk.claude_cli import resolve as resolve_cli
 from product_desk.channels.base import ApprovalRequest, ChannelReply, MessageChannel, pump
 from product_desk.config import CONFIG_RELPATH, DeskConfigError
+from product_desk.feedback import feedback_router, feedback_script, revise_note
 from product_desk.documents import Document, DocumentError, DocumentService, RenderNeedsOk, render_key
 from product_desk.navigator import NavigatorIndex, NavResult
 from product_desk.layout import inject_role_anchor, is_brief, role_anchor
@@ -377,7 +378,7 @@ def create_app(registry: ProjectRegistry, launch_token: str, watch_interval: flo
         if file.suffix.lower() in (".html", ".htm"):
             # The Ask picker is added on the way out (spec-003 R4); surrogateescape keeps every byte as it was.
             html = file.read_bytes().decode("utf-8", errors="surrogateescape")
-            html = inject_bridge(html, bridge_script())
+            html = inject_bridge(html, bridge_script() + "\n" + feedback_script())   # + spec-002 feedback buttons
             anchor = role_anchor(p.config.roles, registry.prefs.role) if is_brief(path) else None
             if anchor:                                 # W6: briefs open at the owner's role (R14)
                 html = inject_role_anchor(html, anchor)
@@ -400,7 +401,7 @@ def create_app(registry: ProjectRegistry, launch_token: str, watch_interval: flo
         md = shown.with_suffix(".md")
         if shown.suffix.lower() in (".html", ".htm") and md.is_file():
             target.source = md.relative_to(docs.project_root).as_posix()
-        return build_prompt(target, mode, words)
+        return build_prompt(target, mode, words) + (revise_note(docs.project_root, shown) if mode == "edit" else "")
 
     async def handle(project: Project, msg: Dict[str, Any], ws: WebSocket) -> None:
         """One message from the page: prompt, ask (spec-003), approve / deny, stop, retry."""
@@ -461,5 +462,6 @@ def create_app(registry: ProjectRegistry, launch_token: str, watch_interval: flo
             hub.stop_if_idle()
 
     app.include_router(actions_router(registry))     # one-click actions (W5, R13)
+    app.include_router(feedback_router(registry, lambda p: hub_for(p).watcher.mark_own))   # spec-002 R5-R8
     app.mount("/static", StaticFiles(directory=STATIC), name="static")
     return LocalOnly(app, launch_token)

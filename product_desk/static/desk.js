@@ -7,7 +7,9 @@
   var MD_LIBS = '<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"><\/script>' +
     '<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"><\/script>';
   var askOn = false, askTarget = null, docFrame = null;
-  var bridge = fetch('/static/ask_bridge.js').then(function(r){ return r.ok ? r.text() : ''; }).catch(function(){ return ''; });
+  var bridge = Promise.all(['ask_bridge.js', 'feedback_bridge.js'].map(function(f){    // Ask picker + feedback buttons (spec-002)
+    return fetch('/static/' + f).then(function(r){ return r.ok ? r.text() : ''; }).catch(function(){ return ''; });
+  })).then(function(s){ return s.join('\n'); });
   function el(tag, text, cls){ var e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; }
   async function json(url, opts){
     var r = await fetch(url, opts);
@@ -154,6 +156,7 @@
     } else {
       docPane.appendChild(el('pre', body.text, 'text'));
     }
+    document.dispatchEvent(new CustomEvent('desk:doc', {detail: {pid: pid, path: path, shown: body.shown, kind: body.kind}}));   // feedback.js
   }
   function askRender(pid, path, body){
     var box = el('div', '', 'ask');

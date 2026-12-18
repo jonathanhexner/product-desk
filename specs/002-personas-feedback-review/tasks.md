@@ -16,10 +16,10 @@ Rough size (estimate, not measured): about 3-4 days.
 - [ ] T1.4 Tests `tests/test_personas.py`, persona cases in `tests/test_config.py` — R1-R4
 
 ## W2 — Feedback (~1 day)
-- [ ] T2.1 `FeedbackStore` in `product_desk/feedback.py` — R6
-- [ ] T2.2 Like / Dislike / Question buttons on sections, mock regions, findings — R5
-- [ ] T2.3 Question → persona answer appended; `feedback` reader for the navigator; revise prompt names feedback.md — R7 R8
-- [ ] T2.4 Tests `tests/test_feedback.py`, feedback case in `tests/test_readers.py`; Playwright `tests/e2e/test_feedback_e2e.py` — R5-R8
+- [x] T2.1 `FeedbackStore` in `product_desk/feedback.py` — R6 (2026-12-18; plus Remove for the owner)
+- [~] T2.2 Like / Dislike / Question buttons on sections, mock regions, findings — R5 (2026-12-18: `##`/`###` sections and `[data-feedback]` regions done; review findings wait for 3.3's findings table)
+- [~] T2.3 Question → persona answer appended; `feedback` reader for the navigator; revise prompt names feedback.md — R7 R8 (2026-12-18: revise prompt done; `add_answer` / `open_questions` in the store; the persona button waits for 3.1, the navigator reader is open)
+- [x] T2.4 Tests `tests/test_feedback.py`, feedback case in `tests/test_readers.py`; Playwright `tests/e2e/test_feedback_e2e.py` — R5-R8 (2026-12-18; the `test_readers.py` case comes with the reader)
 
 ## W3 — Code review (~1 day)
 - [ ] T3.1 Check `docs/CODE_REVIEW_CHECKLIST.md` and `.claude/commands/code-review.md` against sim-bench's — R14
