@@ -116,7 +116,7 @@ views:
   title: PRDs and roadmap
   kind: prd
   file: ROADMAP.md
-  checked: 6a27378911573c16cb62dd1d3062b04a2f66679c
+  checked: 2ce53fc1cdec982cb102cac5f56773aa754836e3
 - id: system
   title: System
   kind: system
@@ -131,7 +131,7 @@ views:
   - status
   - views
   - page
-  checked: 3185c5e828108ffd74e9de52ea6f0695a871fc01
+  checked: 2ce53fc1cdec982cb102cac5f56773aa754836e3
 - id: sub-server
   title: Server, guard and page
   kind: subsystem
@@ -141,7 +141,7 @@ views:
   - config
   - page
   - actions
-  checked: c155d16df57df540738544c6130dcb6a42799fa8
+  checked: 2ce53fc1cdec982cb102cac5f56773aa754836e3
 - id: sub-documents
   title: Documents, navigator and views
   kind: subsystem
@@ -150,7 +150,7 @@ views:
   - documents
   - navigator
   - views
-  checked: 3185c5e828108ffd74e9de52ea6f0695a871fc01
+  checked: 2ce53fc1cdec982cb102cac5f56773aa754836e3
 - id: sub-chat
   title: Chat, approvals and phone channel
   kind: subsystem
@@ -159,7 +159,7 @@ views:
   - chat
   - channels
   - actions
-  checked: 8838e52ecdf411b791837a100d23a03c3b56bafc
+  checked: 2ce53fc1cdec982cb102cac5f56773aa754836e3
 - id: sub-phone
   title: Phone and feature pages
   kind: subsystem
@@ -168,7 +168,7 @@ views:
   - phone
   - status
   - voice
-  checked: 8838e52ecdf411b791837a100d23a03c3b56bafc
+  checked: 2ce53fc1cdec982cb102cac5f56773aa754836e3
 - id: sub-review
   title: Personas and review
   kind: subsystem
@@ -176,14 +176,14 @@ views:
   modules:
   - personas
   - review
-  checked: 6a27378911573c16cb62dd1d3062b04a2f66679c
+  checked: 2ce53fc1cdec982cb102cac5f56773aa754836e3
 - id: sub-pipeline
   title: Persona pipeline
   kind: pipeline
   file: arch/subsystems/pipeline.md
   modules:
   - pipeline
-  checked: 6a27378911573c16cb62dd1d3062b04a2f66679c
+  checked: 2ce53fc1cdec982cb102cac5f56773aa754836e3
 - id: flow-approval
   title: An approval, PC or phone
   kind: flow
@@ -191,7 +191,7 @@ views:
   modules:
   - chat
   - channels
-  checked: 8838e52ecdf411b791837a100d23a03c3b56bafc
+  checked: 2ce53fc1cdec982cb102cac5f56773aa754836e3
 - id: flow-answer
   title: A decision answered on the phone
   kind: flow
@@ -199,7 +199,7 @@ views:
   modules:
   - status
   - phone
-  checked: 6a27378911573c16cb62dd1d3062b04a2f66679c
+  checked: 2ce53fc1cdec982cb102cac5f56773aa754836e3
 - id: seq-phone
   title: A phone request through Tailscale
   kind: sequence
@@ -207,7 +207,7 @@ views:
   modules:
   - phone
   - server
-  checked: c155d16df57df540738544c6130dcb6a42799fa8
+  checked: 2ce53fc1cdec982cb102cac5f56773aa754836e3
 - id: states
   title: Feature, decision and view states
   kind: state
@@ -215,7 +215,7 @@ views:
   modules:
   - status
   - views
-  checked: 3185c5e828108ffd74e9de52ea6f0695a871fc01
+  checked: 2ce53fc1cdec982cb102cac5f56773aa754836e3
 - id: data
   title: Files the desk reads and writes
   kind: data
@@ -225,7 +225,7 @@ views:
   - status
   - views
   - chat
-  checked: 3185c5e828108ffd74e9de52ea6f0695a871fc01
+  checked: 2ce53fc1cdec982cb102cac5f56773aa754836e3
 - id: contracts
   title: Data contracts (generated)
   kind: contract
@@ -233,7 +233,7 @@ views:
   modules:
   - status
   - views
-  checked: 3185c5e828108ffd74e9de52ea6f0695a871fc01
+  checked: 2ce53fc1cdec982cb102cac5f56773aa754836e3
   generate:
     kind: json-schema
     models:
@@ -248,7 +248,7 @@ views:
   - status
   - views
   - phone
-  checked: 3185c5e828108ffd74e9de52ea6f0695a871fc01
+  checked: 2ce53fc1cdec982cb102cac5f56773aa754836e3
   generate:
     kind: py-classes
     paths:
@@ -273,7 +273,7 @@ views:
   - views
   - channels
   - pipeline
-  checked: 3185c5e828108ffd74e9de52ea6f0695a871fc01
+  checked: 2ce53fc1cdec982cb102cac5f56773aa754836e3
   generate:
     kind: py-deps
     paths:
@@ -289,7 +289,7 @@ views:
   - phone
   - server
   - channels
-  checked: 8838e52ecdf411b791837a100d23a03c3b56bafc
+  checked: 2ce53fc1cdec982cb102cac5f56773aa754836e3
 - id: mock-feature
   title: Feature page on the phone
   kind: mock
@@ -299,9 +299,9 @@ views:
   - phone
   features:
   - spec-005
-  checked: 6a27378911573c16cb62dd1d3062b04a2f66679c
+  checked: 2ce53fc1cdec982cb102cac5f56773aa754836e3
 - id: adr
   title: Decision log
   kind: adr
   file: arch/adr/README.md
-  checked: 6a27378911573c16cb62dd1d3062b04a2f66679c
+  checked: 2ce53fc1cdec982cb102cac5f56773aa754836e3
