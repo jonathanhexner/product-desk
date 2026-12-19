@@ -75,7 +75,7 @@
     c.appendChild(el('span', item.label, 'hm-title'));
     var st = String(item.status).replace(/[*_`]/g, '');
     c.appendChild(el('span', st.length > 70 ? st.slice(0, 68) + '…' : st, 'hm-st'));
-    if (item.warning){ var w = el('span', '⚠ format', 'prdwarn'); w.title = item.warning; c.appendChild(w); }
+    if (item.warning){ var w = el('span', /^stale/.test(item.warning) ? '⚠ stale' : /^unchecked/.test(item.warning) ? '○ unchecked' : '⚠ format', 'prdwarn'); w.title = item.warning; c.appendChild(w); }
     if (item.path) c.addEventListener('click', function(){ open(item.path); }); else c.disabled = true;
     return c;
   }
@@ -191,7 +191,8 @@
       }));
       var extra = await Promise.all([
         json('/api/sessions?project=' + encodeURIComponent(pid)).catch(function(){ return {sessions: []}; }),
-        json('/api/actions?project=' + encodeURIComponent(pid)).catch(function(){ return []; })
+        json('/api/actions?project=' + encodeURIComponent(pid)).catch(function(){ return []; }),
+        json('/api/status?project=' + encodeURIComponent(pid)).catch(function(){ return {features: []}; })   // spec-005
       ]);
       if (mine !== loading || shownFor !== pid) return;     // a document opened, or another project, meanwhile
       var me = projects.filter(function(p){ return p.id === pid; })[0];
@@ -206,6 +207,8 @@
         w.addEventListener('click', openChat); top.appendChild(w);
       }
       home.appendChild(top);
+      var flight = window.DeskFeature && DeskFeature.section(pid, extra[2].features, extra[2].lifecycle);
+      if (flight) home.appendChild(flight);
       if (!nav){ home.appendChild(el('p', 'The navigator for this project failed to load; see the left pane.', 'err')); }
       else {
         var parts = split(nav);

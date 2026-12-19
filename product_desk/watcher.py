@@ -105,9 +105,12 @@ class FileWatcher:
                 await on_changes(batch)
 
 
-def patterns_for(config_navigator: Iterable, render: bool) -> List[str]:
-    """What to watch for a project: desk.yaml, each navigator file or glob, and their .html when rendering."""
+def patterns_for(config_navigator: Iterable, render: bool, status_dir: str = "") -> List[str]:
+    """What to watch for a project: desk.yaml, each navigator file or glob, their .html when rendering,
+    and the feature status files (spec-005)."""
     out = [".desk/desk.yaml"]
+    if status_dir:
+        out.append(status_dir.rstrip("/") + "/*.json")
     for source in config_navigator:
         for pattern in (source.file, source.glob):
             if pattern:

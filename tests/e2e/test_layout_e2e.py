@@ -126,8 +126,10 @@ def test_hide_navigator_and_resize_chat(desk, page):
 def test_phone_width_layout_controls_fit(desk, page):
     page.set_viewport_size({"width": 390, "height": 844})
     open_desk(page, desk)
-    page.click("#chattoggle")
+    assert page.locator("#chattoggle").is_hidden()             # spec-005: tabs replace the pane toggles on a phone
     assert page.locator("#chat").is_hidden()
+    page.locator("#tabbar button", has_text="Chat").click()
+    assert page.locator("#chat").is_visible() and page.locator("#doc").is_hidden()
     assert page.locator(".split").first.is_hidden()            # no splitters on a phone
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
     shot(page, "w6-4-phone")

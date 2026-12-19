@@ -186,4 +186,28 @@ class RunsReader(Reader):
         return items
 
 
-READERS: Dict[str, Reader] = {r.name: r for r in (MdTableReader(), CheckboxReader(), MdHeadingsReader(), SpecGlobReader(), RunsReader())}
+class ViewsReader(Reader):
+    """Architecture views from `arch/views.yaml` (spec-005): one item per view; a stale or unchecked view
+    carries a warning. No views file means no items."""
+
+    name = "views"
+
+    def read(self, project_root: Path, source: NavSource) -> List[NavItem]:
+        from product_desk.views import INDEX, ViewsError, ViewsIndex, stale_views
+        rel = source.file or INDEX
+        safe_path(project_root, rel)
+        try:
+            index = ViewsIndex.load(project_root, rel)
+        except ViewsError as exc:
+            raise ReaderError(str(exc)) from exc
+        if index is None:
+            return []
+        try:
+            state = stale_views(project_root, index)
+        except Exception as exc:                          # no git: show the views without staleness
+            state = {v.id: "" for v in index.views}
+        return [NavItem(label=f"{v.title} · {v.kind}", path=v.file, warning=state.get(v.id, ""))
+                for v in index.views]
+
+
+READERS: Dict[str, Reader] = {r.name: r for r in (MdTableReader(), CheckboxReader(), MdHeadingsReader(), SpecGlobReader(), RunsReader(), ViewsReader())}

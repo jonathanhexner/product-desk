@@ -70,7 +70,7 @@ def shot(pg, name):
 
 def open_desk(pg, desk):
     pg.goto(desk["url"])
-    pg.wait_for_selector("nav li.doc")
+    pg.wait_for_selector("nav li.doc", state="attached")      # hidden behind the Browse tab on a phone
     pg.wait_for_function("document.getElementById('state').textContent === 'ready'")
 
 
@@ -178,11 +178,13 @@ def test_render_needs_ok_on_page(desk, page):
 def test_phone_width_has_no_side_scroll(desk, page):
     page.set_viewport_size({"width": 390, "height": 844})
     open_desk(page, desk)
-    page.locator("nav li.doc", has_text="Alpha feature").first.click()
-    page.frame_locator("#frame").get_by_text("Alpha feature").first.wait_for(timeout=10000)
-    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
-    nav_width = page.evaluate("document.querySelector('nav').getBoundingClientRect().width")
+    page.locator("#tabbar button", has_text="Browse").click()         # spec-005: one pane at a time
+    nav_width = page.evaluate("document.getElementById('nav').getBoundingClientRect().width")
     assert nav_width >= 380                                    # full width, not a 340 px column
+    page.locator("#nav li.doc", has_text="Alpha feature").first.click()
+    page.frame_locator("#frame").get_by_text("Alpha feature").first.wait_for(timeout=10000)
+    assert page.locator("#nav").is_hidden()                   # the document opens on the Home tab
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
     shot(page, "7-phone")
 
 

@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>AUTONOMOUS_DESK</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+  /* Stylesheet for generated HTML views of Markdown docs (scripts/md2html.py).
+     Palette matches the Albumify HTML docs (specs/106 plan/architecture). */
+  :root{
+    --ground:#F5F0E7; --surface:#FFFFFF; --surface-2:#FBF6EC; --line:#E4DACB;
+    --ink:#1B1714; --ink-dim:#4A4239; --muted:#766B5C; --accent:#A96E12; --eng:#2A7288;
+    --good:#3E7A46; --warn:#B0791B; --crit:#B25B3C;
+    --sans:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+      --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+      --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+    --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+    --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  /* override pandoc's default template (max-width:36em, side padding) */
+  body{margin:0;max-width:none;background:var(--ground);color:var(--ink);font-family:var(--sans);line-height:1.6;
+    -webkit-font-smoothing:antialiased;padding:0 16px;font-size:16px;}
+  header#title-block-header{display:none;}
+  .md-wrap{max-width:960px;margin:0 auto;padding:40px 0 80px;}
+  .md-banner{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted);border:1px solid var(--line);background:var(--surface-2);border-radius:8px;
+    padding:8px 12px;margin-bottom:28px;}
+  .md-banner a{color:var(--accent);}
+  h1,h2,h3,h4{letter-spacing:-0.02em;font-weight:800;line-height:1.15;margin:1.6em 0 .5em;}
+  h1{font-size:clamp(28px,4.5vw,44px);margin-top:0;}
+  h2{font-size:clamp(20px,2.6vw,28px);padding-bottom:.25em;border-bottom:1px solid var(--line);}
+  h3{font-size:18px;}
+  h4{font-size:15px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--accent);}
+  p,li{color:var(--ink);}
+  a{color:var(--accent);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  code{font-family:var(--mono);font-size:.88em;background:var(--surface-2);border:1px solid var(--line);
+    border-radius:4px;padding:1px 5px;}
+  pre{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;
+    overflow-x:auto;font-size:13px;line-height:1.5;}
+  pre code{background:none;border:0;padding:0;}
+  blockquote{margin:1em 0;padding:8px 18px;border-left:3px solid var(--accent);background:var(--surface-2);
+    color:var(--ink-dim);border-radius:0 8px 8px 0;}
+  hr{border:0;border-top:1px solid var(--line);margin:2.2em 0;}
+  .table-wrap,table{max-width:100%;}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:1.2em 0;table-layout:auto;}
+  td,th{overflow-wrap:anywhere;}
+  td code{white-space:normal;overflow-wrap:anywhere;}
+  thead th{text-align:left;font-family:var(--mono);font-size:12px;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--muted);border-bottom:2px solid var(--line);padding:8px 10px;background:var(--surface-2);}
+  td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+  tbody tr:nth-child(even) td{background:var(--surface);}
+  input[type=checkbox]{accent-color:var(--accent);margin-right:6px;}
+  nav#TOC{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 20px;margin:0 0 32px;}
+  nav#TOC ul{margin:0;padding-left:18px;}
+  nav#TOC li{font-size:14px;margin:3px 0;}
+  img{max-width:100%;}
+  strong{color:var(--ink);}
+  /* PRD change marking (WORKFLOW.md, 2026-10-23). Hue = type of change only: NEW green, CHANGED amber,
+     EXISTING grey, REMOVED red. Progress never uses hue: "●" done, "○" planned, "◐" partly done. */
+  :root{--new-fg:#1F6B2E;--new-bg:#E3F3E5;--new-bd:#8CC497;--chg-fg:#7A4A00;--chg-bg:#FFF1D6;--chg-bd:#E2B866;
+    --same-fg:#5A5248;--same-bg:#F1EEE9;--same-bd:#CFC6B8;--del-fg:#8E2F1C;--del-bg:#FBE4DE;--del-bd:#E3A08F;--card:#FFFFFF}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;
+    --chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;--same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;
+    --del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}}
+  :root[data-theme="dark"]{--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;--chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;
+    --same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;--del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.04em;line-height:1.5;
+    padding:0 6px;border-radius:3px;border:1px solid;white-space:nowrap;vertical-align:1px}
+  .tag.new{color:var(--new-fg);background:var(--new-bg);border-color:var(--new-bd)}
+  .tag.chg{color:var(--chg-fg);background:var(--chg-bg);border-color:var(--chg-bd)}
+  .tag.same{color:var(--same-fg);background:var(--same-bg);border-color:var(--same-bd)}
+  .tag.del{color:var(--del-fg);background:var(--del-bg);border-color:var(--del-bd)}
+  mark{background:#FFE9A8;color:#1B1714;padding:1px 3px;border-radius:2px}
+  .legend{font-size:13px;color:var(--ink-dim);margin:.4em 0 1.2em}
+  td:first-child{white-space:nowrap}
+  /* diagrams sit on a paper card in both themes: mermaid fills are light-theme colours */
+  div.mermaid{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin:1.2em 0;overflow-x:auto;text-align:center}
+  /* wide tables and diagrams break out of the 960px prose column (up to 1240px), centred */
+  .md-wrap > table, div.mermaid{width:min(1240px,calc(100vw - 32px));max-width:none;position:relative;left:50%;transform:translateX(-50%);box-sizing:border-box}
+
+  </style>
+</head>
+<body>
+<div class="md-banner">Generated from <a href="AUTONOMOUS_DESK.md">AUTONOMOUS_DESK.md</a> by scripts/md2html.py &middot; do not edit this HTML by hand</div><div class="md-wrap">
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a
+href="#autonomous-desk-ask-once-then-build-seen-through-the-projects-views"
+id="toc-autonomous-desk-ask-once-then-build-seen-through-the-projects-views">Autonomous
+desk: ask once, then build, seen through the project's views</a>
+<ul>
+<li><a href="#1-the-goal-in-one-picture"
+id="toc-1-the-goal-in-one-picture">1. The goal in one picture</a></li>
+<li><a href="#2-the-views-the-core" id="toc-2-the-views-the-core">2. The
+views (the core)</a></li>
+<li><a href="#3-working-rules-apply-per-project-opt-in"
+id="toc-3-working-rules-apply-per-project-opt-in">3. Working rules
+(apply per project, opt-in)</a></li>
+<li><a href="#4-the-review-rounds" id="toc-4-the-review-rounds">4. The
+review rounds</a></li>
+<li><a href="#5-architecture-in-phases"
+id="toc-5-architecture-in-phases">5. Architecture, in phases</a></li>
+<li><a href="#6-specs-reordered-by-the-owners-answers"
+id="toc-6-specs-reordered-by-the-owners-answers">6. Specs (reordered by
+the owner's answers)</a></li>
+<li><a href="#7-what-the-owner-gives-once"
+id="toc-7-what-the-owner-gives-once">7. What the owner gives
+once</a></li>
+<li><a href="#8-risks-and-limits" id="toc-8-risks-and-limits">8. Risks
+and limits</a></li>
+<li><a href="#9-owner-answers-2026-12-1920"
+id="toc-9-owner-answers-2026-12-1920">9. Owner answers,
+2026-12-19/20</a></li>
+<li><a href="#10-not-in-this-plan" id="toc-10-not-in-this-plan">10. Not
+in this plan</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1
+id="autonomous-desk-ask-once-then-build-seen-through-the-projects-views">Autonomous
+desk: ask once, then build, seen through the project's views</h1>
+<p><strong>Drafted 2026-12-20 in the sim-bench session; revised the same
+day</strong> after six independent reviews (three app developers, three
+software architects) and the owner's 25 answers (rounds 2 and 3,
+recorded in section 9). This is the plan specs 005-008 are cut from.</p>
+<p>The essence of product-desk: <strong>a simple way to interact with
+your code project through a set of views</strong> (UI mocks, system and
+subsystem diagrams, flowcharts linked to modules, class diagrams,
+modules, data contracts, states, the PRDs themselves). Every feature
+updates the views it touches. The owner looks at them, asks about them
+and decides from the phone; the agents keep them true.</p>
+<h2 id="1-the-goal-in-one-picture">1. The goal in one picture</h2>
+<pre class="mermaid"><code>flowchart LR
+  O([Owner, from the phone]) --&gt;|answers decision cards, asks, looks at views| P
+  subgraph P[Project page]
+    FP[&quot;feature pages&lt;br/&gt;stage · next steps you / Claude · decisions&quot;]
+    V[&quot;views&lt;br/&gt;system · subsystems · flows · classes ·&lt;br/&gt;modules · contracts · mocks · PRDs&quot;]
+  end
+  subgraph L[Loop, per feature]
+    direction LR
+    PRD[1 PRD] --&gt; PR{{3 PRD reviewers}}
+    PR --&gt;|clean| B[2 Build]
+    B --&gt; BR{{3 code reviewers + views check}}
+    BR --&gt;|clean| S[3 Real scenarios]
+    S --&gt; SR{{UI, product, user}}
+    SR --&gt;|clean| M[4 CI green, merge by policy]
+    M --&gt; VU[5 Views stamped]
+    VU --&gt; PRD
+  end
+  L --&gt;|writes| FP &amp; V
+  P --&gt;|answers| L</code></pre>
+<h2 id="2-the-views-the-core">2. The views (the core)</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Decision (owner, 2026-12-20)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Where</td>
+<td>In each repo under <code>arch/</code>, indexed by
+<code>arch/views.yaml</code> (main modules with path globs; views with
+kind, file, modules covered, commit last checked). Formats: Markdown
+with mermaid, HTML/JS pages, JSON Schema.</td>
+</tr>
+<tr>
+<td>Which</td>
+<td>UI mocks per feature, system, subsystems, flowcharts linked to
+modules, class diagrams, main modules, data contracts, sequences, state
+machines, data model, deployment and environments, module dependency
+graph, decision log (ADR), test map, pipeline and data flow, experiment
+results, "changed by this feature" overlay, and the PRDs themselves. API
+surface only where a project has one.</td>
+</tr>
+<tr>
+<td>How made</td>
+<td>Generated from the code where possible (class diagrams, import
+graph, JSON Schema of contracts:
+<code>python -m product_desk.views generate</code>); Claude draws the
+rest (system, subsystems, flows).</td>
+</tr>
+<tr>
+<td>Stale</td>
+<td>A view is stale when a file of its modules changed since the commit
+it was checked at. A stale view blocks the build round and CI
+(<code>views check</code>). After the commit that updates a view:
+<code>views stamp</code>.</td>
+</tr>
+<tr>
+<td>UI mocks</td>
+<td>A mock in the PRD, replaced by real phone-width screenshots after
+the build.</td>
+</tr>
+<tr>
+<td>On the phone</td>
+<td>Look, and talk about them in the chat; voice from ChatGPT while
+driving (section 6).</td>
+</tr>
+<tr>
+<td>Existing projects</td>
+<td>One read-only first pass drafts every view from the code, marked
+with how sure it is; the owner fixes it.</td>
+</tr>
+</tbody>
+</table>
+<p>Built so far (spec-005 part 2): <code>views.py</code> (index, stale
+check, generate, stamp), the Views list in the navigator with stale /
+unchecked badges, product-desk's own <code>arch/</code> (19 views), CI
+running the check.</p>
+<h2 id="3-working-rules-apply-per-project-opt-in">3. Working rules
+(apply per project, opt-in)</h2>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>What it means in practice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Ask once</strong></td>
+<td>Before a run of work starts, every open decision is gathered into
+one decision sheet, answered in one sitting.</td>
+</tr>
+<tr>
+<td><strong>Assume, don't wait</strong></td>
+<td>A question that comes up mid-work gets the recommended option,
+logged as <strong>assumed</strong> in the decision log. The owner can
+overrule later; that becomes new work.</td>
+</tr>
+<tr>
+<td><strong>Stop only for the irreversible</strong></td>
+<td>Going public, spending over the daily cap, deleting real data, legal
+or privacy text, database migrations and production switches, or an end
+goal that is truly unclear.</td>
+</tr>
+<tr>
+<td><strong>Questions are pictures</strong></td>
+<td>A decision card is one diagram + 2-3 options, the recommended one
+first, one line each, plus "Other…" and a note.</td>
+</tr>
+<tr>
+<td><strong>Rework is capped</strong></td>
+<td>Two rounds of fix-after-review, then the open point becomes an
+assumed decision or a card.</td>
+</tr>
+<tr>
+<td><strong>Views stay true</strong></td>
+<td>A feature is not done while any view it touched is stale.</td>
+</tr>
+<tr>
+<td><strong>Merge by policy</strong></td>
+<td>Per project: auto-merge, owner approval, or <strong>the agent
+judges</strong> (default): it merges by itself only when all reviewers
+are clean and nothing risky changed (migration, settings or flags,
+deleting data, public text, security); otherwise a card.</td>
+</tr>
+<tr>
+<td><strong>One update a day</strong></td>
+<td>Shipped, assumed, waiting, next, time and estimated cost.</td>
+</tr>
+</tbody>
+</table>
+<p>Opt-in per project (owner, r20): product-desk and trip-notebook
+first; sim-bench keeps "never build without an explicit ask" until it
+opts in. These rules go into each project's <code>CLAUDE.md</code> when
+it opts in.</p>
+<h2 id="4-the-review-rounds">4. The review rounds</h2>
+<table>
+<thead>
+<tr>
+<th>Round</th>
+<th>Reviewer 1</th>
+<th>Reviewer 2</th>
+<th>Reviewer 3</th>
+<th>Goes back to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PRD</td>
+<td><strong>Clarity</strong>: anything an implementer would have to
+guess</td>
+<td><strong>Fit</strong>: roadmap, end goal, other features, views
+touched</td>
+<td><strong>Reuse and tests</strong>: existing code to generalise; a
+test per requirement</td>
+<td>PRD</td>
+</tr>
+<tr>
+<td>Build</td>
+<td><strong>Rules</strong>: the repo's CLAUDE.md and review checklist
+(its own lint tools)</td>
+<td><strong>Matches the PRD</strong>, nothing extra</td>
+<td><strong>Hygiene</strong>: hard-coded values, scattered settings,
+duplication, coverage; <strong>views check</strong></td>
+<td>Build or PRD</td>
+</tr>
+<tr>
+<td>Real use</td>
+<td><strong>UI</strong>: screens at phone width, mock vs screenshot</td>
+<td><strong>Product</strong>: serves the end goal</td>
+<td><strong>User</strong>: the project's own real-data scenarios, end to
+end</td>
+<td>Build or PRD</td>
+</tr>
+</tbody>
+</table>
+<p>Each reviewer is its own read-only agent and sees the work and the
+rules, not the other reviewers.</p>
+<h2 id="5-architecture-in-phases">5. Architecture, in phases</h2>
+<pre class="mermaid"><code>flowchart LR
+  subgraph Phone[&quot;Owner&#39;s phone&quot;]
+    APP[&quot;Desk page, phone layout&lt;br/&gt;project page · feature pages · views · chat&quot;]
+    CG[&quot;ChatGPT voice&quot;]
+  end
+  subgraph PC[&quot;Owner&#39;s PC (the runner)&quot;]
+    TS[&quot;tailscale serve (tailnet only)&lt;br/&gt;+ Funnel door /voice (phase 2)&quot;]
+    DESK[&quot;Desk 127.0.0.1&lt;br/&gt;guard: tailnet name + owner login&quot;]
+    LOOP[&quot;Loop: pipeline templates,&lt;br/&gt;worktrees, tests, git&quot;]
+    REPO[(&quot;Repos: code, arch/, .desk/status&quot;)]
+  end
+  SB[(&quot;Supabase cloud copy&lt;br/&gt;phase 3, listed projects only&quot;)]
+  APP == &quot;phase 1: Tailscale, built&quot; ==&gt; TS --&gt; DESK
+  CG -. &quot;phase 2: MCP over Funnel, sign-in&quot; .-&gt; TS
+  DESK --&gt; LOOP --&gt; REPO
+  DESK -. &quot;phase 3: mirror&quot; .-&gt; SB
+  APP -. &quot;phase 3: when the PC is off&quot; .-&gt; SB</code></pre>
+<table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>What</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>Phone through Tailscale</strong>: the desk stays bound to
+127.0.0.1; <code>tailscale serve</code> gives an HTTPS address only the
+owner's devices reach; the guard checks the tailnet name and the owner's
+Tailscale login; a stable token keeps the phone's link working. Phone
+layout (Home / Browse / Chat). Feature pages from
+<code>.desk/status/&lt;id&gt;.json</code>.</td>
+<td><strong>Built 2026-12-20</strong> (spec-005 part 1)</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Voice from ChatGPT</strong>: a small read-and-request MCP
+endpoint behind a Funnel door with its own sign-in: status, what's new,
+issues, where we are stuck, add a request, answer a card; never start
+runs or merges. Tested first: whether ChatGPT's voice mode can call
+connector tools. Fallback: voice in our own page.</td>
+<td>next (spec-006)</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Supabase cloud copy</strong>: status, cards and views
+mirrored for the projects the owner lists, readable when the PC is off;
+open sign-in (Google) with row-level security tested per table from day
+one.</td>
+<td>later (spec-008)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-specs-reordered-by-the-owners-answers">6. Specs (reordered by
+the owner's answers)</h2>
+<pre class="mermaid"><code>flowchart TB
+  S5[&quot;spec-005 Phone desk, feature pages, views&lt;br/&gt;(parts 1-2 built 2026-12-20)&quot;]
+  S6[&quot;spec-006 Voice from ChatGPT (Funnel + MCP)&quot;]
+  S7[&quot;spec-007 Autonomous loop: review templates,&lt;br/&gt;views check, merge policy, feature queue, long jobs&quot;]
+  S8[&quot;spec-008 Cloud copy on Supabase&quot;]
+  S5 --&gt; S6
+  S5 --&gt; S7
+  S7 --&gt; S8
+  S6 --&gt; S8</code></pre>
+<h3 id="spec-005-phone-desk-feature-pages-views">spec-005 Phone desk,
+feature pages, views</h3>
+<ul>
+<li><strong>Built:</strong> Tailscale access and guard; phone layout;
+feature pages with decision cards (answers in
+<code>&lt;id&gt;.answers.json</code>, Claude writes only
+<code>&lt;id&gt;.json</code>); desk.yaml <code>status_dir</code> and
+<code>lifecycle</code>; views index, generate, check, stamp; Views in
+the navigator; CI (Windows) with the views check; the agent is told
+these conventions in every desk chat.</li>
+<li><strong>Left:</strong> start the desk at Windows sign-in (needs the
+owner's OK); the first pass of views for trip-notebook and sim-bench; a
+project-level overview page (all features, views changed this week);
+real screenshots replacing mocks after a build; the "changed by this
+feature" overlay.</li>
+</ul>
+<h3 id="spec-006-voice-from-chatgpt">spec-006 Voice from ChatGPT</h3>
+<ul>
+<li>MCP server inside the desk at <code>/voice/mcp</code>, Funnel on
+that path only, OAuth or a long secret; tools: <code>whats_new</code>,
+<code>project_status</code>, <code>open_decisions</code>,
+<code>answer_decision</code>, <code>add_request</code>, <code>ask</code>
+(read-only agent turn).</li>
+<li>Test first; if voice mode can't call tools, voice input in our own
+page.</li>
+</ul>
+<h3 id="spec-007-autonomous-loop">spec-007 Autonomous loop</h3>
+<ul>
+<li>Pipeline templates <code>prd</code> and <code>build</code> (reuse
+<code>full</code>'s worktree, test command and budget), the reviewer
+skills of section 4, the views check in the build round, merge policy
+per project, the feature queue from tagged ROADMAP.md rows, long jobs
+parked while the loop moves on, the decision log in
+<code>arch/adr/</code>.</li>
+<li>Runs around the clock on the subscription (owner, r15); the daily
+cap ($20, estimated) stops new stages and sends a card; hitting the
+plan's usage limit pauses the loop and says so.</li>
+</ul>
+<h3 id="spec-008-cloud-copy-on-supabase">spec-008 Cloud copy on
+Supabase</h3>
+<ul>
+<li>As in the first draft (schema with row-level security, sign-in,
+runner link, inbox, history), but only a mirror for the listed projects;
+the repo stays the source of truth for views and status.</li>
+</ul>
+<h2 id="7-what-the-owner-gives-once">7. What the owner gives once</h2>
+<p>See the setup guide (claude.ai artifact "Desk Setup Guide"):
+Tailscale on PC and phone (done), Serve enabled (done), GitHub CI and
+auto-merge (agreed), ChatGPT developer mode (to find together), Funnel
+(when voice is built), Supabase and Google sign-in (phase 3), Play
+account and API key (only if sold).</p>
+<h2 id="8-risks-and-limits">8. Risks and limits</h2>
+<ul>
+<li><strong>The PC must be on</strong> in phases 1-2; the phone shows
+nothing when it is off. Phase 3 fixes reading and answering.</li>
+<li><strong>Trust boundary:</strong> a phone request is trusted because
+Tailscale vouches for the owner's login on the owner's devices; Funnel
+requests carry no login and are refused by the guard. The voice door
+gets its own sign-in and a narrow tool list.</li>
+<li><strong>Subscription use:</strong> dollars shown are estimates; the
+real limit is the plan's usage cap. Selling needs customer API keys,
+billing, terms and privacy text.</li>
+<li><strong>Views can be wrong</strong> where Claude draws them;
+generated views and the stale check limit the drift.</li>
+<li><strong>Assumed decisions can be wrong;</strong> they are logged and
+shown daily, and the irreversible ones are never assumed.</li>
+</ul>
+<h2 id="9-owner-answers-2026-12-1920">9. Owner answers,
+2026-12-19/20</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Question</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>fp1-3</td>
+<td>Feature page like trip-notebook's? Reach the phone how? When?</td>
+<td>Yes; a web application; just do it</td>
+</tr>
+<tr>
+<td>r1</td>
+<td>Phone opens to</td>
+<td>The project page</td>
+</tr>
+<tr>
+<td>r2</td>
+<td>Views live</td>
+<td>In the repo (also HTML, JS)</td>
+</tr>
+<tr>
+<td>r3</td>
+<td>Made how</td>
+<td>From the code where possible, Claude draws the rest</td>
+</tr>
+<tr>
+<td>r4</td>
+<td>Stale view</td>
+<td>Blocks the build round and CI</td>
+</tr>
+<tr>
+<td>r5</td>
+<td>Which views</td>
+<td>All proposed except API surface (where none), plus the PRDs</td>
+</tr>
+<tr>
+<td>r6</td>
+<td>UI mocks</td>
+<td>Mock in the PRD, then real screenshots</td>
+</tr>
+<tr>
+<td>r7</td>
+<td>On the phone</td>
+<td>Look and chat; voice from ChatGPT while driving, about anything</td>
+</tr>
+<tr>
+<td>r8</td>
+<td>Existing projects</td>
+<td>One read-only first pass (no extra cost: the subscription)</td>
+</tr>
+<tr>
+<td>r9, r21</td>
+<td>First phone step</td>
+<td>Tailscale now, Supabase later</td>
+</tr>
+<tr>
+<td>r10</td>
+<td>From the phone</td>
+<td>Everything the desk does, from the owner's devices</td>
+</tr>
+<tr>
+<td>r11</td>
+<td>Cloud sync</td>
+<td>Only listed projects; more over time</td>
+</tr>
+<tr>
+<td>r12</td>
+<td>Cloud sign-in</td>
+<td>Open (ready to sell)</td>
+</tr>
+<tr>
+<td>r13, r24</td>
+<td>Reaching main</td>
+<td>A policy per project; default: the agent judges</td>
+</tr>
+<tr>
+<td>r14</td>
+<td>CI</td>
+<td>GitHub Actions on Windows</td>
+</tr>
+<tr>
+<td>r15</td>
+<td>Unattended runs</td>
+<td>Around the clock</td>
+</tr>
+<tr>
+<td>r16</td>
+<td>Daily limit</td>
+<td>$20 (estimated)</td>
+</tr>
+<tr>
+<td>r17</td>
+<td>Next feature from</td>
+<td>ROADMAP.md rows, tagged</td>
+</tr>
+<tr>
+<td>r18</td>
+<td>Long jobs</td>
+<td>Park and move on</td>
+</tr>
+<tr>
+<td>r19</td>
+<td>Decisions kept</td>
+<td>Page / cloud + <code>arch/adr/</code></td>
+</tr>
+<tr>
+<td>r20</td>
+<td>Rules apply to</td>
+<td>Per project: product-desk and trip-notebook first</td>
+</tr>
+<tr>
+<td>r22</td>
+<td>Voice route</td>
+<td>Test through a Funnel door first</td>
+</tr>
+<tr>
+<td>r23</td>
+<td>Voice may</td>
+<td>Ask, add requests, answer cards; never start runs or merges</td>
+</tr>
+<tr>
+<td>r25</td>
+<td>Build first</td>
+<td>Views and project page on the phone, then voice</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-not-in-this-plan">10. Not in this plan</h2>
+<p>Billing, cloud runners, an iPhone store app, multi-runner scheduling,
+several users per workspace (until it is sold).</p>
+</div><script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>
+document.querySelectorAll("pre.mermaid").forEach(function (pre) {
+  var div = document.createElement("div");
+  div.className = "mermaid";
+  div.textContent = pre.textContent;
+  pre.replaceWith(div);
+});
+mermaid.initialize({startOnLoad: false, securityLevel: "loose"});
+mermaid.run({querySelector: "div.mermaid"});
+</script>
+</body>
+</html>

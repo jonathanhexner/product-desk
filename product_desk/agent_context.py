@@ -1,0 +1,51 @@
+"""What the desk tells the agent about the project's feature pages and views (spec-005).
+
+Appended to Claude Code's own system prompt in every desk chat, so the agent keeps the feature status
+files and the architecture views current without being asked each time. Built from the project's desk.yaml.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+from product_desk.config import DeskConfig
+from product_desk.views import INDEX
+
+__all__ = ["desk_context"]
+
+
+def desk_context(project_root: Path, config: DeskConfig) -> str:
+    steps = "; ".join(f"{i}: {s}" for i, s in enumerate(config.lifecycle))
+    views_cmd = f'"{sys.executable}" -m product_desk.views'
+    has_views = (project_root / INDEX).is_file()
+    lines = [
+        "## product-desk conventions for this project",
+        "The owner follows this project on product-desk, often from the phone. Keep these files current.",
+        "",
+        f"Feature pages: for each feature (PRD) you work on, keep `{config.status_dir}/<id>.json` (create the folder if needed).",
+        "JSON keys: title, headline (one sentence, plain words), updated (ISO time), step (index into the lifecycle below),",
+        "stages [{label, state: done|now|todo|warn|parked, note}], now (what is happening right now),",
+        "next [{who: you|claude|other, what, when}] (\"you\" = the owner), decisions [{id, question, why,",
+        "options [{id, label, detail, recommended}], allow_other}] (2-3 options, the recommended one marked),",
+        "details [{title, summary, state, items [{text, state}]}], links [{label, href}].",
+        f"Lifecycle steps: {steps}.",
+        f"The owner's answers are in `{config.status_dir}/<id>.answers.json` ({{decision id: {{choice, note, at}}}}):",
+        "read it before continuing a feature, act on the answers, then drop answered decisions from the status file.",
+        "Never write the answers file. Update the status file whenever the feature's state, next steps or questions change.",
+        "",
+        "Requests the owner sends by voice or phone land in `.desk/inbox.md` as `- [ ]` lines: when you start work,",
+        "read it, pick up what fits, and tick each line (`- [x]`) with a short note when done or turned into a feature.",
+        "",
+        f"Architecture views: `{INDEX}` lists the main modules and the views (system, subsystems, flows, sequences,",
+        "states, data, contracts, classes, module graph, deploy, UI mocks, decision log, PRDs).",
+    ]
+    if has_views:
+        lines += [
+            "When you change code, update every view whose modules you touched, then run",
+            f"`{views_cmd} generate .` and `{views_cmd} check .`; after the commit, `{views_cmd} stamp . <view ids>`",
+            "and commit arch/views.yaml. A stale view means the feature is not done.",
+        ]
+    else:
+        lines += ["This project has no views yet; offer the owner a first pass that drafts them from the code."]
+    return "\n".join(lines)

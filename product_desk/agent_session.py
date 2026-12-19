@@ -65,8 +65,9 @@ class AgentSession:
     def __init__(self, project_root: Path, project_name: str, emit: Emit,
                  watcher: Optional[FileWatcher] = None, permission_mode: str = "default",
                  client_factory: ClientFactory = ClaudeSDKClient, timeout_s: float = 600.0,
-                 cli_path: Optional[str] = None) -> None:
+                 cli_path: Optional[str] = None, append_prompt: str = "") -> None:
         self.cli_path = cli_path                       # None: the SDK's bundled CLI
+        self.append_prompt = append_prompt             # desk conventions for this project (spec-005)
         self.project_root = project_root
         self.emit = emit
         self.watcher = watcher
@@ -105,6 +106,8 @@ class AgentSession:
             hooks=hooks,
             stderr=lambda line: logger.debug("agent: %s", line),
             cli_path=self.cli_path,
+            # Claude Code's own system prompt, as in the CLI, plus the desk's conventions for this project.
+            system_prompt={"type": "preset", "preset": "claude_code", "append": self.append_prompt},
         )
 
     # --- hooks feeding the file watcher (R6) -----------------------------

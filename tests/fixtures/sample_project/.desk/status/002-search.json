@@ -1,0 +1,26 @@
+{
+  "title": "Search the notes",
+  "headline": "Search works on the PC; the phone layout is next.",
+  "updated": "2026-12-20T09:00",
+  "step": 4,
+  "stages": [
+    {"label": "Index the notes", "state": "done"},
+    {"label": "Search box", "state": "now", "note": "phone layout left"},
+    {"label": "Ranking", "state": "todo"}
+  ],
+  "now": "Claude is fixing the phone layout of the results list.",
+  "next": [
+    {"who": "claude", "what": "Phone layout of the results", "when": "today"},
+    {"who": "you", "what": "Try a search on your phone", "when": "after that"}
+  ],
+  "decisions": [
+    {"id": "d1", "question": "Show results as you type?", "why": "Faster to use; more load on the PC.",
+     "options": [{"id": "live", "label": "As you type", "recommended": true}, {"id": "enter", "label": "After Enter"}]},
+    {"id": "d2", "question": "Keep searches in history?", "allow_other": false,
+     "options": [{"id": "yes", "label": "Yes"}, {"id": "no", "label": "No", "recommended": true}]}
+  ],
+  "details": [
+    {"title": "Index", "summary": "done", "state": "done", "items": [{"text": "All notes indexed", "state": "done"}]}
+  ],
+  "links": [{"label": "Spec", "href": "specs/002-search/spec.md"}]
+}

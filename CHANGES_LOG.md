@@ -2,6 +2,31 @@
 
 Every change, newest first: date, tag ([FEATURE]/[BUGFIX]/[REFACTOR]/[DOCS]/[TEST]/[CONFIG]/[PERF]), files, change, reason.
 
+### 2026-12-20 [FEATURE] The voice door for ChatGPT (spec-006, first cut)
+**Files**: new `product_desk/voice.py`, `tests/test_voice.py`; changed `agent_context.py` (inbox), `arch/` (voice module, phone subsystem, data, deploy).
+**Change**: a separate MCP server (streamable HTTP, stateless) on 127.0.0.1:8767 at `/voice/<secret>/mcp`, published by `tailscale funnel` on port 8443 only. Tools: list_projects, project_status, whats_new, open_decisions, answer_decision (spoken label maps to the option id), add_request (appends to `.desk/inbox.md`). No tool starts runs, merges or edits. DNS-rebinding protection limits Host to the tailnet name. The agent is told to pick up and tick inbox lines.
+**Reason**: owner r7, r22, r23: talk to the desk from ChatGPT's voice while driving; test through a Funnel door first.
+
+### 2026-12-20 [FEATURE] The agent knows the desk's conventions (spec-005)
+**Files**: new `product_desk/agent_context.py`; changed `agent_session.py`, `app.py`, `arch/` (chat subsystem, modules), `tests/test_status.py`.
+**Change**: every desk chat now uses Claude Code's own system prompt (as the CLI does) plus a short section built from desk.yaml: keep `<status_dir>/<id>.json` per feature (schema, lifecycle steps), read the owner's answers file and never write it, update the views and run `views generate / check / stamp`.
+**Reason**: the feature pages and views must stay current without the owner asking each time.
+
+### 2026-12-20 [FEATURE] Architecture views and CI (spec-005, part 2)
+**Files**: new `product_desk/views.py`, `arch/` (views.yaml + 19 views), `.github/workflows/ci.yml`, `tests/test_views.py`; changed `readers.py` (views reader), `config.py` (Views in the default navigator), `static/desk.js` + `home.js` (stale / unchecked badges), `tests/test_config.py`.
+**Change**: `arch/views.yaml` lists the main modules (path globs) and the views (system, subsystems, flows, sequence, states, data, contracts, classes, module graph, deploy, mock, decision log, PRDs). `python -m product_desk.views generate` writes the code-derived views (JSON Schema of pydantic contracts, Python class diagrams, module import graph); `check` fails when a view's modules changed since the commit it was checked at, or a module has no view; `stamp` marks views checked. The navigator's Views list shows "stale" / "unchecked". CI on GitHub Actions (Windows): views check + tests.
+**Reason**: owner, 2026-12-20: views are the essence of the product; every feature updates them (round 2: in the repo, generated where possible, stale blocks the build; GitHub Actions on Windows).
+
+### 2026-12-20 [FEATURE] The desk on the phone, and a page per feature (spec-005, part 1)
+**Files**: new `product_desk/phone.py`, `product_desk/status.py`, `product_desk/static/phone.js|css`, `product_desk/static/feature.js|css`, `tests/test_phone.py`, `tests/test_status.py`, `tests/e2e/test_phone_e2e.py`, `tests/fixtures/sample_project/.desk/status/002-search.json`; changed `routes/guard.py`, `prefs.py`, `config.py`, `app.py`, `__main__.py`, `watcher.py`, `routes/hub.py`, `static/home.js`, `static/desk.js`, `static/index.html`, two e2e phone tests.
+**Change**: `--phone` points `tailscale serve` at the desk (still bound to 127.0.0.1); the guard lets in the tailnet name only with one of the owner's Tailscale logins (Funnel requests carry none and are refused); the launch token is kept in `~/.product_desk/secrets.json` so the phone's link survives restarts. At 700 px and below the page shows one pane at a time with Home / Browse / Chat tabs and a badge when an approval waits. Feature pages: Claude keeps `<status_dir>/<id>.json` (headline, stages, now, next steps you / Claude, decisions, details, links); the desk draws the page, saves taps to `<id>.answers.json`, lists "In flight" cards on Home and refreshes when the file changes. desk.yaml gains `status_dir` and `lifecycle` (default 9 steps).
+**Reason**: owner, 2026-12-19/20: a web app on the phone; per-PRD pages like the hand-built trip-notebook desk, generated; round 2/3 answers: Tailscale first, phone opens on the project page, full desk from his own devices.
+
+### 2026-12-20 [DOCS] Autonomous desk plan (ask once, then build)
+**Files**: new `docs/AUTONOMOUS_DESK.md` (+ `.html`).
+**Change**: plan for specs 005-008: decisions database with cards, inbox, history and notifications; autonomous loop (PRD, build and real-use review rounds of three agents each, rework cap, feature queue, standing autonomy policy); the desk on the phone (installable app, tunnel, daily update; Play Store later); ChatGPT voice. Maps each need to what the desk already has.
+**Reason**: owner, 2026-12-19/20: ask the questions once, then work on alone; questions as pictures on the phone; a phone app tomorrow. Revised 2026-12-20: cloud service on Supabase (Postgres, sign-in with Google / GitHub / email, live updates), runner on the PC, our own Claude login for now.
+
 ### 2026-12-18 [FEATURE] Home screen in the document pane (spec-004)
 **Files**: new `product_desk/static/home.js`, `product_desk/static/home.css`, `tests/e2e/test_home_e2e.py`, `specs/004-home-screen/*`; changed `product_desk/static/desk.js`, `product_desk/static/index.html`, `tests/e2e/test_actions_e2e.py`, `ROADMAP.md`, `README.md`.
 **Change**: with no document open the pane shows project tiles with progress bars, a status board (lanes from the navigator's status text), list counts, recent sessions with Resume and the action buttons; a Home button brings it back. Action tests now find buttons inside the chat's `#actions`.

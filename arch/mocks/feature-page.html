@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mock: feature page on the phone</title>
+<style>
+:root{--bg:#f5f4f0;--surface:#fff;--line:#e2dfd8;--fg:#1c1b19;--muted:#5f5b54;--accent:#2f55c8;--done:#3e8a4b;--now:#c98a1b;--todo:#b7b2a8;--you:#b5651d;--youbg:#fbecdc;--cl:#2f55c8;--clbg:#e3e9fb}
+@media (prefers-color-scheme:dark){:root{--bg:#141412;--surface:#1e1d1a;--line:#36332e;--fg:#ecebe7;--muted:#a8a39a;--accent:#8fa8f2;--done:#62b471;--now:#e0a93c;--todo:#55514a;--you:#e0a05c;--youbg:#3a2a18;--cl:#8fa8f2;--clbg:#263157;color-scheme:dark}}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,sans-serif;display:flex;justify-content:center;padding:16px}
+.phone{width:380px;max-width:100%;border:1px solid var(--line);border-radius:24px;background:var(--bg);overflow:hidden;display:flex;flex-direction:column}
+.top{background:var(--surface);padding:10px 14px;border-bottom:1px solid var(--line);font-weight:700}
+.body{padding:12px 14px;display:flex;flex-direction:column;gap:12px}
+.bar{display:flex;gap:3px}.bar i{flex:1;height:7px;border-radius:3px;background:var(--todo)}.bar i.y{background:var(--done)}.bar i.n{background:var(--now)}
+.now{border-left:4px solid var(--now);background:var(--surface);padding:8px 10px;border-radius:8px}
+.dec{border:1px solid var(--line);border-left:4px solid var(--now);background:var(--surface);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.opt{border:1px solid var(--line);border-radius:8px;padding:8px}.opt.r{border-color:var(--accent)}
+.rec{font-size:10px;color:var(--done);border:1px solid;border-radius:3px;padding:0 4px;margin-left:4px}
+.n2{display:flex;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.w{font-size:11px;font-weight:700;border-radius:4px;padding:0 6px}.w.y{background:var(--youbg);color:var(--you)}.w.c{background:var(--clbg);color:var(--cl)}
+.tabs{display:flex;border-top:1px solid var(--line);background:var(--surface)}.tabs span{flex:1;text-align:center;padding:14px 0;color:var(--muted);font-weight:600}.tabs span.on{color:var(--accent)}
+small{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="phone" data-mock="feature-page">
+  <div class="top">product-desk · Sample ▾</div>
+  <div class="body">
+    <small>← Home</small>
+    <small>FEATURE 002 · UPDATED 20 DEC</small>
+    <b style="font-size:20px">Search the notes</b>
+    <span>Search works on the PC; the phone layout is next.</span>
+    <div class="bar"><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="n"></i><i></i><i></i><i></i><i></i></div>
+    <small>Step 5 of 9: Code reviewed</small>
+    <div class="now"><b>Now</b><br>Claude is fixing the phone layout of the results list.</div>
+    <b>Decisions waiting for you (1)</b>
+    <div class="dec"><b>Show results as you type?</b><div class="opt r">As you type<span class="rec">RECOMMENDED</span></div><div class="opt">After Enter</div><small>Other… · Note</small></div>
+    <b>Exactly what happens next</b>
+    <div class="n2"><span class="w y">YOU</span>Try a search on your phone</div>
+    <div class="n2"><span class="w c">CLAUDE</span>Phone layout of the results</div>
+  </div>
+  <div class="tabs"><span class="on">Home</span><span>Browse</span><span>Chat</span></div>
+</div>
+</body>
+</html>

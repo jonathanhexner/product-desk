@@ -6,8 +6,19 @@ Rules for Claude Code in this repo. Full context for new sessions: `HANDOFF.md`,
 1. Read `ROADMAP.md` (stages, gates, every spec).
 2. Read the active spec's `updates.md` (newest entry first).
 
+## Ask once, then build (owner opted in 2026-12-20; plan: docs/AUTONOMOUS_DESK.md)
+- Gather every open decision into one decision sheet (a page with one-tap multiple-choice questions and diagrams) before a run of work; then work on alone.
+- A question that comes up mid-work: take the recommended option, log it as assumed in `arch/adr/README.md`, show it in the daily update.
+- Stop and ask only for the irreversible: going public, pushing or merging outside the merge policy, deleting real data, spending over the daily cap, legal or privacy text, or an end goal that is truly unclear.
+- Keep each feature's page current: `.desk/status/<id>.json` (the owner's taps land in `<id>.answers.json`; never write that file).
+
+## Views stay true (mandatory)
+- `arch/views.yaml` lists the modules and the views. A change to a module updates every view covering it.
+- `python -m product_desk.views generate .` rewrites the generated views; `check .` must pass; after the commit, `stamp . <ids>` and commit `arch/views.yaml`.
+- A new module gets a line in `modules:` and at least one view.
+
 ## Spec before code (mandatory)
-- No code without `specs/NNN-<name>/spec.md` + `tasks.md` + `brief.html`, approved by the owner. Skip only on an explicit "just do it".
+- No code without `specs/NNN-<name>/spec.md` + `tasks.md` (+ `brief.html` for owner-facing specs). The spec passes the three PRD reviewers (clarity, fit, reuse and tests) instead of waiting for the owner, unless it is irreversible by the rule above.
 - Every spec dir has `updates.md`: dated log, newest first, with a "How it was verified" table (claim → evidence).
 - Status: `Draft` → `In Progress` → `Code Review` → `Implemented`. No `Implemented` without `REVIEW.md` (no High findings) and an updates.md entry naming the evidence.
 - Every new spec gets a row in `ROADMAP.md`'s Specs table.
@@ -60,4 +71,4 @@ Append to `CHANGES_LOG.md`: date, tag ([FEATURE]/[BUGFIX]/[REFACTOR]/[DOCS]/[TES
 ## Talking to the owner
 - Responses ≤150 lines; longer goes in a file and gets linked.
 - Plain words; define any jargon in one clause. Diagrams over prose. Lead with the answer.
-- Propose, don't act: no commits, pushes or GitHub remote without the owner's explicit say.
+- Commits on feature branches are fine. Pushes and merges follow the merge policy (default: the agent judges; a merge with a migration, settings, deleted data, public text or security changes waits for the owner's tap). Until CI and the policy exist on GitHub, ask before pushing.

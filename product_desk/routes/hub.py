@@ -29,7 +29,7 @@ class ProjectHub:
         self.history: Deque[Dict[str, Any]] = deque(maxlen=HISTORY)
         self.channel: Optional[MessageChannel] = None
         self.remote_turn = False                       # the running turn came from the phone
-        self.watcher = FileWatcher(project.root, patterns_for(project.config.navigator, bool(project.config.render)))
+        self.watcher = FileWatcher(project.root, patterns_for(project.config.navigator, bool(project.config.render), project.config.status_dir))
         self.sockets: Set[WebSocket] = set()
         self.interval = interval
         self.task: "asyncio.Task[None] | None" = None
@@ -47,7 +47,7 @@ class ProjectHub:
         if any(c.path == CONFIG_RELPATH.as_posix() for c in changes):
             try:
                 config = self.project.config.load(self.project.root)
-                self.watcher.patterns |= set(patterns_for(config.navigator, bool(config.render)))
+                self.watcher.patterns |= set(patterns_for(config.navigator, bool(config.render), config.status_dir))
             except DeskConfigError:
                 pass                                   # the navigator call shows the error
         await self.send_all({"type": "files", "changes": [c.model_dump() for c in changes]})

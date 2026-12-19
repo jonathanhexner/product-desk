@@ -18,6 +18,13 @@ class PrefsError(ValueError):
     """A prefs.json problem, worded for the owner."""
 
 
+class PhoneAccess(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    hosts: List[str] = Field(default_factory=list)      # e.g. "pc-name.tailnet.ts.net"
+    logins: List[str] = Field(default_factory=list)     # Tailscale user logins allowed in
+
+
 class Prefs(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -33,6 +40,8 @@ class Prefs(BaseModel):
     render_ok: List[str] = Field(default_factory=list)
     # Which Claude Code CLI runs the agent: "installed" (on PATH), "bundled" (the SDK's copy) or a path to claude.exe.
     cli: str = "installed"
+    # Phone access through `tailscale serve` (spec-005): the desk's tailnet names and the owner's Tailscale logins.
+    phone: Optional[PhoneAccess] = None
 
     @classmethod
     def load(cls, path: Path = DEFAULT_PATH) -> "Prefs":

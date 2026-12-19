@@ -1,0 +1,307 @@
+# Architecture views of product-desk (spec-005). Every feature updates the views it touches, runs
+# `python -m product_desk.views generate` and `check`, then `stamp` after the commit. A stale view blocks CI.
+modules:
+- id: server
+  title: Server and guard
+  paths:
+  - product_desk/app.py
+  - product_desk/__main__.py
+  - product_desk/routes/guard.py
+  - product_desk/routes/hub.py
+  - product_desk/routes/projects.py
+  subsystem: server
+- id: phone
+  title: Phone access
+  paths:
+  - product_desk/phone.py
+  - product_desk/static/phone.js
+  - product_desk/static/phone.css
+  subsystem: phone
+- id: config
+  title: Projects, desk.yaml and prefs
+  paths:
+  - product_desk/config.py
+  - product_desk/projects.py
+  - product_desk/prefs.py
+  - product_desk/layout.py
+  subsystem: server
+- id: navigator
+  title: Navigator and readers
+  paths:
+  - product_desk/navigator.py
+  - product_desk/readers.py
+  - product_desk/prd_check.py
+  subsystem: documents
+- id: documents
+  title: Documents and file watch
+  paths:
+  - product_desk/documents.py
+  - product_desk/routes/documents.py
+  - product_desk/watcher.py
+  subsystem: documents
+- id: chat
+  title: Chat with the agent
+  paths:
+  - product_desk/agent_session.py
+  - product_desk/permissions.py
+  - product_desk/claude_cli.py
+  - product_desk/routes/chat.py
+  - product_desk/transcripts.py
+  - product_desk/sessions_api.py
+  - product_desk/ask.py
+  - product_desk/agent_context.py
+  subsystem: chat
+- id: actions
+  title: One-click actions
+  paths:
+  - product_desk/actions.py
+  subsystem: chat
+- id: personas
+  title: Personas
+  paths:
+  - product_desk/personas.py
+  - product_desk/personas_api.py
+  - product_desk/personas/**
+  subsystem: review
+- id: review
+  title: Feedback and code review
+  paths:
+  - product_desk/feedback.py
+  - product_desk/review.py
+  - product_desk/review_api.py
+  subsystem: review
+- id: status
+  title: Feature pages
+  paths:
+  - product_desk/status.py
+  - product_desk/static/feature.js
+  - product_desk/static/feature.css
+  subsystem: phone
+- id: views
+  title: Architecture views
+  paths:
+  - product_desk/views.py
+  subsystem: documents
+- id: channels
+  title: Telegram channel
+  paths:
+  - product_desk/channels/**
+  subsystem: chat
+- id: voice
+  title: Voice door (ChatGPT)
+  paths:
+  - product_desk/voice.py
+  subsystem: phone
+- id: pipeline
+  title: Persona pipeline
+  paths:
+  - product_desk/pipeline/**
+  subsystem: pipeline
+- id: page
+  title: The desk page
+  paths:
+  - product_desk/static/index.html
+  - product_desk/static/desk.js
+  - product_desk/static/layout.*
+  - product_desk/static/home.*
+  - product_desk/static/actions.*
+  - product_desk/static/sessions.js
+  - product_desk/static/personas.*
+  - product_desk/static/feedback*
+  - product_desk/static/review.*
+  - product_desk/static/ask_bridge.js
+  subsystem: server
+views:
+- id: prds
+  title: PRDs and roadmap
+  kind: prd
+  file: ROADMAP.md
+  checked: 6a27378911573c16cb62dd1d3062b04a2f66679c
+- id: system
+  title: System
+  kind: system
+  file: arch/system.md
+  modules:
+  - server
+  - phone
+  - chat
+  - pipeline
+  - channels
+  - documents
+  - status
+  - views
+  - page
+  checked: 3185c5e828108ffd74e9de52ea6f0695a871fc01
+- id: sub-server
+  title: Server, guard and page
+  kind: subsystem
+  file: arch/subsystems/server.md
+  modules:
+  - server
+  - config
+  - page
+  - actions
+  checked: c155d16df57df540738544c6130dcb6a42799fa8
+- id: sub-documents
+  title: Documents, navigator and views
+  kind: subsystem
+  file: arch/subsystems/documents.md
+  modules:
+  - documents
+  - navigator
+  - views
+  checked: 3185c5e828108ffd74e9de52ea6f0695a871fc01
+- id: sub-chat
+  title: Chat, approvals and phone channel
+  kind: subsystem
+  file: arch/subsystems/chat.md
+  modules:
+  - chat
+  - channels
+  - actions
+  checked: 8838e52ecdf411b791837a100d23a03c3b56bafc
+- id: sub-phone
+  title: Phone and feature pages
+  kind: subsystem
+  file: arch/subsystems/phone.md
+  modules:
+  - phone
+  - status
+  - voice
+  checked: 8838e52ecdf411b791837a100d23a03c3b56bafc
+- id: sub-review
+  title: Personas and review
+  kind: subsystem
+  file: arch/subsystems/review.md
+  modules:
+  - personas
+  - review
+  checked: 6a27378911573c16cb62dd1d3062b04a2f66679c
+- id: sub-pipeline
+  title: Persona pipeline
+  kind: pipeline
+  file: arch/subsystems/pipeline.md
+  modules:
+  - pipeline
+  checked: 6a27378911573c16cb62dd1d3062b04a2f66679c
+- id: flow-approval
+  title: An approval, PC or phone
+  kind: flow
+  file: arch/flows/approval.md
+  modules:
+  - chat
+  - channels
+  checked: 8838e52ecdf411b791837a100d23a03c3b56bafc
+- id: flow-answer
+  title: A decision answered on the phone
+  kind: flow
+  file: arch/flows/feature-answer.md
+  modules:
+  - status
+  - phone
+  checked: 6a27378911573c16cb62dd1d3062b04a2f66679c
+- id: seq-phone
+  title: A phone request through Tailscale
+  kind: sequence
+  file: arch/sequences/phone-request.md
+  modules:
+  - phone
+  - server
+  checked: c155d16df57df540738544c6130dcb6a42799fa8
+- id: states
+  title: Feature, decision and view states
+  kind: state
+  file: arch/states/lifecycles.md
+  modules:
+  - status
+  - views
+  checked: 3185c5e828108ffd74e9de52ea6f0695a871fc01
+- id: data
+  title: Files the desk reads and writes
+  kind: data
+  file: arch/data/files.md
+  modules:
+  - config
+  - status
+  - views
+  - chat
+  checked: 3185c5e828108ffd74e9de52ea6f0695a871fc01
+- id: contracts
+  title: Data contracts (generated)
+  kind: contract
+  file: arch/contracts/status.md
+  modules:
+  - status
+  - views
+  checked: 3185c5e828108ffd74e9de52ea6f0695a871fc01
+  generate:
+    kind: json-schema
+    models:
+    - product_desk.status:FeatureStatus
+    - product_desk.status:Answer
+    - product_desk.views:ViewsIndex
+- id: classes-core
+  title: Classes of the new modules (generated)
+  kind: class
+  file: arch/classes/core.md
+  modules:
+  - status
+  - views
+  - phone
+  checked: 3185c5e828108ffd74e9de52ea6f0695a871fc01
+  generate:
+    kind: py-classes
+    paths:
+    - product_desk/status.py
+    - product_desk/views.py
+    - product_desk/phone.py
+- id: modules
+  title: Module dependencies (generated)
+  kind: deps
+  file: arch/modules.md
+  modules:
+  - server
+  - phone
+  - config
+  - navigator
+  - documents
+  - chat
+  - actions
+  - personas
+  - review
+  - status
+  - views
+  - channels
+  - pipeline
+  checked: 3185c5e828108ffd74e9de52ea6f0695a871fc01
+  generate:
+    kind: py-deps
+    paths:
+    - product_desk/*.py
+    - product_desk/routes/*.py
+    - product_desk/channels/*.py
+    - product_desk/pipeline/*.py
+- id: deploy
+  title: Where it runs
+  kind: deploy
+  file: arch/deploy.md
+  modules:
+  - phone
+  - server
+  - channels
+  checked: 8838e52ecdf411b791837a100d23a03c3b56bafc
+- id: mock-feature
+  title: Feature page on the phone
+  kind: mock
+  file: arch/mocks/feature-page.html
+  modules:
+  - status
+  - phone
+  features:
+  - spec-005
+  checked: 6a27378911573c16cb62dd1d3062b04a2f66679c
+- id: adr
+  title: Decision log
+  kind: adr
+  file: arch/adr/README.md
+  checked: 6a27378911573c16cb62dd1d3062b04a2f66679c

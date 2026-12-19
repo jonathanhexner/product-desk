@@ -1,9 +1,18 @@
-"""Local clients only (R1): address, Host, Origin and, for the WebSocket, the per-launch token."""
+"""Local clients only (R1): address, Host, Origin and, for the WebSocket, the launch token.
+
+The owner's own devices may also come in through `tailscale serve` (spec-005): the proxy connects to the
+127.0.0.1 socket from 127.0.0.1 or, on Windows, from the device's tailnet address (100.64.0.0/10), with the
+desk's tailnet name as Host and the signed-in Tailscale user added, which must be one of the owner's logins.
+A tailnet address is accepted only together with that name and login. Funnel (public) requests carry no
+Tailscale user, so they are refused.
+"""
 
 from __future__ import annotations
 
+import ipaddress
 import logging
 import secrets
+from typing import Iterable
 from urllib.parse import parse_qs, urlsplit
 
 from fastapi.responses import PlainTextResponse
@@ -14,6 +23,17 @@ logger = logging.getLogger(__name__)
 
 LOCAL_CLIENTS = {"127.0.0.1", "::1"}
 LOCAL_HOSTS = {"127.0.0.1", "localhost"}
+
+
+TAILNET = (ipaddress.ip_network("100.64.0.0/10"), ipaddress.ip_network("fd7a:115c:a1e0::/48"))
+
+
+def _in_tailnet(client: str) -> bool:
+    try:
+        ip = ipaddress.ip_address(client)
+    except ValueError:
+        return False
+    return any(ip in net for net in TAILNET)
 
 
 def _header(scope: dict, name: bytes) -> str:
@@ -31,19 +51,30 @@ class LocalOnly:
     page that guessed the port from opening the chat socket (R1, review finding A).
     """
 
-    def __init__(self, app, token: str) -> None:
+    def __init__(self, app, token: str, remote_hosts: Iterable[str] = (), remote_logins: Iterable[str] = ()) -> None:
         self.app = app
         self.token = token
+        self.remote_hosts = {h.lower().rstrip(".") for h in remote_hosts}
+        self.remote_logins = {u.lower() for u in remote_logins}
 
     def refusal(self, scope: dict) -> str:
         client = (scope.get("client") or ("", 0))[0]
-        if client not in LOCAL_CLIENTS:
+        via_tailnet = bool(self.remote_hosts) and _in_tailnet(client)
+        if client not in LOCAL_CLIENTS and not via_tailnet:
             return "local only"
         host = _header(scope, b"host")
-        if urlsplit(f"//{host}").hostname not in LOCAL_HOSTS:
-            return "wrong host"
+        hostname = urlsplit(f"//{host}").hostname or ""
         origin = _header(scope, b"origin")
-        if origin and urlsplit(origin).netloc != host:
+        origin_host = (urlsplit(origin).hostname or "") if origin else ""
+        if hostname in self.remote_hosts or origin_host in self.remote_hosts:
+            login = _header(scope, b"tailscale-user-login").lower()
+            if not login or login not in self.remote_logins:
+                return "not your device"
+            if origin and origin_host not in self.remote_hosts:
+                return "foreign origin"
+        elif via_tailnet or hostname not in LOCAL_HOSTS:
+            return "wrong host"
+        elif origin and urlsplit(origin).netloc != host:
             return "foreign origin"
         if scope["type"] == "websocket":
             query = parse_qs(scope.get("query_string", b"").decode("latin-1"))

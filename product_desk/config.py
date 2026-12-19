@@ -12,7 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 logger = logging.getLogger(__name__)
 
 CONFIG_RELPATH = Path(".desk") / "desk.yaml"
-ReaderName = Literal["md_table", "checkboxes", "md_headings", "spec_glob", "runs"]
+ReaderName = Literal["md_table", "checkboxes", "md_headings", "spec_glob", "runs", "views"]
 
 
 class DeskConfigError(ValueError):
@@ -57,10 +57,17 @@ def default_personas() -> Dict[str, PersonaRef]:
 
 def default_navigator() -> List[NavSource]:
     return [
+        NavSource(title="Views", reader="views", file="arch/views.yaml"),
         NavSource(title="Specs", reader="spec_glob", glob="specs/*/spec.md"),
         NavSource(title="README", reader="md_headings", file="README.md"),
         NavSource(title="Pipeline runs", reader="runs", glob=".desk/runs/*/run.yaml"),
     ]
+
+
+def default_lifecycle() -> List[str]:
+    """How any feature gets finished (spec-005); a project's desk.yaml `lifecycle:` replaces it."""
+    return ["PRD written", "PRD reviewed", "Plan approved", "Built", "Code reviewed", "Tried for real",
+            "CI green", "Merged", "Shipped"]
 
 
 def default_actions() -> List[ActionSpec]:
@@ -83,6 +90,9 @@ class DeskConfig(BaseModel):
     )
     actions: List[ActionSpec] = Field(default_factory=default_actions)
     personas: Dict[str, PersonaRef] = Field(default_factory=default_personas)
+    # spec-005 feature pages: where Claude keeps one status file per feature, and the steps every feature goes through.
+    status_dir: str = ".desk/status"
+    lifecycle: List[str] = Field(default_factory=default_lifecycle)
 
     @classmethod
     def load(cls, project_root: Path) -> "DeskConfig":

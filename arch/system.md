@@ -1,0 +1,32 @@
+# System
+
+What talks to what. The desk runs on the owner's PC, bound to 127.0.0.1; the phone reaches it through
+Tailscale; the agent is Claude Code on the owner's subscription.
+
+```mermaid
+flowchart LR
+  subgraph Phone["Owner's phone (Tailscale on)"]
+    PH["Desk page, phone layout<br/>Home · Browse · Chat"]
+  end
+  subgraph PC["Owner's PC"]
+    TS["tailscale serve<br/>https://pc.tailnet.ts.net"]
+    SRV["Desk server (FastAPI)<br/>127.0.0.1:8765 · guard"]
+    PAGE["Desk page (browser on the PC)"]
+    AG["Claude Code agent<br/>(Agent SDK, subscription)"]
+    PL["Persona pipeline<br/>(worktrees, tests)"]
+    subgraph Repo["Each project repo"]
+      CODE[(code)]
+      ARCH["arch/ views"]
+      ST[".desk/status/*.json<br/>feature pages"]
+      SPECS["specs, ROADMAP"]
+    end
+  end
+  TG["Telegram bot"]
+  PH -- "HTTPS + WebSocket, owner's devices only" --> TS --> SRV
+  PAGE -- "HTTP + WebSocket" --> SRV
+  SRV -- "SDK, subprocess" --> AG
+  SRV -- "reads, watches" --> Repo
+  AG -- "edits" --> CODE & ARCH & ST & SPECS
+  PL -- "subprocess" --> AG
+  SRV -- "approvals" --> TG
+```

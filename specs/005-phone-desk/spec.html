@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>spec</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+  /* Stylesheet for generated HTML views of Markdown docs (scripts/md2html.py).
+     Palette matches the Albumify HTML docs (specs/106 plan/architecture). */
+  :root{
+    --ground:#F5F0E7; --surface:#FFFFFF; --surface-2:#FBF6EC; --line:#E4DACB;
+    --ink:#1B1714; --ink-dim:#4A4239; --muted:#766B5C; --accent:#A96E12; --eng:#2A7288;
+    --good:#3E7A46; --warn:#B0791B; --crit:#B25B3C;
+    --sans:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+      --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+      --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#0E0D0C; --surface:#17130F; --surface-2:#1E1913; --line:#2C2620;
+    --ink:#F2EEE7; --ink-dim:#C8BFB2; --muted:#948A7C; --accent:#E8B04B; --eng:#6FB3C9;
+    --good:#7FB682; --warn:#E0A23A; --crit:#D98A6A; color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  /* override pandoc's default template (max-width:36em, side padding) */
+  body{margin:0;max-width:none;background:var(--ground);color:var(--ink);font-family:var(--sans);line-height:1.6;
+    -webkit-font-smoothing:antialiased;padding:0 16px;font-size:16px;}
+  header#title-block-header{display:none;}
+  .md-wrap{max-width:960px;margin:0 auto;padding:40px 0 80px;}
+  .md-banner{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted);border:1px solid var(--line);background:var(--surface-2);border-radius:8px;
+    padding:8px 12px;margin-bottom:28px;}
+  .md-banner a{color:var(--accent);}
+  h1,h2,h3,h4{letter-spacing:-0.02em;font-weight:800;line-height:1.15;margin:1.6em 0 .5em;}
+  h1{font-size:clamp(28px,4.5vw,44px);margin-top:0;}
+  h2{font-size:clamp(20px,2.6vw,28px);padding-bottom:.25em;border-bottom:1px solid var(--line);}
+  h3{font-size:18px;}
+  h4{font-size:15px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--accent);}
+  p,li{color:var(--ink);}
+  a{color:var(--accent);text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  code{font-family:var(--mono);font-size:.88em;background:var(--surface-2);border:1px solid var(--line);
+    border-radius:4px;padding:1px 5px;}
+  pre{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;
+    overflow-x:auto;font-size:13px;line-height:1.5;}
+  pre code{background:none;border:0;padding:0;}
+  blockquote{margin:1em 0;padding:8px 18px;border-left:3px solid var(--accent);background:var(--surface-2);
+    color:var(--ink-dim);border-radius:0 8px 8px 0;}
+  hr{border:0;border-top:1px solid var(--line);margin:2.2em 0;}
+  .table-wrap,table{max-width:100%;}
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:1.2em 0;table-layout:auto;}
+  td,th{overflow-wrap:anywhere;}
+  td code{white-space:normal;overflow-wrap:anywhere;}
+  thead th{text-align:left;font-family:var(--mono);font-size:12px;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--muted);border-bottom:2px solid var(--line);padding:8px 10px;background:var(--surface-2);}
+  td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+  tbody tr:nth-child(even) td{background:var(--surface);}
+  input[type=checkbox]{accent-color:var(--accent);margin-right:6px;}
+  nav#TOC{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 20px;margin:0 0 32px;}
+  nav#TOC ul{margin:0;padding-left:18px;}
+  nav#TOC li{font-size:14px;margin:3px 0;}
+  img{max-width:100%;}
+  strong{color:var(--ink);}
+  /* PRD change marking (WORKFLOW.md, 2026-10-23). Hue = type of change only: NEW green, CHANGED amber,
+     EXISTING grey, REMOVED red. Progress never uses hue: "●" done, "○" planned, "◐" partly done. */
+  :root{--new-fg:#1F6B2E;--new-bg:#E3F3E5;--new-bd:#8CC497;--chg-fg:#7A4A00;--chg-bg:#FFF1D6;--chg-bd:#E2B866;
+    --same-fg:#5A5248;--same-bg:#F1EEE9;--same-bd:#CFC6B8;--del-fg:#8E2F1C;--del-bg:#FBE4DE;--del-bd:#E3A08F;--card:#FFFFFF}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;
+    --chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;--same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;
+    --del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}}
+  :root[data-theme="dark"]{--new-fg:#9FD8A8;--new-bg:#16301B;--new-bd:#3E7A46;--chg-fg:#F2C77A;--chg-bg:#3A2A0E;--chg-bd:#8A6420;
+    --same-fg:#CFC6B8;--same-bg:#2A251F;--same-bd:#5A5248;--del-fg:#F0A898;--del-bg:#3A1A12;--del-bd:#8E4A3A;--card:#F5F0E7}
+  .tag{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.04em;line-height:1.5;
+    padding:0 6px;border-radius:3px;border:1px solid;white-space:nowrap;vertical-align:1px}
+  .tag.new{color:var(--new-fg);background:var(--new-bg);border-color:var(--new-bd)}
+  .tag.chg{color:var(--chg-fg);background:var(--chg-bg);border-color:var(--chg-bd)}
+  .tag.same{color:var(--same-fg);background:var(--same-bg);border-color:var(--same-bd)}
+  .tag.del{color:var(--del-fg);background:var(--del-bg);border-color:var(--del-bd)}
+  mark{background:#FFE9A8;color:#1B1714;padding:1px 3px;border-radius:2px}
+  .legend{font-size:13px;color:var(--ink-dim);margin:.4em 0 1.2em}
+  td:first-child{white-space:nowrap}
+  /* diagrams sit on a paper card in both themes: mermaid fills are light-theme colours */
+  div.mermaid{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin:1.2em 0;overflow-x:auto;text-align:center}
+  /* wide tables and diagrams break out of the 960px prose column (up to 1240px), centred */
+  .md-wrap > table, div.mermaid{width:min(1240px,calc(100vw - 32px));max-width:none;position:relative;left:50%;transform:translateX(-50%);box-sizing:border-box}
+
+  </style>
+</head>
+<body>
+<div class="md-banner">Generated from <a href="spec.md">spec.md</a> by scripts/md2html.py &middot; do not edit this HTML by hand</div><div class="md-wrap">
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#spec-005--phone-desk-feature-pages-and-architecture-views"
+id="toc-spec-005--phone-desk-feature-pages-and-architecture-views">spec-005
+— Phone desk, feature pages and architecture views</a>
+<ul>
+<li><a href="#1-objective" id="toc-1-objective">1. Objective</a></li>
+<li><a href="#2-requirements" id="toc-2-requirements">2.
+Requirements</a></li>
+<li><a href="#3-plan" id="toc-3-plan">3. Plan</a></li>
+<li><a href="#3a-architecture" id="toc-3a-architecture">3a.
+Architecture</a></li>
+<li><a href="#4-class-diagram" id="toc-4-class-diagram">4. Class
+diagram</a></li>
+<li><a href="#4a-code-sketches" id="toc-4a-code-sketches">4a. Code
+sketches</a></li>
+<li><a href="#5-new-files" id="toc-5-new-files">5. New files</a></li>
+<li><a href="#6-modified-files" id="toc-6-modified-files">6. Modified
+files</a></li>
+<li><a href="#decisions-risks-non-goals"
+id="toc-decisions-risks-non-goals">Decisions, risks, non-goals</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1
+id="spec-005--phone-desk-feature-pages-and-architecture-views">spec-005
+— Phone desk, feature pages and architecture views</h1>
+<p><strong>Status:</strong> In Progress · owner said "just do it" (fp3,
+2026-12-19); parts 1-2 built 2026-12-20 · plan: <a
+href="../../docs/AUTONOMOUS_DESK.md">docs/AUTONOMOUS_DESK.md</a></p>
+<h2 id="1-objective">1. Objective</h2>
+<p>Use the desk from the phone, see every feature as a page like the
+trip-notebook desk (stage, next steps you / Claude, decision cards), and
+see the project through views that stay true to the code.</p>
+<h2 id="2-requirements">2. Requirements</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Status</th>
+<th>Requirement</th>
+<th>How we know it works</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1</td>
+<td>●</td>
+<td>The phone reaches the desk through <code>tailscale serve</code>; the
+desk stays bound to 127.0.0.1</td>
+<td><code>tests/test_phone.py::test_owner_device_through_serve_is_allowed</code>;
+real: phone address
+<code>https://&lt;pc&gt;.&lt;tailnet&gt;.ts.net</code> returns the
+page</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>●</td>
+<td>Only the owner's Tailscale login on the desk's tailnet name gets in;
+Funnel and other users are refused</td>
+<td><code>tests/test_phone.py::test_no_tailscale_user_is_refused</code>,
+<code>::test_other_tailscale_user_is_refused</code>,
+<code>::test_lan_address_still_refused</code></td>
+</tr>
+<tr>
+<td>R3</td>
+<td>●</td>
+<td>The phone's link survives restarts (stable token outside every
+repo)</td>
+<td><code>tests/test_phone.py::test_stable_token_survives_restart</code></td>
+</tr>
+<tr>
+<td>R4</td>
+<td>●</td>
+<td>At 700 px and below: one pane at a time, Home / Browse / Chat tabs,
+a badge when an approval waits, no side scroll</td>
+<td><code>tests/e2e/test_desk_e2e.py::test_phone_width_has_no_side_scroll</code>,
+<code>tests/e2e/test_phone_e2e.py::test_chat_tab_badge_when_approval_waits</code></td>
+</tr>
+<tr>
+<td>R5</td>
+<td>●</td>
+<td>A feature page drawn from
+<code>&lt;status_dir&gt;/&lt;id&gt;.json</code>: headline, now, stages,
+next steps you / Claude, decisions, lifecycle, details, links</td>
+<td><code>tests/e2e/test_phone_e2e.py::test_feature_page_on_a_phone_saves_an_answer</code></td>
+</tr>
+<tr>
+<td>R6</td>
+<td>●</td>
+<td>A tap saves the answer to <code>&lt;id&gt;.answers.json</code>,
+never to the status file; "Other…" when allowed</td>
+<td><code>tests/test_status.py::test_answer_saved_to_answers_file_not_status_file</code>,
+<code>::test_free_text_refused_when_other_not_allowed</code></td>
+</tr>
+<tr>
+<td>R7</td>
+<td>●</td>
+<td>Home shows "In flight" cards with "N for you"; the page follows the
+status file live</td>
+<td><code>tests/e2e/test_phone_e2e.py::test_feature_page_follows_the_status_file</code></td>
+</tr>
+<tr>
+<td>R8</td>
+<td>●</td>
+<td>desk.yaml <code>status_dir</code> and <code>lifecycle</code>
+(default 9 steps)</td>
+<td><code>tests/test_status.py::test_lifecycle_from_desk_yaml</code></td>
+</tr>
+<tr>
+<td>R9</td>
+<td>●</td>
+<td><code>arch/views.yaml</code> index; stale when a module changed
+since the view's commit; <code>check</code> fails CI on stale or
+uncovered</td>
+<td><code>tests/test_views.py::test_module_change_makes_view_stale_until_view_updated</code>,
+<code>::test_module_without_view_is_reported</code></td>
+</tr>
+<tr>
+<td>R10</td>
+<td>●</td>
+<td>Generated views: class diagrams, module graph, JSON Schema
+contracts</td>
+<td><code>tests/test_views.py::test_generated_class_diagram_and_deps_come_from_code</code>,
+<code>::test_json_schema_view</code></td>
+</tr>
+<tr>
+<td>R11</td>
+<td>●</td>
+<td>Views in the navigator with stale / unchecked badges; diagrams
+readable on a phone</td>
+<td><code>tests/test_views.py::test_navigator_reader_lists_views_with_stale_warning</code>;
+real: product-desk System view at 412 px</td>
+</tr>
+<tr>
+<td>R12</td>
+<td>●</td>
+<td>The agent is told the conventions (status files, answers, views
+commands) in every desk chat</td>
+<td><code>tests/test_status.py::test_agent_is_told_the_desk_conventions</code></td>
+</tr>
+<tr>
+<td>R13</td>
+<td>●</td>
+<td>product-desk keeps its own views; CI runs the views check and the
+tests on Windows</td>
+<td><code>tests/test_views.py::test_product_desk_own_views_are_complete</code>;
+<code>.github/workflows/ci.yml</code></td>
+</tr>
+<tr>
+<td>R14</td>
+<td>○</td>
+<td>First pass of views for trip-notebook and sim-bench</td>
+<td>real: their Views lists</td>
+</tr>
+<tr>
+<td>R15</td>
+<td>○</td>
+<td>The desk starts at Windows sign-in (owner's OK)</td>
+<td>real: after a restart the phone link works</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Definition of done:</strong> R1-R15 ●, the owner used it from
+the phone, REVIEW.md with no High finding.</p>
+<h2 id="3-plan">3. Plan</h2>
+<pre class="mermaid"><code>flowchart LR
+  A[&quot;phone.py, guard.py, __main__ --phone&quot;] --&gt; CA{{R1 R2 R3}}
+  B[&quot;phone.js / phone.css&quot;] --&gt; CB{{R4}}
+  C[&quot;status.py, feature.js / css, home.js, config.py&quot;] --&gt; CC{{R5 R6 R7 R8}}
+  D[&quot;views.py, readers.py, arch/&quot;] --&gt; CD{{R9 R10 R11 R13}}
+  E[&quot;agent_context.py, agent_session.py&quot;] --&gt; CE{{R12}}
+  F[&quot;first pass, Task Scheduler&quot;] --&gt; CF{{R14 R15}}</code></pre>
+<h2 id="3a-architecture">3a. Architecture</h2>
+<pre class="mermaid"><code>flowchart LR
+  PH[&quot;Phone&quot;] -- &quot;HTTPS, tailnet&quot; --&gt; TS[&quot;tailscale serve&quot;] -- &quot;HTTP 127.0.0.1&quot; --&gt; G[&quot;guard&quot;]
+  G --&gt; ST[&quot;/api/status&quot;] --&gt; SJ[&quot;.desk/status/*.json&quot;]
+  G --&gt; NAV[&quot;/api/nav (views reader)&quot;] --&gt; VY[&quot;arch/views.yaml&quot;]
+  AG[&quot;Claude (desk chat)&quot;] -- &quot;system prompt + conventions&quot; --&gt; SJ &amp; VY
+  CI[&quot;GitHub Actions&quot;] -- &quot;views check, pytest&quot; --&gt; VY</code></pre>
+<h2 id="4-class-diagram">4. Class diagram</h2>
+<pre class="mermaid"><code>classDiagram
+  direction TB
+  class LocalOnly {
+    ✎ remote_hosts
+    ✎ remote_logins
+    ✎ refusal(scope)
+  }
+  class StatusStore {
+    ✚ ids()
+    ✚ load(fid)
+    ✚ answers(fid)
+    ✚ answer(fid, decision, choice, note)
+  }
+  class FeatureStatus {
+    ✚ title
+    ✚ step
+    ✚ next
+    ✚ decisions
+  }
+  class ViewsIndex {
+    ✚ modules
+    ✚ views
+    ✚ load(root)
+    ✚ save(root)
+  }
+  class AgentSession {
+    ✎ append_prompt
+    ✎ options()
+  }
+  StatusStore --&gt; FeatureStatus
+  style LocalOnly fill:#FFF1D6,stroke:#C98A1B
+  style AgentSession fill:#FFF1D6,stroke:#C98A1B
+  style StatusStore fill:#E3F3E5,stroke:#3E8A4B
+  style FeatureStatus fill:#E3F3E5,stroke:#3E8A4B
+  style ViewsIndex fill:#E3F3E5,stroke:#3E8A4B</code></pre>
+<h2 id="4a-code-sketches">4a. Code sketches</h2>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># sketch, not final</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> refusal(<span class="va">self</span>, scope: <span class="bu">dict</span>) <span class="op">-&gt;</span> <span class="bu">str</span>:</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    via_tailnet <span class="op">=</span> <span class="bu">bool</span>(<span class="va">self</span>.remote_hosts) <span class="kw">and</span> _in_tailnet(client)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> hostname <span class="kw">in</span> <span class="va">self</span>.remote_hosts:</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> login <span class="kw">not</span> <span class="kw">in</span> <span class="va">self</span>.remote_logins: <span class="cf">return</span> <span class="st">&quot;not your device&quot;</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># sketch, not final</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> stale_views(root: Path, index: ViewsIndex) <span class="op">-&gt;</span> Dict[<span class="bu">str</span>, <span class="bu">str</span>]:</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    files <span class="op">=</span> changed_since(root, view.checked)</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {view.<span class="bu">id</span>: <span class="st">&quot;stale: ...&quot;</span> <span class="cf">if</span> <span class="bu">any</span> module path changed <span class="cf">else</span> <span class="st">&quot;&quot;</span>}</span></code></pre></div>
+<h2 id="5-new-files">5. New files</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Class</th>
+<th>Responsibility</th>
+<th>Methods</th>
+<th>Attributes</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>product_desk/phone.py</td>
+<td>Tailnet</td>
+<td>find the tailnet name, stable token, run tailscale serve</td>
+<td>read_tailnet, stable_token, serve</td>
+<td>host, login</td>
+<td>●</td>
+</tr>
+<tr>
+<td>product_desk/status.py</td>
+<td>StatusStore</td>
+<td>read status files, write answers, API</td>
+<td>ids, load, answers, answer</td>
+<td>root, dir</td>
+<td>●</td>
+</tr>
+<tr>
+<td>product_desk/views.py</td>
+<td>ViewsIndex</td>
+<td>views index, stale check, generate, stamp, CLI</td>
+<td>load, save, stale_views, generate</td>
+<td>modules, views</td>
+<td>●</td>
+</tr>
+<tr>
+<td>product_desk/agent_context.py</td>
+<td>–</td>
+<td>the desk conventions for the agent</td>
+<td>desk_context</td>
+<td>–</td>
+<td>●</td>
+</tr>
+<tr>
+<td>product_desk/static/phone.js</td>
+<td>–</td>
+<td>phone tabs</td>
+<td>show, current</td>
+<td>–</td>
+<td>●</td>
+</tr>
+<tr>
+<td>product_desk/static/feature.js</td>
+<td>–</td>
+<td>feature pages, In flight cards</td>
+<td>section, show</td>
+<td>–</td>
+<td>●</td>
+</tr>
+<tr>
+<td>arch/</td>
+<td>–</td>
+<td>product-desk's own views</td>
+<td>–</td>
+<td>–</td>
+<td>●</td>
+</tr>
+<tr>
+<td>.github/workflows/ci.yml</td>
+<td>–</td>
+<td>views check + tests on Windows</td>
+<td>–</td>
+<td>–</td>
+<td>●</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-modified-files">6. Modified files</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Class / function</th>
+<th>Today</th>
+<th>After this spec</th>
+<th>Req</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>product_desk/routes/guard.py</td>
+<td>LocalOnly</td>
+<td>127.0.0.1 only</td>
+<td>+ tailnet name with owner login</td>
+<td>R1 R2</td>
+<td>●</td>
+</tr>
+<tr>
+<td>product_desk/prefs.py</td>
+<td>Prefs</td>
+<td>–</td>
+<td><code>phone: {hosts, logins}</code></td>
+<td>R1</td>
+<td>●</td>
+</tr>
+<tr>
+<td>product_desk/config.py</td>
+<td>DeskConfig</td>
+<td>–</td>
+<td><code>status_dir</code>, <code>lifecycle</code>, Views in the
+default navigator</td>
+<td>R8 R11</td>
+<td>●</td>
+</tr>
+<tr>
+<td>product_desk/readers.py</td>
+<td>ViewsReader</td>
+<td>–</td>
+<td>views reader</td>
+<td>R11</td>
+<td>●</td>
+</tr>
+<tr>
+<td>product_desk/agent_session.py</td>
+<td>AgentSession.options</td>
+<td>no system prompt</td>
+<td>Claude Code preset + desk conventions</td>
+<td>R12</td>
+<td>●</td>
+</tr>
+<tr>
+<td>product_desk/static/home.js</td>
+<td>render</td>
+<td>–</td>
+<td>In flight cards</td>
+<td>R7</td>
+<td>●</td>
+</tr>
+</tbody>
+</table>
+<h2 id="decisions-risks-non-goals">Decisions, risks, non-goals</h2>
+<ul>
+<li>Decisions: see <code>arch/adr/README.md</code> (0001-0007).</li>
+<li>Risk: the PC must be on; the phone shows nothing when it is off
+(phase 3 cloud copy).</li>
+<li>Risk: switching the desk chat to Claude Code's system prompt changes
+how the agent answers (closer to the CLI).</li>
+<li>Non-goals: voice (spec-006), the loop (spec-007), the cloud copy
+(spec-008).</li>
+</ul>
+</div><script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>
+document.querySelectorAll("pre.mermaid").forEach(function (pre) {
+  var div = document.createElement("div");
+  div.className = "mermaid";
+  div.textContent = pre.textContent;
+  pre.replaceWith(div);
+});
+mermaid.initialize({startOnLoad: false, securityLevel: "loose"});
+mermaid.run({querySelector: "div.mermaid"});
+</script>
+</body>
+</html>

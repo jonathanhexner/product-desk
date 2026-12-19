@@ -25,6 +25,8 @@ from product_desk.review_api import review_router
 from product_desk.routes.chat import chat_router
 from product_desk.routes.documents import DOC_SANDBOX, documents_factory, documents_router
 from product_desk.routes.guard import LocalOnly
+from product_desk.status import status_router
+from product_desk.agent_context import desk_context
 from product_desk.routes.hub import ProjectHub
 from product_desk.routes.projects import projects_router
 from product_desk.sessions_api import indexed, sessions_router
@@ -53,7 +55,8 @@ def create_app(registry: ProjectRegistry, launch_token: str, watch_interval: flo
         hub = hub_for(project)
         cli_path, _ = resolve_cli(registry.prefs.cli)
         return AgentSession(project.root, project.name, hub.emit, watcher=hub.watcher,
-                            permission_mode=registry.prefs.permission_mode, cli_path=cli_path)
+                            permission_mode=registry.prefs.permission_mode, cli_path=cli_path,
+                            append_prompt=desk_context(project.root, project.config))
 
     store = TranscriptStore(registry.prefs.path.parent / "sessions")       # session list per project (R12)
     registry.set_session_factory(indexed(session_factory or make_session, store))
@@ -130,5 +133,7 @@ def create_app(registry: ProjectRegistry, launch_token: str, watch_interval: flo
     app.include_router(personas_router(registry, lambda p: hub_for(p).emit, persona_client_factory))  # spec-002 3.1
     app.include_router(feedback_router(registry, lambda p: hub_for(p).watcher.mark_own))   # spec-002 R5-R8
     app.include_router(review_router(registry, lambda p, path: hub_for(p).watcher.mark_own(path)))   # spec-002 R9-R12
+    app.include_router(status_router(registry, lambda p: hub_for(p).watcher.mark_own))   # spec-005 feature pages
     app.mount("/static", StaticFiles(directory=STATIC), name="static")
-    return LocalOnly(app, launch_token)
+    phone = registry.prefs.phone
+    return LocalOnly(app, launch_token, phone.hosts if phone else (), phone.logins if phone else ())

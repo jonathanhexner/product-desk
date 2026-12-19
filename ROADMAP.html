@@ -284,7 +284,7 @@ questions (owner)</a></li>
 <h1 id="product-desk--roadmap">product-desk — Roadmap</h1>
 <p>The one roadmap for this repo. Every spec gets a row in the Specs
 table; stage and decision changes are recorded here. <strong>Status as
-of 2026-12-18.</strong> Interactive version with product mock, system
+of 2026-12-20.</strong> Interactive version with product mock, system
 design, subsystems and roadmap: <a
 href="docs/roadmap.html">docs/roadmap.html</a>.</p>
 <h2 id="colour-key">Colour key</h2>
@@ -694,13 +694,37 @@ your own try</td>
 href="specs/003-ask-from-page/tasks.html">tasks</a> · <a
 href="specs/003-ask-from-page/updates.html">updates</a></td>
 </tr>
+<tr>
+<td><a href="specs/004-home-screen/spec.html">004</a></td>
+<td>Home screen: project tiles, status board with lanes, list counts,
+sessions to resume, action buttons; shown when no document is open</td>
+<td>2 add-on</td>
+<td>Code Review: built 2026-12-18 on the owner's "just do it"; 3 browser
+tests, checked on the owner's three projects; waiting for your try</td>
+<td><a href="specs/004-home-screen/brief.html">brief</a> · <a
+href="specs/004-home-screen/tasks.html">tasks</a> · <a
+href="specs/004-home-screen/updates.html">updates</a></td>
+</tr>
+<tr>
+<td><a href="specs/005-phone-desk/spec.html">005</a></td>
+<td>Phone desk, feature pages, architecture views: Tailscale access,
+phone tabs, a page per feature with decision cards, <code>arch/</code>
+views with a stale check, CI</td>
+<td>3</td>
+<td>In Progress: parts 1-2 built 2026-12-20 on the owner's "just do it";
+open: first pass of views for trip-notebook and sim-bench, start at
+sign-in, your phone try, its REVIEW.md</td>
+<td><a href="specs/005-phone-desk/tasks.html">tasks</a> · <a
+href="specs/005-phone-desk/updates.html">updates</a> · <a
+href="docs/AUTONOMOUS_DESK.md">plan</a></td>
+</tr>
 </tbody>
 </table>
 <p><strong>Code:</strong> <code>main</code> (created 2026-12-18 from
 <code>poc/persona-pipeline</code>, which contains
 <code>spec/001-w1</code>), pushed to the public repo
-github.com/jonathanhexner/product-desk. 284 tests pass (39 in a
-browser), 2026-12-18 on <code>closeout/w7</code>.</p>
+github.com/jonathanhexner/product-desk. 287 tests pass (42 in a
+browser), 2026-12-18 on <code>feat/home-screen</code>.</p>
 <h2 id="decisions">Decisions</h2>
 <ul>
 <li><p>2026-11-27: generic tool in its own repo
@@ -716,6 +740,9 @@ into W3.</p></li>
 <li><p>2026-11-28: spec-002 trial settings: feedback.md in git; personas
 read the whole repo, read-only; Ask all capped at $1.00 per
 click.</p></li>
+<li><p>2026-12-18 (owner): the desk felt "too close to reading a
+document"; add a visual home screen, "just do it" (spec-004, written
+after the build).</p></li>
 <li><p>2026-12-18 (owner, on the status page): commit the pipeline work
 (done, <code>main</code> created); Stage 2 before the pipeline; phone
 approvals reuse the owner's existing Telegram bot (configured, test
@@ -728,6 +755,15 @@ layout and role, as an open / close panel (no role hides it);
 <strong>public GitHub repo</strong>
 (github.com/jonathanhexner/product-desk, <code>main</code>
 pushed).</p></li>
+<li><p>2026-12-20 (owner, 25 answers on the round 2/3 page): the views
+are the core of the product, kept in each repo under <code>arch/</code>,
+generated where possible, a stale view blocks the build; phone first
+through Tailscale, Supabase cloud copy later; voice from ChatGPT tested
+through a Funnel door; merge policy per project (default: the agent
+judges); "ask once" rules opt-in per project (product-desk and
+trip-notebook first). Plan: <a
+href="docs/AUTONOMOUS_DESK.md">docs/AUTONOMOUS_DESK.md</a>; decisions:
+<a href="arch/adr/README.md">arch/adr</a>.</p></li>
 </ul>
 <h2 id="open-questions-owner">Open questions (owner)</h2>
 <p>None open (all answered 2026-12-18). Still owed by the owner: the

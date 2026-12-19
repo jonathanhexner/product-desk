@@ -1,0 +1,132 @@
+# Classes of the new modules (generated)
+
+_Generated from the code by `python -m product_desk.views generate`; do not edit by hand._
+
+```mermaid
+classDiagram
+  direction TB
+  class StatusError {
+  }
+  class Stage {
+    +label
+    +state
+    +note
+  }
+  class NextStep {
+    +who
+    +what
+    +when
+  }
+  class Option {
+    +id
+    +label
+    +detail
+    +recommended
+  }
+  class Decision {
+    +id
+    +question
+    +why
+    +options
+    +allow_other
+  }
+  class Item {
+    +text
+    +state
+  }
+  class Detail {
+    +title
+    +summary
+    +state
+    +items
+  }
+  class Link {
+    +label
+    +href
+  }
+  class FeatureStatus {
+    +id
+    +title
+    +headline
+    +updated
+    +step
+    +stages
+    +now
+    +next
+    +decisions
+    +details
+    +links
+  }
+  class Answer {
+    +choice
+    +note
+    +at
+  }
+  class AnswerIn {
+    +project
+    +decision
+    +choice
+    +note
+  }
+  class StatusStore {
+    +__init__(root, status_dir)
+    +ids()
+    +load(fid)
+    +answers(fid)
+    +answer(fid, decision, choice, note)
+  }
+  class FeatureSummary {
+    +id
+    +title
+    +headline
+    +updated
+    +step
+    +waiting
+    +error
+  }
+  class StatusList {
+    +features
+    +lifecycle
+  }
+  class FeaturePage {
+    +status
+    +answers
+    +lifecycle
+  }
+  class ViewsError {
+  }
+  class ModuleSpec {
+    +id
+    +title
+    +paths
+    +subsystem
+  }
+  class Generator {
+    +kind
+    +paths
+    +models
+  }
+  class ViewSpec {
+    +id
+    +title
+    +kind
+    +file
+    +modules
+    +features
+    +checked
+    +generate
+  }
+  class ViewsIndex {
+    +modules
+    +views
+    +load(root, index)
+    +save(root, index)
+    +module(mid)
+  }
+  class PhoneError {
+  }
+  class Tailnet {
+    +host
+    +login
+  }
+```
