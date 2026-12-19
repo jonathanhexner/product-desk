@@ -2,6 +2,11 @@
 
 Every change, newest first: date, tag ([FEATURE]/[BUGFIX]/[REFACTOR]/[DOCS]/[TEST]/[CONFIG]/[PERF]), files, change, reason.
 
+### 2026-12-20 [CONFIG] Start the desk and the voice door at sign-in
+**Files**: new `scripts/desk-autostart.bat`.
+**Change**: starts the desk (`--no-browser`, phone access from prefs) and `product_desk.voice`, minimized; the owner's Startup folder has a shortcut to it (a sign-in task needs admin rights). Tailscale keeps the serve and funnel settings across restarts.
+**Reason**: owner, 2026-12-20 (report t4): the phone link must work after a restart.
+
 ### 2026-12-20 [FEATURE] The voice door for ChatGPT (spec-006, first cut)
 **Files**: new `product_desk/voice.py`, `tests/test_voice.py`; changed `agent_context.py` (inbox), `arch/` (voice module, phone subsystem, data, deploy).
 **Change**: a separate MCP server (streamable HTTP, stateless) on 127.0.0.1:8767 at `/voice/<secret>/mcp`, published by `tailscale funnel` on port 8443 only. Tools: list_projects, project_status, whats_new, open_decisions, answer_decision (spoken label maps to the option id), add_request (appends to `.desk/inbox.md`). No tool starts runs, merges or edits. DNS-rebinding protection limits Host to the tailnet name. The agent is told to pick up and tick inbox lines.
