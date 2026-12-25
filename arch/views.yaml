@@ -131,7 +131,7 @@ views:
   - status
   - views
   - page
-  checked: 2ce53fc1cdec982cb102cac5f56773aa754836e3
+  checked: 81503180d988a8ee5dac3b86b24ae75859f871e8
 - id: sub-server
   title: Server, guard and page
   kind: subsystem
@@ -141,7 +141,7 @@ views:
   - config
   - page
   - actions
-  checked: 2ce53fc1cdec982cb102cac5f56773aa754836e3
+  checked: 81503180d988a8ee5dac3b86b24ae75859f871e8
 - id: sub-documents
   title: Documents, navigator and views
   kind: subsystem
@@ -168,7 +168,7 @@ views:
   - phone
   - status
   - voice
-  checked: 2ce53fc1cdec982cb102cac5f56773aa754836e3
+  checked: 81503180d988a8ee5dac3b86b24ae75859f871e8
 - id: sub-review
   title: Personas and review
   kind: subsystem
