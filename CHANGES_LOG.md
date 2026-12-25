@@ -2,6 +2,11 @@
 
 Every change, newest first: date, tag ([FEATURE]/[BUGFIX]/[REFACTOR]/[DOCS]/[TEST]/[CONFIG]/[PERF]), files, change, reason.
 
+### 2026-12-25 [BUGFIX] Phone: tab bar lost on Browse; blank-looking Home while loading
+**Files**: `product_desk/static/index.html`, `static/home.js`.
+**Change**: a long roadmap status label (no wrapping) made the Browse list 1227px wide, so the phone zoomed out and the fixed tab bar left the screen; labels now wrap and status pills clamp to two lines at most 45% wide. Home shows "Loading the project page…" instead of "Pick a document in the navigator." during the 2-4 s it takes to load.
+**Reason**: found while taking real phone screenshots for the owner's setup guide.
+
 ### 2026-12-25 [FEATURE] App icon for the phone home screen
 **Files**: new `product_desk/static/manifest.json`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`, `favicon.png`; changed `static/index.html`.
 **Change**: a web app manifest (standalone, theme colour) and icons (three linked view cards on the accent blue). The manifest has no `start_url`, so a home-screen icon opens the exact page it was added from, launch token included.

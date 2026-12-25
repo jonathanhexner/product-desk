@@ -231,7 +231,11 @@
   }
   window.DeskHome = {
     /** Show the home screen for this project in the document pane. */
-    show: function(pid){ shownFor = pid; render(pid); },
+    show: function(pid){
+      shownFor = pid;
+      if (!document.getElementById('home')){ pane.textContent = ''; pane.appendChild(el('p', 'Loading the project page…', 'hm-empty')); }
+      render(pid);
+    },
     /** A document opened: stop updating the home screen. */
     hide: function(){ shownFor = ''; loading++; },
     /** Files changed: refresh the home screen if it is showing (batched). */
