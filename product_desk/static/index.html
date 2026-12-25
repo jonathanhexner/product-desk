@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Product Desk</title>
+<!-- No start_url in the manifest: a home-screen icon then opens the page it was added from, launch token included. -->
+<link rel="manifest" href="/static/manifest.json">
+<link rel="icon" type="image/png" href="/static/favicon.png">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+<meta name="theme-color" content="#2f55c8">
+<meta name="mobile-web-app-capable" content="yes">
 <style>
 :root{--bg:#f5f4f0;--surface:#fff;--line:#e2dfd8;--fg:#1c1b19;--muted:#5f5b54;--accent:#2f55c8;--warn-bg:#fff4dc;--warn:#7a4e00;--bad:#a3352b}
 @media (prefers-color-scheme:dark){:root{--bg:#141412;--surface:#1e1d1a;--line:#36332e;--fg:#ecebe7;--muted:#a8a39a;--accent:#8fa8f2;--warn-bg:#3a2f17;--warn:#f0c674;--bad:#f2a49d;color-scheme:dark}}

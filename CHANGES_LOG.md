@@ -2,6 +2,11 @@
 
 Every change, newest first: date, tag ([FEATURE]/[BUGFIX]/[REFACTOR]/[DOCS]/[TEST]/[CONFIG]/[PERF]), files, change, reason.
 
+### 2026-12-25 [FEATURE] App icon for the phone home screen
+**Files**: new `product_desk/static/manifest.json`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`, `favicon.png`; changed `static/index.html`.
+**Change**: a web app manifest (standalone, theme colour) and icons (three linked view cards on the accent blue). The manifest has no `start_url`, so a home-screen icon opens the exact page it was added from, launch token included.
+**Reason**: owner, 2026-12-25: "Add to home screen" gave a broken icon, because the page had none.
+
 ### 2026-12-20 [CONFIG] Start the desk and the voice door at sign-in
 **Files**: new `scripts/desk-autostart.bat`.
 **Change**: starts the desk (`--no-browser`, phone access from prefs) and `product_desk.voice`, minimized; the owner's Startup folder has a shortcut to it (a sign-in task needs admin rights). Tailscale keeps the serve and funnel settings across restarts.
