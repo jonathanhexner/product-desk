@@ -131,7 +131,7 @@ views:
   - status
   - views
   - page
-  checked: 81503180d988a8ee5dac3b86b24ae75859f871e8
+  checked: 4f165b4aa50e433ab9a5692ad5292cba91d1491f
 - id: sub-server
   title: Server, guard and page
   kind: subsystem
@@ -141,7 +141,7 @@ views:
   - config
   - page
   - actions
-  checked: 81503180d988a8ee5dac3b86b24ae75859f871e8
+  checked: 4f165b4aa50e433ab9a5692ad5292cba91d1491f
 - id: sub-documents
   title: Documents, navigator and views
   kind: subsystem
