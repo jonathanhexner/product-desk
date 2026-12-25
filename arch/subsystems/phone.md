@@ -20,3 +20,5 @@ flowchart TB
   VO -- "appends" --> IN[".desk/inbox.md"]
   IN -- "picked up" --> AG
 ```
+
+**Home-screen icon.** `static/manifest.json` and the icons make "Add to home screen" give a real app icon. The manifest has no `start_url`, so the icon opens the link it was added from, token included; a link without `?t=` would load the page but not the chat.
