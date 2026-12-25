@@ -2,6 +2,11 @@
 
 Every change, newest first: date, tag ([FEATURE]/[BUGFIX]/[REFACTOR]/[DOCS]/[TEST]/[CONFIG]/[PERF]), files, change, reason.
 
+### 2026-12-25 [BUGFIX] PRD links "not found"; diagrams blank on the phone
+**Files**: `product_desk/readers.py`, `static/desk.js`, `tests/test_readers.py`.
+**Change**: `md_table` links now resolve relative to the file holding the table, as Markdown does (trip-notebook's `prds/README.md` links `0001-x/prd.md`; all 91 PRDs failed to open). Diagrams on a phone now fit the screen width, with an "Enlarge diagram" button (2.5x, centred, scrolls sideways) instead of drawing at full size (a 2260px system diagram showed only an empty corner).
+**Reason**: owner, 2026-12-25, from the phone: "md file missing", "where are all the flow charts and diagrams?"
+
 ### 2026-12-25 [BUGFIX] Phone: tab bar lost on Browse; blank-looking Home while loading
 **Files**: `product_desk/static/index.html`, `static/home.js`.
 **Change**: a long roadmap status label (no wrapping) made the Browse list 1227px wide, so the phone zoomed out and the fixed tab bar left the screen; labels now wrap and status pills clamp to two lines at most 45% wide. Home shows "Loading the project page…" instead of "Pick a document in the navigator." during the 2-4 s it takes to load.

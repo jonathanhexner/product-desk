@@ -73,14 +73,17 @@
     var data = JSON.stringify(text).replace(/</g, '\\u003c');
     return '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:15px/1.6 system-ui,sans-serif;max-width:920px;margin:24px auto;padding:0 16px;color:#1c1b19}' +
       'table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%}td,th{border:1px solid #ddd;padding:4px 8px}pre{background:#f5f4f0;padding:10px;overflow:auto}' +
-      '.mermaid{overflow-x:auto;-webkit-overflow-scrolling:touch}@media (max-width:700px){.mermaid svg{max-width:none!important}}</style>' +
+      '.mermaid{overflow-x:auto;-webkit-overflow-scrolling:touch}.zoom{display:block;margin:12px 0 4px;font:inherit;font-size:13px;border:1px solid #ccc;border-radius:8px;background:#fff;padding:4px 10px}</style>' +
       MD_LIBS + '<div id="out"></div><script>var md=' + data + ';' +
       'document.getElementById("out").innerHTML = window.marked ? marked.parse(md) : "<pre>" + md.replace(/&/g,"&amp;").replace(/</g,"&lt;") + "</pre>";' +
       'var seen={};document.querySelectorAll("#out h1,#out h2,#out h3,#out h4,#out h5,#out h6").forEach(function(h){if(h.id)return;' +
       'var b=h.textContent.replace(/\\s+/g," ").trim().toLowerCase().replace(/[^\\w\\- ]+/g,"").replace(/ /g,"-").slice(0,120)||"section",id=b,n=1;' +
       'while(seen[id]||document.getElementById(id)){id=b+"-"+n++;}seen[id]=1;h.id=id;});' +
       'document.querySelectorAll("code.language-mermaid").forEach(function(c){var d=document.createElement("div");d.className="mermaid";d.textContent=c.textContent;c.parentNode.replaceWith(d);});' +
-      'if (window.mermaid){var w=innerWidth>700;mermaid.initialize({startOnLoad:false,flowchart:{useMaxWidth:w},sequence:{useMaxWidth:w},class:{useMaxWidth:w},state:{useMaxWidth:w},er:{useMaxWidth:w}});mermaid.run();}<\/script>' +
+      'if (window.mermaid){mermaid.initialize({startOnLoad:false});mermaid.run().then(function(){if(innerWidth>700)return;' +
+      // Phones: diagrams fit the width; a button shows one at full size, scrolling sideways (spec-005).
+      'document.querySelectorAll(".mermaid svg").forEach(function(svg){var fit=svg.style.maxWidth,b=document.createElement("button");b.className="zoom";b.textContent="Enlarge diagram";' +
+      'b.onclick=function(){var big=b.textContent==="Enlarge diagram",box=svg.parentNode;svg.style.maxWidth=big?"none":fit;svg.style.width=big?Math.min(parseFloat(fit)||9999,box.clientWidth*2.5)+"px":"";b.textContent=big?"Fit to screen":"Enlarge diagram";box.scrollLeft=(box.scrollWidth-box.clientWidth)/2;};svg.parentNode.before(b);});});}<\/script>' +
       (picker ? '<script>' + picker.replace(/<\/(script)/gi, '<\\/$1') + '<\/script>' : '');
   }
   var ASK_NOTE = 'Ask mode on: click a heading, row or diagram box (Esc leaves)';

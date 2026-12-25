@@ -47,6 +47,18 @@ def _rel(project_root: Path, path: Path) -> str:
     return path.resolve().relative_to(project_root.resolve()).as_posix()
 
 
+def _link_target(project_root: Path, table_file: Path, href: str) -> str:
+    """A table link, relative to the file holding the table (as Markdown reads it), as a project path."""
+    href = href.strip().split("#")[0]
+    if not href or re.match(r"^[a-z][a-z0-9+.-]*:", href, re.I):
+        return href
+    target = (project_root / href.lstrip("/")) if href.startswith("/") else (table_file.parent / href)
+    try:
+        return _rel(project_root, target)
+    except ValueError:
+        return href
+
+
 def _read_file(project_root: Path, source: NavSource) -> tuple[Path, List[str]]:
     if not source.file:
         raise ReaderError(f"source '{source.title}': reader {source.reader} needs 'file'")
@@ -97,7 +109,7 @@ class MdTableReader(Reader):
             link = LINK.search(row)
             text = [LINK.sub(r"\1", c) for c in cells[:2]]
             status = LINK.sub(r"\1", cells[status_col]) if status_col is not None and status_col < len(cells) else ""
-            target = link.group(2) if link else _rel(project_root, path)
+            target = _link_target(project_root, path, link.group(2)) if link else _rel(project_root, path)
             items.append(NavItem(label=" ".join(t for t in text if t), path=target, status=status))
         return items
 

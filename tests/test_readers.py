@@ -87,3 +87,12 @@ def test_runs_reader_lists_pipeline_runs(tmp_path):
     (tmp_path / ".desk" / "runs" / "no-page" / "run.yaml").write_text("request: x\n", encoding="utf-8")
     items = READERS["runs"].read(tmp_path, NavSource(title="Runs", reader="runs", glob=".desk/runs/*/run.yaml"))
     assert [(i.label, i.path, i.status) for i in items] == [("How does it work?", ".desk/runs/20261205-1-how-does-it-work/index.html", "waiting")]
+
+
+def test_md_table_links_are_relative_to_the_table_file(tmp_path):
+    (tmp_path / "prds" / "0001-a").mkdir(parents=True)
+    (tmp_path / "prds" / "0001-a" / "prd.md").write_text("# A\n", encoding="utf-8")
+    (tmp_path / "prds" / "README.md").write_text(
+        "| PRD | Status |\n|---|---|\n| [A](0001-a/prd.md) | done |\n| [Top](../ROADMAP.md#x) | open |\n", encoding="utf-8")
+    items = read(tmp_path, reader="md_table", file="prds/README.md")
+    assert [i.path for i in items] == ["prds/0001-a/prd.md", "ROADMAP.md"]
