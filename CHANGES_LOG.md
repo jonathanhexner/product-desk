@@ -2,6 +2,11 @@
 
 Every change, newest first: date, tag ([FEATURE]/[BUGFIX]/[REFACTOR]/[DOCS]/[TEST]/[CONFIG]/[PERF]), files, change, reason.
 
+### 2026-12-27 [BUGFIX] A late old home screen could paint over the projects
+**Files**: `static/desk.js`, `static/workspace.js`.
+**Change**: on first load desk.js leaves the first screen to the workspace whenever workspace.js is on the page, and every workspace screen cancels a pending spec-004 home render.
+**Reason**: CI timed out waiting for the projects screen.
+
 ### 2026-12-27 [FEATURE] A feature opens as a decision brief (spec-009 R11)
 **Files**: `status.py` (Brief, Option.implications), `workspace.py` (prd_sections, feature_brief), `agent_context.py`, `static/{workspace,feature,desk}.js`, `static/workspace.css`, `arch/subsystems/workspace.md`, tests.
 **Change**: the first tab of a feature is a one-page brief, built like a management presentation: the ask (with the recommended option and the decision's own brief), key numbers, problem and background with links into the architecture, one large key chart, the decisions with each option's implications, the seven personas at a glance (tap for concerns and fixes), impact (product, engineering, business), risks (the brief's and each worried persona's), and "dive deeper" links. Until the agent writes `brief`, problem, background and impact come from the PRD. Views are grouped under one tab. A "Full width" button hides the navigator and chat. Diagrams start at a readable size (at least 80%) with Fit / − / 100% / +, and embedded documents grow to their own height.

@@ -581,6 +581,7 @@
   // --- router ------------------------------------------------------------------------------------------------
   async function render(r){
     route = r; var mine = ++seq;
+    if (window.DeskHome && r.name !== 'all') DeskHome.hide();    // a late spec-004 home never paints over this screen
     crumbs();
     try {
       if (r.pid && window.DeskDoc && DeskDoc.project() !== r.pid) await DeskDoc.switchProject(r.pid, false);

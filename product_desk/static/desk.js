@@ -169,7 +169,7 @@
     nav.querySelectorAll('li.doc[aria-current]').forEach(function(li){ li.removeAttribute('aria-current'); });
     if (homeBtn) homeBtn.setAttribute('aria-pressed', 'true');
     if (window.DeskWorkspace && sel.value){ DeskWorkspace.home(sel.value, first === true); return; }    // spec-009 timeline
-    if (first === true && document.getElementById('crumbbar')) return;
+    if (first === true && document.querySelector('script[src$="workspace.js"]')) return;   // it draws the first screen when it loads
     if (window.DeskHome && sel.value){ DeskHome.show(sel.value); return; }
     docPane.textContent = ''; docPane.appendChild(el('p', 'Pick a document in the navigator.'));
   }
