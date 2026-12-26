@@ -138,7 +138,7 @@ views:
   - status
   - views
   - page
-  checked: 262d7475d90632dd3f38cdd33c0ee5c7855256ca
+  checked: f5f67a18dc9a3aed74fe4b0c2a6fd60c621b2960
 - id: sub-server
   title: Server, guard and page
   kind: subsystem
@@ -177,7 +177,7 @@ views:
   - personas
   features:
   - 009
-  checked: 262d7475d90632dd3f38cdd33c0ee5c7855256ca
+  checked: f5f67a18dc9a3aed74fe4b0c2a6fd60c621b2960
 - id: sub-phone
   title: Phone and feature pages
   kind: subsystem
@@ -186,7 +186,7 @@ views:
   - phone
   - status
   - voice
-  checked: 262d7475d90632dd3f38cdd33c0ee5c7855256ca
+  checked: f5f67a18dc9a3aed74fe4b0c2a6fd60c621b2960
 - id: sub-review
   title: Personas and review
   kind: subsystem
@@ -217,7 +217,7 @@ views:
   modules:
   - status
   - phone
-  checked: 262d7475d90632dd3f38cdd33c0ee5c7855256ca
+  checked: f5f67a18dc9a3aed74fe4b0c2a6fd60c621b2960
 - id: seq-phone
   title: A phone request through Tailscale
   kind: sequence
@@ -233,7 +233,7 @@ views:
   modules:
   - status
   - views
-  checked: 262d7475d90632dd3f38cdd33c0ee5c7855256ca
+  checked: f5f67a18dc9a3aed74fe4b0c2a6fd60c621b2960
 - id: data
   title: Files the desk reads and writes
   kind: data
@@ -243,7 +243,7 @@ views:
   - status
   - views
   - chat
-  checked: 262d7475d90632dd3f38cdd33c0ee5c7855256ca
+  checked: f5f67a18dc9a3aed74fe4b0c2a6fd60c621b2960
 - id: contracts
   title: Data contracts (generated)
   kind: contract
@@ -251,7 +251,7 @@ views:
   modules:
   - status
   - views
-  checked: 262d7475d90632dd3f38cdd33c0ee5c7855256ca
+  checked: f5f67a18dc9a3aed74fe4b0c2a6fd60c621b2960
   generate:
     kind: json-schema
     models:
@@ -266,7 +266,7 @@ views:
   - status
   - views
   - phone
-  checked: 262d7475d90632dd3f38cdd33c0ee5c7855256ca
+  checked: f5f67a18dc9a3aed74fe4b0c2a6fd60c621b2960
   generate:
     kind: py-classes
     paths:
@@ -291,7 +291,7 @@ views:
   - views
   - channels
   - pipeline
-  checked: 262d7475d90632dd3f38cdd33c0ee5c7855256ca
+  checked: f5f67a18dc9a3aed74fe4b0c2a6fd60c621b2960
   generate:
     kind: py-deps
     paths:
@@ -317,7 +317,7 @@ views:
   - phone
   features:
   - spec-005
-  checked: 262d7475d90632dd3f38cdd33c0ee5c7855256ca
+  checked: f5f67a18dc9a3aed74fe4b0c2a6fd60c621b2960
 - id: adr
   title: Decision log
   kind: adr
