@@ -2,6 +2,11 @@
 
 Every change, newest first: date, tag ([FEATURE]/[BUGFIX]/[REFACTOR]/[DOCS]/[TEST]/[CONFIG]/[PERF]), files, change, reason.
 
+### 2026-12-27 [DOCS] Decision cards say "decision brief"
+**Files**: `static/feature.js`.
+**Change**: the card's first link reads "Read the decision brief first" (and "No decision brief linked yet").
+**Reason**: the owner's term since 2026-12-26 (CLAUDE.md "Every ask comes with a decision brief").
+
 ### 2026-12-27 [BUGFIX] A web link given as a view's `file` opens in a new tab
 **Files**: `status.py`, `tests/test_workspace.py`.
 **Change**: a view whose `file` is an http(s) address is treated as `href` (decision briefs live as artifacts), instead of failing as a missing project file.
