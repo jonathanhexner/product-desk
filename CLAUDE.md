@@ -12,6 +12,12 @@ Rules for Claude Code in this repo. Full context for new sessions: `HANDOFF.md`,
 - Stop and ask only for the irreversible: going public, pushing or merging outside the merge policy, deleting real data, spending over the daily cap, legal or privacy text, or an end goal that is truly unclear.
 - Keep each feature's page current: `.desk/status/<id>.json` (the owner's taps land in `<id>.answers.json`; never write that file).
 
+## Every decision comes with a guide (mandatory; owner, 2026-12-26)
+- Never put a decision, approval or "please review" in front of the owner as text alone. Each one links a guide page that shows, for that decision: what was done or will be done as a flowchart; the data or class diagram of what changes; a mock of the feature, or before/after screenshots on one of the project's sample trips or fixtures; "what to look for in the app" as numbered steps; the real numbers behind it; and each option's consequence with a recommendation.
+- In `.desk/status/<id>.json` the guide is the first entry in `links`, and its diagrams, mocks and screenshots go in `views` and `shots`. A decision without them isn't ready to show.
+- Before asking, check the answers file: if the owner already answered, report what was done, never ask again.
+- Why: on 2026-12-26 the owner was asked to approve a clean-up from a text card, couldn't tell what it meant, and said guiding information to make decisions "is the heart of the product development tool".
+
 ## Views stay true (mandatory)
 - `arch/views.yaml` lists the modules and the views. A change to a module updates every view covering it.
 - `python -m product_desk.views generate .` rewrites the generated views; `check .` must pass; after the commit, `stamp . <ids>` and commit `arch/views.yaml`.

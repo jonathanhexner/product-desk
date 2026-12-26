@@ -15,3 +15,4 @@ Small follow-ups and housekeeping. Bigger work gets a spec (see ROADMAP.md).
 - [ ] spec-001 L2: update the switcher's "N waiting" badge live (on approval events from other projects), not only on page load.
 - [ ] spec-001 L3: refresh the action buttons when desk.yaml changes (today: on page load or project switch).
 - [ ] spec-002: run `/code-review` on spec-002 → its REVIEW.md; read Part 4 persona views into the findings table (R10).
+- [ ] Owner 2026-12-26 (product requirement, the heart of the desk): a decision card must carry guiding information (guide link, views: flow/classes/mock, shots on a sample trip, what-to-look-for steps, real numbers, recommended option). The desk should flag or hold back a decision whose status JSON has no guide link and no views/shots, and the feature page should show the guide's diagrams and shots right next to the card. Probably part of spec-009 (views/shots) or a new spec. See CLAUDE.md "Every decision comes with a guide".

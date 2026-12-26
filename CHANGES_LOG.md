@@ -275,3 +275,8 @@ Every change, newest first: date, tag ([FEATURE]/[BUGFIX]/[REFACTOR]/[DOCS]/[TES
 **Files**: `CLAUDE.md`, `README.md`, `ROADMAP.md` (+ HTML), `CHANGES_LOG.md`, `specs/001-desk-core/{spec,tasks,updates}.md` (+ HTML), `specs/001-desk-core/brief.html`.
 **Change**: project rules, README with the `desk.yaml` idea, roadmap with two stages, and spec-001 (15 requirements, 7 steps; W1-W3 = thin desk) generalised from sim-bench spec-121.
 **Reason**: owner decision 2026-11-27 to make the desk a generic tool in its own repo.
+
+## 2026-12-26 [DOCS]
+- Files: CLAUDE.md, TODO.md
+- Change: new mandatory rule "Every decision comes with a guide"; TODO item for the desk to require and show guiding information on decision cards.
+- Reason: owner feedback; a clean-up approval was asked as bare text (trip-notebook 0096).
