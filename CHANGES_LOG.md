@@ -2,6 +2,11 @@
 
 Every change, newest first: date, tag ([FEATURE]/[BUGFIX]/[REFACTOR]/[DOCS]/[TEST]/[CONFIG]/[PERF]), files, change, reason.
 
+### 2026-12-27 [BUGFIX] A web link given as a view's `file` opens in a new tab
+**Files**: `status.py`, `tests/test_workspace.py`.
+**Change**: a view whose `file` is an http(s) address is treated as `href` (decision briefs live as artifacts), instead of failing as a missing project file.
+**Reason**: another session wrote decision-brief links that way; the tab said "not found".
+
 ### 2026-12-27 [BUGFIX] workspace.js did not parse
 **Files**: `static/workspace.js`, new `tests/test_static_syntax.py`.
 **Change**: an apostrophe inside a quoted string broke the script, so the new screens never loaded (pushed in d71e1cc, fixed minutes later). A test now runs `node --check` on every page script.

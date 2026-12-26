@@ -106,6 +106,8 @@ class FeatureView(BaseModel):
 
     @model_validator(mode="after")
     def _somewhere(self) -> "FeatureView":
+        if re.match(r"^https?://", self.file):              # a web page given as `file`: open it, don't embed it
+            self.href, self.file = self.href or self.file, ""
         if not self.file and not self.href:
             raise ValueError("a view needs file or href")
         return self

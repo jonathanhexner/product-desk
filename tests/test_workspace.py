@@ -204,10 +204,12 @@ def test_link_views_kept_and_bad_entries_dropped(sample_project):
     path = sample_project / ".desk/status/002-search.json"
     data = json.loads(path.read_text(encoding="utf-8"))
     data["views"] = [{"label": "Phone test guide", "href": "https://claude.ai/artifact/x"}, {"kind": "flow"},
-                     {"kind": "flow", "file": "docs/search-flow.md"}]
+                     {"kind": "flow", "file": "docs/search-flow.md"},
+                     {"title": "Brief", "file": "https://claude.ai/artifact/y"}]
     data["shots"] = [{"caption": "no file"}]
     path.write_text(json.dumps(data), encoding="utf-8")
     s = StatusStore(sample_project, ".desk/status").load("002-search")
     assert [(v.title, v.href, v.file) for v in s.views] == [("Phone test guide", "https://claude.ai/artifact/x", ""),
-                                                           ("", "", "docs/search-flow.md")]
+                                                           ("", "", "docs/search-flow.md"),
+                                                           ("Brief", "https://claude.ai/artifact/y", "")]
     assert s.shots == [] and s.title == "Search the notes"
