@@ -180,9 +180,9 @@
         var dw = el('section', '', 'ft-block');
         dw.appendChild(el('h3', waiting.length ? 'Decisions waiting for you (' + waiting.length + ')' : 'Your decisions'));
         if (waiting.length && s.links.length){         // owner rule 2026-12-26: every decision comes with a guide (links[0])
-          var g = el('a', '📖 Read the guide first: ' + s.links[0].label, 'ft-guide'); g.href = safeHref(s.links[0].href);
+          var g = el('a', '📖 Read the decision brief first: ' + s.links[0].label, 'ft-guide'); g.href = safeHref(s.links[0].href);
           g.target = '_blank'; g.rel = 'noopener'; dw.appendChild(g);
-        } else if (waiting.length) dw.appendChild(el('p', 'No guide page linked yet: ask Claude for one before you decide.', 'ft-noguide'));
+        } else if (waiting.length) dw.appendChild(el('p', 'No decision brief linked yet: ask Claude for one before you decide.', 'ft-noguide'));
         waiting.concat(s.decisions.filter(function(d){ return page.answers[d.id]; })).forEach(function(d){
           dw.appendChild(decisionCard(pid, fid, d, page.answers[d.id]));
         });
