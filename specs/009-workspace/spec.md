@@ -37,10 +37,34 @@ flowchart LR
 ## 3a. Architecture
 See `arch/subsystems/workspace.md` (screens, data sources, routes) and `arch/data/files.md` (new files).
 
-## 4. Data contract (additions to `.desk/status/<id>.json`)
-`prd`, `views [{kind, title|label, file | href, new, highlight}]`, `shots [{file, caption, at}]`,
-`history [{at, what}]`, `next[].ask`. The desk writes `.desk/opinions/<id>.json` and `.desk/notes/<id>.json`.
-Full schema: `arch/contracts/status.md` (generated).
+## 4. Class diagram
+
+```mermaid
+classDiagram
+  class FeatureStatus { prd; views: FeatureView[]; shots: Shot[]; history: Event[]; next: NextStep[] }
+  class FeatureView { kind; title; file; href; new; highlight[] }
+  class NextStep { who; what; when; ask }
+  class OpinionRunner { due(project); refresh(project, fid); tick(); loop(every_s) }
+  class OpinionStore { all(fid); put(fid, role, opinion); stale(fid, step, roles) }
+  class NoteStore { all(fid); add(fid, text, about) }
+  FeatureStatus *-- FeatureView
+  FeatureStatus *-- NextStep
+  OpinionRunner --> OpinionStore
+  OpinionRunner --> PersonaService
+```
+
+Data contract additions to `.desk/status/<id>.json`: `prd`, `views [{kind, title|label, file | href, new, highlight}]`,
+`shots [{file, caption, at}]`, `history [{at, what}]`, `next[].ask`. The desk writes `.desk/opinions/<id>.json`
+and `.desk/notes/<id>.json`. Full schema: `arch/contracts/status.md` (generated).
+
+## 4a. Code sketches
+
+```python
+def notices(registry) -> List[Notice]:        # open decisions + "you" steps due now + chat approvals
+def timeline(registry, project) -> Timeline:  # in flight, upcoming, past by day (git + history + shots)
+def feature_papers(project, status, fid):     # PRD and views, with fallbacks
+def feature_context(project, fid) -> str:     # first lines of a feature chat message
+```
 
 ## 5. New files
 `product_desk/workspace.py`, `static/workspace.js`, `static/workspace.css`, `personas/{user,qa,ui-expert,data-engineer}.md`,
