@@ -2,6 +2,11 @@
 
 Every change, newest first: date, tag ([FEATURE]/[BUGFIX]/[REFACTOR]/[DOCS]/[TEST]/[CONFIG]/[PERF]), files, change, reason.
 
+### 2026-12-27 [BUGFIX] workspace.js did not parse
+**Files**: `static/workspace.js`, new `tests/test_static_syntax.py`.
+**Change**: an apostrophe inside a quoted string broke the script, so the new screens never loaded (pushed in d71e1cc, fixed minutes later). A test now runs `node --check` on every page script.
+**Reason**: found while taking the report screenshots.
+
 ### 2026-12-27 [FEATURE] The owner's workspace (spec-009)
 **Files**: new `product_desk/workspace.py`, `static/workspace.js`, `static/workspace.css`, `personas/{user,qa,ui-expert,data-engineer}.md`, `tests/test_workspace.py`, `tests/e2e/test_workspace_e2e.py`, `specs/009-workspace/spec.md`, `arch/subsystems/workspace.md`; changed `status.py`, `config.py`, `personas.py`, `app.py`, `__main__.py`, `routes/chat.py`, `agent_context.py`, `static/{desk,feature,phone}.js`, `index.html`, `arch/` views, browser tests.
 **Change**: the desk opens on the projects (what's left, what needs you); each project has a timeline (needs you, in flight, coming up, done by day with screenshots); "Needs you" sits on top of the navigator and is the phone's middle tab; every screen has an address, Back and breadcrumbs; a feature has tabs (Summary, PRD, its views with changed boxes marked, Screens, Opinions, Notes) with a quick note and "Chat about this feature"; seven personas write opinions by themselves at every stage change; decision cards show their guide link first. Status files gain `prd`, `views`, `shots`, `history`, `next[].ask`; bad entries are dropped instead of failing the page.

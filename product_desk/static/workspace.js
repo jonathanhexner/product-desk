@@ -278,7 +278,7 @@
     else if (/^v\d+$/.test(tab) && lastViews[+tab.slice(1)].href && !lastViews[+tab.slice(1)].file){
       var lv = lastViews[+tab.slice(1)], a = el('a', 'Open ' + (lv.title || 'the page') + ' ↗', 'ws-open');
       a.href = /^https?:\/\//.test(lv.href) ? lv.href : '#'; a.target = '_blank'; a.rel = 'noopener';
-      body.appendChild(el('p', 'This view is a page of its own (it can't be shown inside the desk).', 'ws-hl muted'));
+      body.appendChild(el('p', 'This view is a page of its own; it opens in a new tab.', 'ws-hl muted'));
       body.appendChild(a);
     }
     else if (/^v\d+$/.test(tab)){
