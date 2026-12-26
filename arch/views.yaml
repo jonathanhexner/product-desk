@@ -138,7 +138,7 @@ views:
   - status
   - views
   - page
-  checked: b12fa3b6a535ae3beb608fa01e4dc8caef0ea391
+  checked: d71e1cc6bb7c9715f4e7f16bcf334ab545554a91
 - id: sub-server
   title: Server, guard and page
   kind: subsystem
@@ -148,7 +148,7 @@ views:
   - config
   - page
   - actions
-  checked: b12fa3b6a535ae3beb608fa01e4dc8caef0ea391
+  checked: d71e1cc6bb7c9715f4e7f16bcf334ab545554a91
 - id: sub-documents
   title: Documents, navigator and views
   kind: subsystem
@@ -166,7 +166,7 @@ views:
   - chat
   - channels
   - actions
-  checked: 2ce53fc1cdec982cb102cac5f56773aa754836e3
+  checked: d71e1cc6bb7c9715f4e7f16bcf334ab545554a91
 - id: sub-workspace
   title: Owner's workspace (projects, timeline, needs you, feature tabs, opinions)
   kind: subsystem
@@ -176,7 +176,8 @@ views:
   - status
   - personas
   features:
-  - '009'
+  - 009
+  checked: d71e1cc6bb7c9715f4e7f16bcf334ab545554a91
 - id: sub-phone
   title: Phone and feature pages
   kind: subsystem
@@ -185,7 +186,7 @@ views:
   - phone
   - status
   - voice
-  checked: 81503180d988a8ee5dac3b86b24ae75859f871e8
+  checked: d71e1cc6bb7c9715f4e7f16bcf334ab545554a91
 - id: sub-review
   title: Personas and review
   kind: subsystem
@@ -193,7 +194,7 @@ views:
   modules:
   - personas
   - review
-  checked: 2ce53fc1cdec982cb102cac5f56773aa754836e3
+  checked: d71e1cc6bb7c9715f4e7f16bcf334ab545554a91
 - id: sub-pipeline
   title: Persona pipeline
   kind: pipeline
@@ -208,7 +209,7 @@ views:
   modules:
   - chat
   - channels
-  checked: 2ce53fc1cdec982cb102cac5f56773aa754836e3
+  checked: d71e1cc6bb7c9715f4e7f16bcf334ab545554a91
 - id: flow-answer
   title: A decision answered on the phone
   kind: flow
@@ -216,7 +217,7 @@ views:
   modules:
   - status
   - phone
-  checked: 2ce53fc1cdec982cb102cac5f56773aa754836e3
+  checked: d71e1cc6bb7c9715f4e7f16bcf334ab545554a91
 - id: seq-phone
   title: A phone request through Tailscale
   kind: sequence
@@ -224,7 +225,7 @@ views:
   modules:
   - phone
   - server
-  checked: 2ce53fc1cdec982cb102cac5f56773aa754836e3
+  checked: d71e1cc6bb7c9715f4e7f16bcf334ab545554a91
 - id: states
   title: Feature, decision and view states
   kind: state
@@ -232,7 +233,7 @@ views:
   modules:
   - status
   - views
-  checked: 2ce53fc1cdec982cb102cac5f56773aa754836e3
+  checked: d71e1cc6bb7c9715f4e7f16bcf334ab545554a91
 - id: data
   title: Files the desk reads and writes
   kind: data
@@ -242,7 +243,7 @@ views:
   - status
   - views
   - chat
-  checked: 2ce53fc1cdec982cb102cac5f56773aa754836e3
+  checked: d71e1cc6bb7c9715f4e7f16bcf334ab545554a91
 - id: contracts
   title: Data contracts (generated)
   kind: contract
@@ -250,7 +251,7 @@ views:
   modules:
   - status
   - views
-  checked: 2ce53fc1cdec982cb102cac5f56773aa754836e3
+  checked: d71e1cc6bb7c9715f4e7f16bcf334ab545554a91
   generate:
     kind: json-schema
     models:
@@ -265,7 +266,7 @@ views:
   - status
   - views
   - phone
-  checked: 2ce53fc1cdec982cb102cac5f56773aa754836e3
+  checked: d71e1cc6bb7c9715f4e7f16bcf334ab545554a91
   generate:
     kind: py-classes
     paths:
@@ -290,7 +291,7 @@ views:
   - views
   - channels
   - pipeline
-  checked: b12fa3b6a535ae3beb608fa01e4dc8caef0ea391
+  checked: d71e1cc6bb7c9715f4e7f16bcf334ab545554a91
   generate:
     kind: py-deps
     paths:
@@ -306,7 +307,7 @@ views:
   - phone
   - server
   - channels
-  checked: 2ce53fc1cdec982cb102cac5f56773aa754836e3
+  checked: d71e1cc6bb7c9715f4e7f16bcf334ab545554a91
 - id: mock-feature
   title: Feature page on the phone
   kind: mock
@@ -316,7 +317,7 @@ views:
   - phone
   features:
   - spec-005
-  checked: 2ce53fc1cdec982cb102cac5f56773aa754836e3
+  checked: d71e1cc6bb7c9715f4e7f16bcf334ab545554a91
 - id: adr
   title: Decision log
   kind: adr
