@@ -82,6 +82,77 @@ _Generated from the code by `python -m product_desk.views generate`; do not edit
       "title": "Detail",
       "type": "object"
     },
+    "Event": {
+      "description": "Something that happened to the feature, for the project timeline (spec-009 R1).",
+      "properties": {
+        "at": {
+          "title": "At",
+          "type": "string"
+        },
+        "what": {
+          "title": "What",
+          "type": "string"
+        }
+      },
+      "required": [
+        "at",
+        "what"
+      ],
+      "title": "Event",
+      "type": "object"
+    },
+    "FeatureView": {
+      "description": "One view of a feature (spec-009 R6): a diagram of its own (`new`), or a project view with its parts marked.",
+      "properties": {
+        "kind": {
+          "default": "other",
+          "enum": [
+            "mock",
+            "system",
+            "subsystem",
+            "flow",
+            "sequence",
+            "classes",
+            "tests",
+            "state",
+            "data",
+            "contract",
+            "other"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "title": {
+          "default": "",
+          "title": "Title",
+          "type": "string"
+        },
+        "file": {
+          "default": "",
+          "title": "File",
+          "type": "string"
+        },
+        "href": {
+          "default": "",
+          "title": "Href",
+          "type": "string"
+        },
+        "new": {
+          "default": true,
+          "title": "New",
+          "type": "boolean"
+        },
+        "highlight": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Highlight",
+          "type": "array"
+        }
+      },
+      "title": "FeatureView",
+      "type": "object"
+    },
     "Item": {
       "properties": {
         "text": {
@@ -145,6 +216,21 @@ _Generated from the code by `python -m product_desk.views generate`; do not edit
           "default": "",
           "title": "When",
           "type": "string"
+        },
+        "ask": {
+          "default": "",
+          "enum": [
+            "",
+            "decision",
+            "look",
+            "try",
+            "merge",
+            "stuck",
+            "prd",
+            "other"
+          ],
+          "title": "Ask",
+          "type": "string"
         }
       },
       "required": [
@@ -180,6 +266,29 @@ _Generated from the code by `python -m product_desk.views generate`; do not edit
         "label"
       ],
       "title": "Option",
+      "type": "object"
+    },
+    "Shot": {
+      "properties": {
+        "file": {
+          "title": "File",
+          "type": "string"
+        },
+        "caption": {
+          "default": "",
+          "title": "Caption",
+          "type": "string"
+        },
+        "at": {
+          "default": "",
+          "title": "At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "file"
+      ],
+      "title": "Shot",
       "type": "object"
     },
     "Stage": {
@@ -285,6 +394,32 @@ _Generated from the code by `python -m product_desk.views generate`; do not edit
         "$ref": "#/$defs/Link"
       },
       "title": "Links",
+      "type": "array"
+    },
+    "prd": {
+      "default": "",
+      "title": "Prd",
+      "type": "string"
+    },
+    "views": {
+      "items": {
+        "$ref": "#/$defs/FeatureView"
+      },
+      "title": "Views",
+      "type": "array"
+    },
+    "shots": {
+      "items": {
+        "$ref": "#/$defs/Shot"
+      },
+      "title": "Shots",
+      "type": "array"
+    },
+    "history": {
+      "items": {
+        "$ref": "#/$defs/Event"
+      },
+      "title": "History",
       "type": "array"
     }
   },

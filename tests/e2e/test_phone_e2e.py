@@ -8,13 +8,14 @@ from tests.e2e.test_desk_e2e import desk, open_desk, page, shot  # noqa: F401  (
 def test_feature_page_on_a_phone_saves_an_answer(desk, page, sample_project):
     page.set_viewport_size({"width": 412, "height": 915})
     open_desk(page, desk)
-    page.wait_for_selector(".ft-card")
-    card = page.locator(".ft-card", has_text="Search the notes")
+    page.locator(".ws-project", has_text="Sample").click()                       # spec-009: projects, then timeline
+    card = page.locator(".ws-feature", has_text="Search the notes")
+    card.wait_for()
     assert "2 for you" in card.inner_text()
     card.click()
     page.wait_for_selector("#feature")
-    assert page.locator(".ft-title").inner_text() == "Search the notes"
-    assert page.locator(".ft-next .who-you").count() == 1 and page.locator(".ft-next .who-claude").count() == 1
+    assert page.locator(".ws-title").inner_text() == "Search the notes"
+    assert page.locator(".ft-next .who-you").count() == 2 and page.locator(".ft-next .who-claude").count() == 1
     assert page.locator(".ft-life li.now").inner_text().startswith("Code reviewed")    # step 4 of the default lifecycle
     assert page.locator(".ft-stages li.st-now", has_text="you are here").count() == 1
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
@@ -25,14 +26,15 @@ def test_feature_page_on_a_phone_saves_an_answer(desk, page, sample_project):
     saved = json.loads((sample_project / ".desk/status/002-search.answers.json").read_text(encoding="utf-8"))
     assert saved["d1"]["choice"] == "live"
 
-    page.locator(".ft-back").click()                                              # back to Home: one left for you
-    page.wait_for_selector(".ft-card:has-text('1 for you')")
+    page.locator(".ws-back").click()                                  # back to the timeline: one left for you
+    page.wait_for_selector(".ws-feature:has-text('1 for you')")
     assert page.errors == []
 
 
 def test_feature_page_follows_the_status_file(desk, page, sample_project):
     open_desk(page, desk)
-    page.locator(".ft-card").click()
+    page.locator(".ws-project", has_text="Sample").click()
+    page.locator(".ws-feature").click()
     page.wait_for_selector("#feature")
     path = sample_project / ".desk/status/002-search.json"
     data = json.loads(path.read_text(encoding="utf-8"))
@@ -46,6 +48,7 @@ def test_chat_tab_badge_when_approval_waits(desk, page):
     page.set_viewport_size({"width": 412, "height": 915})
     open_desk(page, desk)
     page.evaluate("document.dispatchEvent(new CustomEvent('desk:event', {detail: {type: 'approval'}}))")
-    assert page.locator("#tabbar .tabbadge").inner_text() == "!"
-    page.locator("#tabbar button", has_text="Chat").click()
-    assert page.locator("#tabbar .tabbadge").inner_text() == ""
+    assert page.locator("#tabbar [data-tab=chat] .tabbadge").inner_text() == "!"
+    assert page.locator("#tabbar [data-tab=browse] .tabbadge").inner_text() == "3"     # spec-009: what needs you
+    page.locator("#tabbar button[data-tab=chat]").click()
+    assert page.locator("#tabbar [data-tab=chat] .tabbadge").inner_text() == ""

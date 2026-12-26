@@ -6,7 +6,7 @@ Tailscale; the agent is Claude Code on the owner's subscription.
 ```mermaid
 flowchart LR
   subgraph Phone["Owner's phone (Tailscale on)"]
-    PH["Desk page, phone layout<br/>Home · Browse · Chat"]
+    PH["Desk page, phone layout<br/>Projects · Needs you · Chat"]
   end
   subgraph PC["Owner's PC"]
     TS["tailscale serve<br/>https://pc.tailnet.ts.net"]
@@ -18,6 +18,7 @@ flowchart LR
       CODE[(code)]
       ARCH["arch/ views"]
       ST[".desk/status/*.json<br/>feature pages"]
+      OP[".desk/opinions, .desk/notes<br/>written by the desk"]
       SPECS["specs, ROADMAP"]
     end
   end
@@ -28,5 +29,6 @@ flowchart LR
   SRV -- "reads, watches" --> Repo
   AG -- "edits" --> CODE & ARCH & ST & SPECS
   PL -- "subprocess" --> AG
+  SRV -- "personas at each stage change (read-only agents)" --> OP
   SRV -- "approvals" --> TG
 ```

@@ -3,7 +3,7 @@
 ```mermaid
 flowchart TB
   subgraph Phone
-    TABS["phone.js: Home · Browse · Chat tabs"]
+    TABS["phone.js: Projects · Needs you · Chat tabs"]
     FP["feature.js: feature page<br/>stages · now · next you / Claude · decisions · lifecycle · details"]
   end
   TS["tailscale serve"] --> G["guard: tailnet name + owner login"]

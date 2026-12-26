@@ -128,7 +128,7 @@ def test_phone_width_layout_controls_fit(desk, page):
     open_desk(page, desk)
     assert page.locator("#chattoggle").is_hidden()             # spec-005: tabs replace the pane toggles on a phone
     assert page.locator("#chat").is_hidden()
-    page.locator("#tabbar button", has_text="Chat").click()
+    page.locator("#tabbar button[data-tab=chat]").click()
     assert page.locator("#chat").is_visible() and page.locator("#doc").is_hidden()
     assert page.locator(".split").first.is_hidden()            # no splitters on a phone
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")

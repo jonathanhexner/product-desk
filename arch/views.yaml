@@ -92,6 +92,12 @@ modules:
   paths:
   - product_desk/voice.py
   subsystem: phone
+- id: workspace
+  title: Owner's workspace
+  paths:
+  - product_desk/workspace.py
+  - product_desk/static/workspace.*
+  subsystem: workspace
 - id: pipeline
   title: Persona pipeline
   paths:
@@ -122,6 +128,7 @@ views:
   kind: system
   file: arch/system.md
   modules:
+  - workspace
   - server
   - phone
   - chat
@@ -160,6 +167,16 @@ views:
   - channels
   - actions
   checked: 2ce53fc1cdec982cb102cac5f56773aa754836e3
+- id: sub-workspace
+  title: Owner's workspace (projects, timeline, needs you, feature tabs, opinions)
+  kind: subsystem
+  file: arch/subsystems/workspace.md
+  modules:
+  - workspace
+  - status
+  - personas
+  features:
+  - '009'
 - id: sub-phone
   title: Phone and feature pages
   kind: subsystem

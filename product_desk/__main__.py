@@ -62,7 +62,7 @@ def main(argv: list[str] | None = None) -> int:
             logger.info("phone: https://%s/?t=%s (your Tailscale devices only)", host, token)
     if not args.no_browser:
         threading.Timer(1.0, webbrowser.open, args=(url,)).start()
-    uvicorn.run(create_app(registry, token), host="127.0.0.1", port=args.port, log_level="warning")
+    uvicorn.run(create_app(registry, token, opinions_every_s=120.0), host="127.0.0.1", port=args.port, log_level="warning")
     return 0
 
 

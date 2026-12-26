@@ -76,8 +76,9 @@ def open_desk(pg, desk):
 
 def test_navigator_and_document(desk, page):
     open_desk(page, desk)
-    sections = page.locator("nav h2").all_inner_texts()
-    assert [s.lower() for s in sections] == ["roadmap", "issues", "todo", "specs"]
+    sections = page.locator("nav .box h2, nav > div h2").all_inner_texts() or page.locator("nav h2").all_inner_texts()
+    assert [s.lower() for s in sections if not s.lower().startswith("needs you")] == ["roadmap", "issues", "todo", "specs"]
+    assert page.locator("#needs h2").inner_text().lower().startswith("needs you")      # spec-009: on top of the navigator
     page.locator("nav li.doc", has_text="Alpha feature").first.click()
     page.wait_for_selector("#frame")
     frame = page.frame_locator("#frame")
@@ -178,7 +179,7 @@ def test_render_needs_ok_on_page(desk, page):
 def test_phone_width_has_no_side_scroll(desk, page):
     page.set_viewport_size({"width": 390, "height": 844})
     open_desk(page, desk)
-    page.locator("#tabbar button", has_text="Browse").click()         # spec-005: one pane at a time
+    page.locator("#tabbar button[data-tab=browse]").click()         # spec-005: one pane at a time
     nav_width = page.evaluate("document.getElementById('nav').getBoundingClientRect().width")
     assert nav_width >= 380                                    # full width, not a 340 px column
     page.locator("#nav li.doc", has_text="Alpha feature").first.click()

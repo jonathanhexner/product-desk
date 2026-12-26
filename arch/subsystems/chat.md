@@ -11,3 +11,5 @@ flowchart LR
   A["actions: desk.yaml buttons"] --> S
   X["agent_context: desk conventions<br/>status files, answers, views commands"] -- "appended to the<br/>Claude Code system prompt" --> S
 ```
+
+**Feature chat (spec-009).** A `prompt` message may carry `about: <feature id>`; the server puts `feature_context()` in front of the text (PRD, views, opinions and notes to read), so the same project session answers as that feature's agent.

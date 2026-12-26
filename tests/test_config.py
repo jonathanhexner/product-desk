@@ -61,4 +61,4 @@ def test_bad_persona_is_named(tmp_path):
         DeskConfig.load(tmp_path)
     write_config(tmp_path, "personas:\n  security: {agent: sec-reviewer, anchor: sec}\n")
     assert {k: v.agent for k, v in DeskConfig.load(tmp_path).personas.items()} == {"security": "sec-reviewer"}
-    assert list(DeskConfig.load(tmp_path / "nowhere").personas) == ["ceo", "eng-lead", "architect", "app-designer", "product-designer"]
+    assert list(DeskConfig.load(tmp_path / "nowhere").personas) == ["ceo", "user", "product-designer", "architect", "qa", "ui-expert", "data-engineer"]

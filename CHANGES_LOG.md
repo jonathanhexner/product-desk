@@ -2,6 +2,11 @@
 
 Every change, newest first: date, tag ([FEATURE]/[BUGFIX]/[REFACTOR]/[DOCS]/[TEST]/[CONFIG]/[PERF]), files, change, reason.
 
+### 2026-12-27 [FEATURE] The owner's workspace (spec-009)
+**Files**: new `product_desk/workspace.py`, `static/workspace.js`, `static/workspace.css`, `personas/{user,qa,ui-expert,data-engineer}.md`, `tests/test_workspace.py`, `tests/e2e/test_workspace_e2e.py`, `specs/009-workspace/spec.md`, `arch/subsystems/workspace.md`; changed `status.py`, `config.py`, `personas.py`, `app.py`, `__main__.py`, `routes/chat.py`, `agent_context.py`, `static/{desk,feature,phone}.js`, `index.html`, `arch/` views, browser tests.
+**Change**: the desk opens on the projects (what's left, what needs you); each project has a timeline (needs you, in flight, coming up, done by day with screenshots); "Needs you" sits on top of the navigator and is the phone's middle tab; every screen has an address, Back and breadcrumbs; a feature has tabs (Summary, PRD, its views with changed boxes marked, Screens, Opinions, Notes) with a quick note and "Chat about this feature"; seven personas write opinions by themselves at every stage change; decision cards show their guide link first. Status files gain `prd`, `views`, `shots`, `history`, `next[].ask`; bad entries are dropped instead of failing the page.
+**Reason**: owner, 2026-12-26: too much dumped on the first screen, no way back, personas misunderstood, every feature needs its views and a simple way to give feedback; answers r1-r6 on the mock.
+
 ### 2026-12-25 [BUGFIX] PRD links "not found"; diagrams blank on the phone
 **Files**: `product_desk/readers.py`, `static/desk.js`, `tests/test_readers.py`.
 **Change**: `md_table` links now resolve relative to the file holding the table, as Markdown does (trip-notebook's `prds/README.md` links `0001-x/prd.md`; all 91 PRDs failed to open). Diagrams on a phone now fit the screen width, with an "Enlarge diagram" button (2.5x, centred, scrolls sideways) instead of drawing at full size (a 2260px system diagram showed only an empty corner).

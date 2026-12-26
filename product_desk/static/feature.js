@@ -40,7 +40,7 @@
         c.appendChild(lifeBar(f.step, lifecycle.length));
         c.appendChild(el('small', lifecycle[f.step] || '', 'ft-stepname'));
       }
-      c.addEventListener('click', function(){ show(pid, f.id); });
+      c.addEventListener('click', function(){ if (window.DeskWorkspace) DeskWorkspace.feature(pid, f.id); else show(pid, f.id); });
       row.appendChild(c);
     });
     s.appendChild(row);
@@ -163,9 +163,11 @@
       var page = await json('/api/status/' + encodeURIComponent(fid) + q(pid));
       if (!open || open.pid !== pid || open.fid !== fid) return;
       var s = page.status, root = el('div', '', 'ft'); root.id = 'feature'; root.dataset.feature = fid;
-      var back = el('button', '← Home', 'ft-back'); back.type = 'button';
-      back.addEventListener('click', function(){ if (window.DeskDoc) DeskDoc.home(); });
-      root.appendChild(back);
+      if (!open || !open.into){                       // inside the workspace's feature tabs, the crumb bar goes back
+        var back = el('button', '← Home', 'ft-back'); back.type = 'button';
+        back.addEventListener('click', function(){ if (window.DeskDoc) DeskDoc.home(); });
+        root.appendChild(back);
+      }
       var head = el('div', '', 'ft-header');
       head.appendChild(el('span', 'Feature ' + fid + (s.updated ? ' · updated ' + s.updated : ''), 'ft-eyebrow'));
       head.appendChild(el('h2', s.title, 'ft-title'));
@@ -177,6 +179,10 @@
       if (s.decisions.length){
         var dw = el('section', '', 'ft-block');
         dw.appendChild(el('h3', waiting.length ? 'Decisions waiting for you (' + waiting.length + ')' : 'Your decisions'));
+        if (waiting.length && s.links.length){         // owner rule 2026-12-26: every decision comes with a guide (links[0])
+          var g = el('a', '📖 Read the guide first: ' + s.links[0].label, 'ft-guide'); g.href = safeHref(s.links[0].href);
+          g.target = '_blank'; g.rel = 'noopener'; dw.appendChild(g);
+        } else if (waiting.length) dw.appendChild(el('p', 'No guide page linked yet: ask Claude for one before you decide.', 'ft-noguide'));
         waiting.concat(s.decisions.filter(function(d){ return page.answers[d.id]; })).forEach(function(d){
           dw.appendChild(decisionCard(pid, fid, d, page.answers[d.id]));
         });
@@ -196,17 +202,18 @@
       var ae = document.activeElement, y = window.scrollY;
       var active = old && ae && old.contains(ae) && ae.tagName === 'INPUT' && ae.value;
       if (active) return;
-      if (old) old.replaceWith(root); else { pane.textContent = ''; pane.appendChild(root); }
+      var host = (open && open.into) || pane;
+      if (old) old.replaceWith(root); else { host.textContent = ''; host.appendChild(root); }
       window.scrollTo(0, y);
     } catch (e){
-      pane.textContent = ''; pane.appendChild(el('p', e.message, 'err'));
+      var h = (open && open.into) || pane; h.textContent = ''; h.appendChild(el('p', e.message, 'err'));
     }
   }
 
-  function show(pid, fid){
+  function show(pid, fid, into){
     if (window.DeskHome) DeskHome.hide();
-    open = {pid: pid, fid: fid};
-    pane.textContent = '';
+    open = {pid: pid, fid: fid, into: into || null};
+    (into || pane).textContent = '';
     window.scrollTo(0, 0);
     render(pid, fid);
   }

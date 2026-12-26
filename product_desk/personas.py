@@ -45,7 +45,7 @@ TURN_TIMEOUT_S = 300.0
 NEVER = ["Edit", "MultiEdit", "Write", "NotebookEdit", "Bash", "BashOutput", "KillShell", "WebFetch", "WebSearch",
          "Task", "Agent", "TodoWrite", "ExitPlanMode", "AskUserQuestion"]
 DEFAULT_QUESTION = "What is your view of this? Give your verdict."
-LABELS = {"ceo": "CEO"}
+LABELS = {"ceo": "CEO", "qa": "Tester (QA)", "ui-expert": "UI expert", "user": "End user"}
 
 Verdict = Literal["Like", "Concerns", "Block", "Unclear"]
 Emit = Callable[[Dict[str, Any]], Awaitable[None]]

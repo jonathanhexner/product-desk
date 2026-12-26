@@ -55,7 +55,7 @@ def test_picker_lists_personas_and_needs_a_document(pdesk, page):
     open_desk(page, pdesk)
     page.wait_for_selector("#personabar:not([hidden])")
     options = page.locator("#personapick option").all_inner_texts()
-    assert options == ["CEO", "Eng lead", "Architect", "App designer", "Product designer", "All 5 (cap $1.00)"]
+    assert options == ["CEO", "End user", "Product designer", "Architect", "Tester (QA)", "UI expert", "Data engineer", "All 7 (cap $1.00)"]
     page.click("#personago")                                           # no document open yet
     assert "Open a document first" in page.locator("#askmsg").inner_text()
     assert page.locator(".prun").count() == 0
@@ -100,9 +100,9 @@ def test_ask_all_about_a_section_stops_at_cap(pdesk, page):
     page.click("#personago")
     page.locator(".prun .pfoot").wait_for(timeout=8000)
     cards = page.locator(".prun .pcard")
-    assert cards.count() == 5
+    assert cards.count() == 7
     assert page.locator(".pcard .verdict").all_inner_texts() == ["Like", "Block", "Concerns"]
-    for role in ("app-designer", "product-designer"):
+    for role in ("architect", "qa", "ui-expert", "data-engineer"):
         assert page.locator(f".pcard[data-role={role}] .pstate").inner_text() == "not asked: $1.00 cap reached"
     assert "Spent ~$1.05 of the $1.00 cap" in page.locator(".prun .pfoot").inner_text()
     first = FakeClient.instances[0].prompts[0]

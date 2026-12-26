@@ -16,6 +16,7 @@ classDiagram
     +who
     +what
     +when
+    +ask
   }
   class Option {
     +id
@@ -44,6 +45,23 @@ classDiagram
     +label
     +href
   }
+  class FeatureView {
+    +kind
+    +title
+    +file
+    +href
+    +new
+    +highlight
+  }
+  class Shot {
+    +file
+    +caption
+    +at
+  }
+  class Event {
+    +at
+    +what
+  }
   class FeatureStatus {
     +id
     +title
@@ -56,6 +74,10 @@ classDiagram
     +decisions
     +details
     +links
+    +prd
+    +views
+    +shots
+    +history
   }
   class Answer {
     +choice

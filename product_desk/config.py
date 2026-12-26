@@ -48,11 +48,12 @@ class PersonaRef(BaseModel):
 
 
 def default_personas() -> Dict[str, PersonaRef]:
-    """The five default personas (spec-002 R1); `personas: {}` in desk.yaml means none."""
-    return {"ceo": PersonaRef(agent="ceo", anchor="top"), "eng-lead": PersonaRef(agent="eng-lead", anchor="eng"),
-            "architect": PersonaRef(agent="architect", anchor="arch"),
-            "app-designer": PersonaRef(agent="app-designer", anchor="app"),
-            "product-designer": PersonaRef(agent="product-designer", anchor="prod")}
+    """The default personas (spec-009 R5, owner 2026-12-26); `personas: {}` in desk.yaml means none.
+    eng-lead and app-designer stay available to name in desk.yaml."""
+    return {"ceo": PersonaRef(agent="ceo", anchor="top"), "user": PersonaRef(agent="user"),
+            "product-designer": PersonaRef(agent="product-designer", anchor="prod"),
+            "architect": PersonaRef(agent="architect", anchor="arch"), "qa": PersonaRef(agent="qa"),
+            "ui-expert": PersonaRef(agent="ui-expert", anchor="app"), "data-engineer": PersonaRef(agent="data-engineer")}
 
 
 def default_navigator() -> List[NavSource]:
@@ -93,6 +94,8 @@ class DeskConfig(BaseModel):
     # spec-005 feature pages: where Claude keeps one status file per feature, and the steps every feature goes through.
     status_dir: str = ".desk/status"
     lifecycle: List[str] = Field(default_factory=default_lifecycle)
+    # spec-009: personas write their opinion of each feature by themselves when its stage changes ("manual": only on a tap).
+    opinions: Literal["auto", "manual"] = "auto"
 
     @classmethod
     def load(cls, project_root: Path) -> "DeskConfig":

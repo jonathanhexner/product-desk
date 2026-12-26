@@ -26,6 +26,7 @@ from product_desk.routes.chat import chat_router
 from product_desk.routes.documents import DOC_SANDBOX, documents_factory, documents_router
 from product_desk.routes.guard import LocalOnly
 from product_desk.status import status_router
+from product_desk.workspace import OpinionRunner, workspace_router
 from product_desk.agent_context import desk_context
 from product_desk.routes.hub import ProjectHub
 from product_desk.routes.projects import projects_router
@@ -41,7 +42,7 @@ STATIC = Path(__file__).parent / "static"
 
 def create_app(registry: ProjectRegistry, launch_token: str, watch_interval: float = 1.0,
                channel: Optional[MessageChannel] = None, session_factory=None,
-               persona_client_factory=None) -> LocalOnly:
+               persona_client_factory=None, opinions_every_s: float = 0.0) -> LocalOnly:
     hubs: Dict[str, ProjectHub] = {}
     state: Dict[str, Any] = {"channel": channel}
 
@@ -97,6 +98,8 @@ def create_app(registry: ProjectRegistry, launch_token: str, watch_interval: flo
             lines.append(f"{p.name}{mark}: {s.state if s else 'no chat yet'}, {registry.pending_count(p.id)} waiting")
         return "\n".join(lines)
 
+    opinions = OpinionRunner(registry, lambda p: hub_for(p).emit, lambda p: hub_for(p).watcher.mark_own)
+
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
         if state["channel"] is None:
@@ -110,7 +113,12 @@ def create_app(registry: ProjectRegistry, launch_token: str, watch_interval: flo
                 hub.channel = state["channel"]
             task = asyncio.get_running_loop().create_task(pump(state["channel"], answer_any, remote))
             logger.info("message channel on: %s", state["channel"].name)
+        opinions_task = None
+        if opinions_every_s > 0:                       # spec-009 R4: off in tests, on when the desk runs
+            opinions_task = asyncio.get_running_loop().create_task(opinions.loop(opinions_every_s))
         yield
+        if opinions_task is not None:
+            opinions_task.cancel()
         if task is not None:
             task.cancel()
         for session in registry.sessions():
@@ -134,6 +142,7 @@ def create_app(registry: ProjectRegistry, launch_token: str, watch_interval: flo
     app.include_router(feedback_router(registry, lambda p: hub_for(p).watcher.mark_own))   # spec-002 R5-R8
     app.include_router(review_router(registry, lambda p, path: hub_for(p).watcher.mark_own(path)))   # spec-002 R9-R12
     app.include_router(status_router(registry, lambda p: hub_for(p).watcher.mark_own))   # spec-005 feature pages
+    app.include_router(workspace_router(registry, lambda p: hub_for(p).watcher.mark_own, opinions))   # spec-009
     app.mount("/static", StaticFiles(directory=STATIC), name="static")
     phone = registry.prefs.phone
     return LocalOnly(app, launch_token, phone.hosts if phone else (), phone.logins if phone else ())

@@ -17,6 +17,7 @@ flowchart LR
   views["Architecture views"]
   channels["Telegram channel"]
   voice["Voice door (ChatGPT)"]
+  workspace["Owner's workspace"]
   pipeline["Persona pipeline"]
   page["The desk page"]
   actions --> chat
@@ -27,7 +28,9 @@ flowchart LR
   chat --> documents
   chat --> review
   chat --> server
+  chat --> status
   chat --> views
+  chat --> workspace
   documents --> chat
   documents --> config
   documents --> navigator
@@ -53,8 +56,14 @@ flowchart LR
   server --> phone
   server --> review
   server --> status
+  server --> workspace
   status --> config
   voice --> config
   voice --> phone
   voice --> status
+  workspace --> chat
+  workspace --> config
+  workspace --> personas
+  workspace --> status
+  workspace --> views
 ```

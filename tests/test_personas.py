@@ -21,7 +21,7 @@ from product_desk.projects import ProjectRegistry
 from tests.helpers.fake_sdk import FakeClient, ask_tool, init
 from tests.test_chat_app import BASE, TOKEN, until
 
-ROLES = ["ceo", "eng-lead", "architect", "app-designer", "product-designer"]
+ROLES = ["ceo", "user", "product-designer", "architect", "qa", "ui-expert", "data-engineer"]
 ANSWER = """**Verdict: Concerns** - the plan is sound but the cap has no test.
 
 **Likes**
@@ -65,7 +65,7 @@ TARGET = AskTarget(file="specs/001-alpha/spec.md", heading="2. Requirements", an
 # --- R1, R2: files and overrides -----------------------------------------------------------------------
 def test_defaults_are_valid_agents():
     files = sorted(p.stem for p in DEFAULTS_DIR.glob("*.md"))
-    assert files == sorted(ROLES)
+    assert files == sorted(ROLES + ["eng-lead", "app-designer"])     # two more, named in desk.yaml when wanted
     for stem in files:
         meta, body = read_agent_file(DEFAULTS_DIR / f"{stem}.md")
         assert meta["name"] == stem and meta["description"]
@@ -76,7 +76,7 @@ def test_defaults_are_valid_agents():
 def test_default_roles_in_config(tmp_path):
     personas = personas_for(tmp_path)
     assert [p.role for p in personas] == ROLES
-    assert [p.label for p in personas] == ["CEO", "Eng lead", "Architect", "App designer", "Product designer"]
+    assert [p.label for p in personas] == ["CEO", "End user", "Product designer", "Architect", "Tester (QA)", "UI expert", "Data engineer"]
     assert all(p.origin == "default" for p in personas)
     assert personas_for_role(tmp_path, "architect").anchor == "arch"
 
@@ -178,15 +178,15 @@ def test_tool_use_shows_progress_and_failure_is_plain(sample_project):
 def test_ask_all_one_view_each(sample_project):
     events: List[Dict[str, Any]] = []
     scripts = [[init(), say(ANSWER.replace("Concerns**", v + "**", 1)), done(0.1)]
-               for v in ("Like", "Concerns", "Block", "Like", "Concerns")]
+               for v in ("Like", "Concerns", "Block", "Like", "Concerns", "Like", "Block")]
     svc = service(sample_project, scripts, events)
     personas = personas_for(sample_project)
     out = run(svc.run(personas, TARGET, "", "run1"))
     answers = [e for e in events if e["type"] == "persona_answer"]
     assert [a["role"] for a in answers] == ROLES
-    assert [a["verdict"] for a in answers] == ["Like", "Concerns", "Block", "Like", "Concerns"]
+    assert [a["verdict"] for a in answers] == ["Like", "Concerns", "Block", "Like", "Concerns", "Like", "Block"]
     assert events[0]["type"] == "persona_run" and [r["role"] for r in events[0]["roles"]] == ROLES
-    assert out["spent_usd"] == pytest.approx(0.5) and out["skipped"] == [] and not out["stopped"]
+    assert out["spent_usd"] == pytest.approx(0.7) and out["skipped"] == [] and not out["stopped"]
     assert events[-1] == out
 
 
@@ -199,7 +199,7 @@ def test_ask_all_stops_at_cap(sample_project):
     out = run(svc.run(personas_for(sample_project), TARGET, "", "run2"))
     budgets = [c.options.max_budget_usd for c in FakeClient.instances]
     assert budgets == [1.0, 0.55, 0.1]                                 # each turn gets what is left of $1.00
-    assert out["skipped"] == ["app-designer", "product-designer"] and out["spent_usd"] == pytest.approx(1.02)
+    assert out["skipped"] == ROLES[3:] and out["spent_usd"] == pytest.approx(1.02)
     third = [e for e in events if e["type"] == "persona_answer"][2]
     assert third["status"] == "over_cap" and "$1.00 cap" in third["note"]
 
@@ -222,7 +222,7 @@ def test_busy_then_stop(sample_project):
     run(go())
     last = events[-1]
     assert last["type"] == "persona_run_done" and last["stopped"] is True
-    assert last["skipped"] == ["eng-lead", "architect", "app-designer", "product-designer"]
+    assert last["skipped"] == ROLES[1:]
 
 
 # --- parsing ---------------------------------------------------------------------------------------------

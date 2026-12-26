@@ -5,7 +5,9 @@
 | `.desk/desk.yaml` | each project | owner / Claude | desk: navigator, actions, personas, `status_dir`, `lifecycle` |
 | `.desk/status/<id>.json` | each project | Claude | desk: feature pages |
 | `.desk/status/<id>.answers.json` | each project | desk (owner's taps) | Claude, desk |
-| `.desk/inbox.md` | each project | voice door (owner's requests) | Claude: picks up and ticks |
+| `.desk/inbox.md` | each project | voice door, notes (owner's requests) | Claude: picks up and ticks |
+| `.desk/opinions/<id>.json` | each project | desk (personas, at every stage change) | owner (Opinions tab), Claude |
+| `.desk/notes/<id>.json` | each project | desk (owner's quick notes on a feature) | owner (Notes tab), Claude |
 | `arch/views.yaml` and the views | each project | Claude; generated views by `views generate` | desk: Views list, stale check, CI |
 | `~/.product_desk/prefs.json` | owner's home | desk | desk: projects, layout, role, `phone` |
 | `~/.product_desk/secrets.json` | owner's home, outside every repo | desk, voice door | `desk_token` (phone link), `voice_secret` (voice door path) |
@@ -17,6 +19,11 @@ erDiagram
   PROJECT ||--o{ FEATURE_STATUS : "status_dir"
   FEATURE_STATUS ||--o{ DECISION : has
   DECISION ||--o| ANSWER : "answers file"
+  FEATURE_STATUS ||--o{ FEATURE_VIEW : "views (file or href, highlight)"
+  FEATURE_STATUS ||--o{ SHOT : shots
+  FEATURE_STATUS ||--o{ EVENT : history
+  FEATURE_STATUS ||--o{ OPINION : "opinions file, one per persona"
+  FEATURE_STATUS ||--o{ NOTE : "notes file"
   PROJECT ||--o| VIEWS_INDEX : "arch/views.yaml"
   VIEWS_INDEX ||--o{ MODULE : lists
   VIEWS_INDEX ||--o{ VIEW : lists

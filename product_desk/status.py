@@ -12,10 +12,10 @@ import logging
 import re
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Callable, Dict, List, Literal, Optional
+from typing import Any, Callable, Dict, List, Literal, Optional
 
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import AliasChoices, BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
 
 from product_desk.config import DeskConfigError
 from product_desk.projects import Project, ProjectError, ProjectRegistry
@@ -40,11 +40,16 @@ class Stage(BaseModel):
     note: str = ""
 
 
+# What a "you" step asks of the owner (spec-009 R2); left empty, the desk guesses from the words.
+Ask = Literal["", "decision", "look", "try", "merge", "stuck", "prd", "other"]
+
+
 class NextStep(BaseModel):
     model_config = ConfigDict(extra="ignore")
     who: Literal["you", "claude", "other"] = "claude"
     what: str
     when: str = ""
+    ask: Ask = ""
 
 
 class Option(BaseModel):
@@ -84,6 +89,42 @@ class Link(BaseModel):
     href: str
 
 
+ViewKind = Literal["mock", "system", "subsystem", "flow", "sequence", "classes", "tests", "state", "data",
+                   "contract", "other"]
+
+
+class FeatureView(BaseModel):
+    """One view of a feature (spec-009 R6): a diagram of its own (`new`), or a project view with its parts marked."""
+    model_config = ConfigDict(extra="ignore")
+    kind: ViewKind = "other"
+    title: str = Field(default="", validation_alias=AliasChoices("title", "label"))
+    file: str = ""                                          # a project file, drawn in the tab
+    href: str = ""                                          # or a page elsewhere (a guide artifact), opened in a new tab
+    new: bool = True
+    highlight: List[str] = Field(default_factory=list)     # labels in a project view this feature changes
+
+
+    @model_validator(mode="after")
+    def _somewhere(self) -> "FeatureView":
+        if not self.file and not self.href:
+            raise ValueError("a view needs file or href")
+        return self
+
+
+class Shot(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    file: str
+    caption: str = ""
+    at: str = ""
+
+
+class Event(BaseModel):
+    """Something that happened to the feature, for the project timeline (spec-009 R1)."""
+    model_config = ConfigDict(extra="ignore")
+    at: str
+    what: str
+
+
 class FeatureStatus(BaseModel):
     """The contract the agent writes (schema version 1)."""
 
@@ -99,6 +140,24 @@ class FeatureStatus(BaseModel):
     decisions: List[Decision] = Field(default_factory=list)
     details: List[Detail] = Field(default_factory=list)
     links: List[Link] = Field(default_factory=list)
+    prd: str = ""                              # spec-009: the PRD file, project-relative
+    views: List[FeatureView] = Field(default_factory=list)
+
+    @field_validator("views", "shots", "history", mode="before")
+    @classmethod
+    def _skip_bad(cls, items: Any, info: Any) -> Any:
+        """One malformed view, shot or event is dropped, not the whole page."""
+        model = {"views": FeatureView, "shots": Shot, "history": Event}[info.field_name]
+        good = []
+        for item in items or []:
+            try:
+                model.model_validate(item)
+                good.append(item)
+            except ValidationError:
+                logger.info("feature page: dropped a bad %s entry", info.field_name)
+        return good
+    shots: List[Shot] = Field(default_factory=list)
+    history: List[Event] = Field(default_factory=list)
 
 
 class Answer(BaseModel):

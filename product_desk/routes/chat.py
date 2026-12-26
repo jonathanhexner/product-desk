@@ -7,6 +7,8 @@ from typing import Any, Callable, Dict, Optional
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 from pydantic import ValidationError
 
+from product_desk.status import StatusError
+from product_desk.workspace import feature_context
 from product_desk.agent_session import SessionBusy
 from product_desk.ask import AskTarget, build_prompt
 from product_desk.documents import DocumentError, DocumentService
@@ -44,7 +46,15 @@ def chat_router(registry: ProjectRegistry, hub_for: Callable[[Project], ProjectH
         kind = msg.get("type")
         try:
             if kind == "prompt" and str(msg.get("text", "")).strip():
-                await registry.session_for(project.id).send(str(msg["text"]).strip())
+                text = str(msg["text"]).strip()
+                about = str(msg.get("about") or "")
+                if about:                              # sent from a feature page (spec-009 R8)
+                    try:
+                        text = feature_context(project, about) + text
+                    except StatusError as exc:
+                        await ws.send_json({"type": "error", "message": f"Feature chat: {exc}", "retry": False})
+                        return
+                await registry.session_for(project.id).send(text)
             elif kind in ("approve", "deny"):
                 answers = msg.get("answers") if isinstance(msg.get("answers"), dict) else None
                 if not answer_any(str(msg.get("request_id", "")), kind == "approve", "", answers):

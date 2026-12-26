@@ -1,6 +1,14 @@
 """Home screen in a real browser (spec-004): board from status columns, list counts, actions, Home button."""
 
-from tests.e2e.test_desk_e2e import desk, open_desk, page, shot  # noqa: F401  (pytest fixtures)
+from tests.e2e.test_desk_e2e import desk, page, shot  # noqa: F401  (pytest fixtures)
+from tests.e2e.test_desk_e2e import open_desk as open_projects
+
+
+def open_desk(pg, desk):
+    """spec-009: the desk opens on the projects; the spec-004 home is a project's "Everything"."""
+    open_projects(pg, desk)
+    pg.locator(".ws-project").first.click()
+    pg.locator(".ws-link", has_text="Everything").click()
 from tests.helpers.fake_sdk import delta, init, result
 
 
@@ -21,8 +29,8 @@ def test_home_shows_board_lists_and_actions(desk, page):
     assert page.locator("#home").count() == 0
     assert page.locator("#homebtn").get_attribute("aria-pressed") == "false"
 
-    page.locator("#homebtn").click()                                              # Home comes back
-    page.wait_for_selector("#home .hm-board")
+    page.locator("#homebtn").click()                                  # spec-009: Home is the project's timeline
+    page.wait_for_selector("#ws .ws-feature")
     assert page.locator("#frame").count() == 0
     assert page.errors == []
 
