@@ -9,6 +9,59 @@ _Generated from the code by `python -m product_desk.views generate`; do not edit
 ```json
 {
   "$defs": {
+    "Brief": {
+      "description": "The decision brief on top of the feature page (spec-009 R11): what a CEO or head of engineering reads first.",
+      "properties": {
+        "ask": {
+          "default": "",
+          "title": "Ask",
+          "type": "string"
+        },
+        "problem": {
+          "default": "",
+          "title": "Problem",
+          "type": "string"
+        },
+        "background": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Background",
+          "type": "array"
+        },
+        "context": {
+          "items": {
+            "$ref": "#/$defs/Ref"
+          },
+          "title": "Context",
+          "type": "array"
+        },
+        "numbers": {
+          "items": {
+            "$ref": "#/$defs/Number"
+          },
+          "title": "Numbers",
+          "type": "array"
+        },
+        "impact": {
+          "$ref": "#/$defs/Impact"
+        },
+        "risks": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Risks",
+          "type": "array"
+        },
+        "key_view": {
+          "default": "",
+          "title": "Key View",
+          "type": "string"
+        }
+      },
+      "title": "Brief",
+      "type": "object"
+    },
     "Decision": {
       "properties": {
         "id": {
@@ -153,6 +206,27 @@ _Generated from the code by `python -m product_desk.views generate`; do not edit
       "title": "FeatureView",
       "type": "object"
     },
+    "Impact": {
+      "properties": {
+        "product": {
+          "default": "",
+          "title": "Product",
+          "type": "string"
+        },
+        "engineering": {
+          "default": "",
+          "title": "Engineering",
+          "type": "string"
+        },
+        "business": {
+          "default": "",
+          "title": "Business",
+          "type": "string"
+        }
+      },
+      "title": "Impact",
+      "type": "object"
+    },
     "Item": {
       "properties": {
         "text": {
@@ -239,6 +313,29 @@ _Generated from the code by `python -m product_desk.views generate`; do not edit
       "title": "NextStep",
       "type": "object"
     },
+    "Number": {
+      "properties": {
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "string"
+        },
+        "note": {
+          "default": "",
+          "title": "Note",
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "value"
+      ],
+      "title": "Number",
+      "type": "object"
+    },
     "Option": {
       "properties": {
         "id": {
@@ -259,6 +356,13 @@ _Generated from the code by `python -m product_desk.views generate`; do not edit
           "default": false,
           "title": "Recommended",
           "type": "boolean"
+        },
+        "implications": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Implications",
+          "type": "array"
         }
       },
       "required": [
@@ -266,6 +370,29 @@ _Generated from the code by `python -m product_desk.views generate`; do not edit
         "label"
       ],
       "title": "Option",
+      "type": "object"
+    },
+    "Ref": {
+      "properties": {
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "file": {
+          "default": "",
+          "title": "File",
+          "type": "string"
+        },
+        "href": {
+          "default": "",
+          "title": "Href",
+          "type": "string"
+        }
+      },
+      "required": [
+        "label"
+      ],
+      "title": "Ref",
       "type": "object"
     },
     "Shot": {
@@ -400,6 +527,17 @@ _Generated from the code by `python -m product_desk.views generate`; do not edit
       "default": "",
       "title": "Prd",
       "type": "string"
+    },
+    "brief": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Brief"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     },
     "views": {
       "items": {

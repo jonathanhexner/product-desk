@@ -1,6 +1,6 @@
 # spec-009 — The owner's workspace: what needs you, timelines, feature views and opinions
 
-**Status:** Built 2026-12-27 (R1-R10 ●) · owner's mock answers r1-r6, 2026-12-26 · mock: claude.ai artifact "Desk Redesign Mock"
+**Status:** Built 2026-12-27 (R1-R12 ●) · owner's mock answers r1-r6, 2026-12-26 · mock: claude.ai artifact "Desk Redesign Mock"
 
 ## 1. Objective
 The owner opens the desk and sees, per project, what is left and what waits for them, can always go back, and
@@ -19,9 +19,11 @@ sees every feature through its views and the personas' opinions, with a one-tap 
 | R7 | ● | A quick note on any tab is saved for the feature and queued in the project's inbox (owner r5: notes and chat; notes on the Mock tab are mock comments) | `tests/test_workspace.py::test_note_saved_and_queued_in_the_inbox` |
 | R8 | ● | "Chat about this feature" sends the next messages with the feature's id; the agent starts from its PRD, views, opinions and notes | `tests/test_workspace.py::test_feature_chat_message_starts_with_the_feature_context`, `tests/e2e/test_workspace_e2e.py::test_chat_about_a_feature_sends_its_id` |
 | R9 | ● | Decisions show their guide page first (owner rule 2026-12-26); a decision without one says so | `tests/e2e/test_workspace_e2e.py::test_projects_timeline_feature_and_back` |
+| R11 | ● | A feature opens as a decision brief: the ask, numbers, problem and background (linked to the architecture), one readable key chart, decisions with implications, personas at a glance, impact, risks, dive deeper; PRD fills it until the agent writes `brief` (owner 2026-12-27) | `tests/test_workspace.py::test_brief_filled_from_prd_until_the_agent_writes_one`, `tests/e2e/test_workspace_e2e.py::test_projects_timeline_feature_and_back` |
+| R12 | ● | Full width on the PC; diagrams start readable with Fit / − / 100% / + | real: brief screenshots at 1500 px |
 | R10 | ● | A malformed view, shot or event in a status file is dropped, not the whole page; views may be links (`href`) | `tests/test_workspace.py::test_link_views_kept_and_bad_entries_dropped` |
 
-**Definition of done:** R1-R10 ●, the owner used it from the phone and the PC.
+**Definition of done:** R1-R12 ●, the owner used it from the phone and the PC.
 
 ## 3. Plan
 

@@ -47,7 +47,7 @@
     if (!parts[0]) return {name: 'projects'};
     if (parts[0] !== 'p' || !parts[1]) return {name: 'projects'};
     var r = {pid: parts[1], name: 'project'};
-    if (parts[2] === 'f' && parts[3]) { r.name = 'feature'; r.fid = parts[3]; r.tab = parts[4] || 'summary'; }
+    if (parts[2] === 'f' && parts[3]) { r.name = 'feature'; r.fid = parts[3]; r.tab = parts[4] || 'brief'; }
     else if (parts[2] === 'doc' && parts[3]) { r.name = 'doc'; r.path = parts.slice(3).join('/'); }
     else if (parts[2] === 'all') r.name = 'all';
     return r;
@@ -56,7 +56,7 @@
     var e = encodeURIComponent;
     if (r.name === 'projects') return '#/';
     var h = '#/p/' + e(r.pid);
-    if (r.name === 'feature') return h + '/f/' + e(r.fid) + (r.tab && r.tab !== 'summary' ? '/' + e(r.tab) : '');
+    if (r.name === 'feature') return h + '/f/' + e(r.fid) + (r.tab && r.tab !== 'brief' ? '/' + e(r.tab) : '');
     if (r.name === 'doc') return h + '/doc/' + r.path.split('/').map(e).join('/');
     if (r.name === 'all') return h + '/all';
     return h;
@@ -71,7 +71,7 @@
   placeBar();
   var depth = 0;                                         // screens visited inside the desk, so Back stays inside
   function up(r){
-    if (r.name === 'feature' && r.tab !== 'summary') return {name: 'feature', pid: r.pid, fid: r.fid, tab: 'summary'};
+    if (r.name === 'feature' && r.tab !== 'brief') return {name: 'feature', pid: r.pid, fid: r.fid, tab: 'brief'};
     if (r.name === 'feature' || r.name === 'doc' || r.name === 'all') return {name: 'project', pid: r.pid};
     return {name: 'projects'};
   }
@@ -80,8 +80,8 @@
     if (!r.pid) return t;
     t.push([projectName(r.pid), {name: 'project', pid: r.pid}]);
     if (r.name === 'feature'){
-      t.push([r.fid, {name: 'feature', pid: r.pid, fid: r.fid, tab: 'summary'}]);
-      if (r.tab !== 'summary') t.push([tabLabel(r.tab), r]);
+      t.push([r.fid, {name: 'feature', pid: r.pid, fid: r.fid, tab: 'brief'}]);
+      if (r.tab !== 'brief') t.push([tabLabel(r.tab), r]);
     } else if (r.name === 'doc') t.push([r.path.split('/').pop(), r]);
     else if (r.name === 'all') t.push(['Everything', r]);
     return t;
@@ -99,11 +99,23 @@
       ol.appendChild(li);
     });
     bar.appendChild(ol);
+    if (!document.body.classList.contains('phone')){          // owner 2026-12-27: let the page use the whole screen
+      var f = btn(document.body.classList.contains('ws-focus') ? 'Show side panels' : '⤢ Full width', 'ws-focus-btn', function(){
+        var on = !document.body.classList.contains('ws-focus');
+        document.body.classList.toggle('ws-focus', on);
+        try { localStorage.setItem('desk.focus', on ? '1' : ''); } catch (e){}
+        crumbs();
+      });
+      bar.appendChild(f);
+    }
   }
+  try { if (localStorage.getItem('desk.focus')) document.body.classList.add('ws-focus'); } catch (e){}
   var names = {};
   function projectName(pid){ return names[pid] || pid.replace(/-[0-9a-f]{6}$/, ''); }
   function tabLabel(tab){
     if (tab === 'prd') return 'PRD';
+    if (tab === 'summary') return 'Status';
+    if (tab === 'views') return 'Views';
     if (tab === 'opinions') return 'Opinions';
     if (tab === 'notes') return 'Notes';
     if (tab === 'screens') return 'Screens';
@@ -119,7 +131,7 @@
   function noticeCard(n){
     var c = btn('', 'ws-notice k-' + n.kind, function(){
       if (n.kind === 'approval'){ if (window.DeskPhone && document.body.classList.contains('phone')) DeskPhone.show('chat'); return; }
-      if (n.feature) go({name: 'feature', pid: n.project, fid: n.feature, tab: 'summary'});
+      if (n.feature) go({name: 'feature', pid: n.project, fid: n.feature, tab: 'brief'});
       else go({name: 'project', pid: n.project});
     });
     var top = el('span', '', 'ws-notice-top');
@@ -191,7 +203,7 @@
     var fl = section('In flight', 'move', t.in_flight.length);
     if (!t.in_flight.length) fl.appendChild(el('p', 'No feature pages yet. Claude adds one per feature in ' + '.desk/status/.', 'ws-empty'));
     t.in_flight.forEach(function(f){
-      var c = btn('', 'ws-feature', function(){ go({name: 'feature', pid: pid, fid: f.feature, tab: 'summary'}); });
+      var c = btn('', 'ws-feature', function(){ go({name: 'feature', pid: pid, fid: f.feature, tab: 'brief'}); });
       var top = el('span', '', 'ws-notice-top');
       top.appendChild(el('b', f.title));
       if (f.waiting) top.appendChild(el('span', f.waiting + ' for you', 'ws-chip you'));
@@ -210,7 +222,7 @@
         li.appendChild(el('span', u.who === 'you' ? 'You' : u.who === 'claude' ? 'Claude' : 'Other', 'ws-who ' + u.who));
         var txt = el('span', u.what + (u.when ? ' (' + u.when + ')' : ''));
         li.appendChild(txt);
-        var a = el('a', u.feature); a.href = hashOf({name: 'feature', pid: pid, fid: u.feature, tab: 'summary'}); a.className = 'ws-small';
+        var a = el('a', u.feature); a.href = hashOf({name: 'feature', pid: pid, fid: u.feature, tab: 'brief'}); a.className = 'ws-small';
         li.appendChild(a);
         ul.appendChild(li);
       });
@@ -232,7 +244,7 @@
           var line = el('div', '', 'ws-item ' + i.kind);
           line.appendChild(el('span', i.kind === 'commit' ? '•' : '✓', 'ws-dot'));
           line.appendChild(el('span', i.text));
-          if (i.feature){ var a = el('a', i.feature); a.href = hashOf({name: 'feature', pid: pid, fid: i.feature, tab: 'summary'}); a.className = 'ws-small'; line.appendChild(a); }
+          if (i.feature){ var a = el('a', i.feature); a.href = hashOf({name: 'feature', pid: pid, fid: i.feature, tab: 'brief'}); a.className = 'ws-small'; line.appendChild(a); }
           g.appendChild(line);
         }
       });
@@ -258,22 +270,26 @@
     if (st.step != null && page.lifecycle[st.step]) head.appendChild(el('span', 'Step ' + (st.step + 1) + ' of ' + page.lifecycle.length + ': ' + page.lifecycle[st.step], 'ws-muted ws-small'));
     s.appendChild(head);
     var opinionCount = Object.keys(op.opinions || {}).length;
-    var tabs = [['summary', 'Summary']];
+    var tabs = [['brief', 'Brief'], ['summary', 'Status']];
     if (papers.prd) tabs.push(['prd', 'PRD']);
-    lastViews.forEach(function(v, i){ tabs.push(['v' + i, v.title || VIEW[v.kind] || 'View']); });
+    if (lastViews.length) tabs.push(['views', 'Views · ' + lastViews.length]);
     if ((st.shots || []).length) tabs.push(['screens', 'Screens · ' + st.shots.length]);
     tabs.push(['opinions', 'Opinions' + (opinionCount ? ' · ' + opinionCount : '')]);
     tabs.push(['notes', 'Notes' + (notes.notes.length ? ' · ' + notes.notes.length : '')]);
     var row = el('div', '', 'ws-tabs'); row.setAttribute('role', 'tablist');
     tabs.forEach(function(t){
       var b = btn(t[1], 'ws-tab', function(){ go({name: 'feature', pid: r.pid, fid: r.fid, tab: t[0]}); });
-      b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(t[0] === r.tab));
+      var on = t[0] === r.tab || (t[0] === 'views' && /^v\d+$/.test(r.tab || ''));
+      b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(on));
       row.appendChild(b);
     });
     s.appendChild(row);
     var body = el('div', '', 'ws-tabbody'); s.appendChild(body);
-    var tab = tabs.some(function(t){ return t[0] === r.tab; }) ? r.tab : 'summary';
-    if (tab === 'summary' && window.DeskFeature) DeskFeature.show(r.pid, r.fid, body);
+    var tab = tabs.some(function(t){ return t[0] === r.tab; }) || (/^v\d+$/.test(r.tab || '') && lastViews[+r.tab.slice(1)]) ? r.tab : 'brief';
+    if (tab === 'views' || /^v\d+$/.test(tab)) body.appendChild(viewChips(r, tab));
+    if (tab === 'brief') renderBrief(body, r, page, papers, op);
+    else if (tab === 'views') body.appendChild(el('p', 'Pick a view. The first ones were drawn for this feature; the project views show where it sits (changed boxes in orange).', 'ws-hl muted'));
+    else if (tab === 'summary' && window.DeskFeature) DeskFeature.show(r.pid, r.fid, body);
     else if (tab === 'prd') docTab(body, r.pid, papers.prd, [], 'PRD');
     else if (/^v\d+$/.test(tab) && lastViews[+tab.slice(1)].href && !lastViews[+tab.slice(1)].file){
       var lv = lastViews[+tab.slice(1)], a = el('a', 'Open ' + (lv.title || 'the page') + ' ↗', 'ws-open');
@@ -293,6 +309,182 @@
     else if (tab === 'notes') notesTab(body, notes.notes);
     s.appendChild(actionBar(r, st, tab));
   }
+  function viewChips(r, tab){
+    var row = el('div', '', 'ws-viewchips');
+    lastViews.forEach(function(v, i){
+      var c = btn((v.title || VIEW[v.kind] || 'View') + (v.href && !v.file ? ' ↗' : ''), 'ws-vchip' + (v.project_view ? ' proj' : ''), function(){ go({name: 'feature', pid: r.pid, fid: r.fid, tab: 'v' + i}); });
+      c.setAttribute('aria-pressed', String(tab === 'v' + i));
+      c.appendChild(el('small', v.project_view ? 'project' : (VIEW[v.kind] || 'view')));
+      row.appendChild(c);
+    });
+    return row;
+  }
+
+  // --- the decision brief: what a CEO or head of engineering reads first (spec-009 R11) -------------------------
+  function bsec(title, cls){ var x = el('section', '', 'br-sec ' + (cls || '')); x.appendChild(el('h3', title)); return x; }
+  function refLink(pid, ref){
+    var a = el('a', ref.label, 'br-ref');
+    if (ref.file){ a.href = hashOf({name: 'doc', pid: pid, path: ref.file}); }
+    else { a.href = /^https?:\/\//.test(ref.href || '') ? ref.href : '#'; a.target = '_blank'; a.rel = 'noopener'; a.textContent += ' ↗'; }
+    return a;
+  }
+  function renderBrief(body, r, page, papers, op){
+    var st = page.status, b = papers.brief || {}, answers = page.answers || {};
+    var waiting = st.decisions.filter(function(d){ return !answers[d.id]; });
+    var yours = st.next.filter(function(n){ return n.who === 'you' && ['', 'now', 'today', 'asap'].indexOf((n.when || '').toLowerCase()) >= 0; });
+    var root = el('div', '', 'br'); root.id = 'brief';
+
+    // 1. the ask
+    var ask = el('section', '', 'br-ask' + (waiting.length || yours.length ? ' needs' : ''));
+    ask.appendChild(el('span', waiting.length ? (waiting.length === 1 ? 'One decision for you' : waiting.length + ' decisions for you')
+                              : yours.length ? 'One thing for you' : 'For your information', 'br-eyebrow'));
+    ask.appendChild(el('h3', b.ask || (waiting[0] ? waiting[0].question : yours[0] ? yours[0].what : st.headline)));
+    if (waiting.length === 1 && !b.ask){
+      var rec1 = waiting[0].options.filter(function(o){ return o.recommended; })[0];
+      if (rec1) ask.appendChild(el('span', 'Recommended: ' + rec1.label, 'br-rec'));
+    } else if (waiting.length){
+      var ul = el('ul', '', 'br-asks');
+      waiting.forEach(function(d){
+        var li = el('li'), rec = d.options.filter(function(o){ return o.recommended; })[0];
+        var jump = el('a', d.question); jump.href = '#';
+        jump.addEventListener('click', function(e){ e.preventDefault(); var t = document.getElementById('dec-' + d.id); if (t) t.scrollIntoView({behavior: 'smooth'}); });
+        li.appendChild(jump);
+        if (rec) li.appendChild(el('span', 'Recommended: ' + rec.label, 'br-rec'));
+        ul.appendChild(li);
+      });
+      ask.appendChild(ul);
+    } else if (yours.length > 1 || (yours.length && b.ask)){
+      var ul2 = el('ul', '', 'br-asks'); yours.forEach(function(n){ ul2.appendChild(el('li', n.what)); }); ask.appendChild(ul2);
+    } else if (!yours.length && st.now) ask.appendChild(el('p', st.now));
+    // The decision's own brief: a link in its "why", else a link named for it, else the page's first link.
+    var guide = null;
+    if (waiting.length){
+      var url = /(https?:\/\/[^\s)]+)/.exec(waiting[0].why || '');
+      if (url) guide = {label: 'Decision brief: ' + waiting[0].question, href: url[1]};
+      else guide = (st.links || []).filter(function(l){ return /brief/i.test(l.label); })[0] || null;
+    }
+    if (!guide && yours.length) guide = (st.links || [])[0] || null;
+    if (guide) ask.appendChild(refLink(r.pid, {label: '📖 ' + guide.label, href: guide.href}));
+    root.appendChild(ask);
+
+    // 2. the few numbers the decision rests on
+    if ((b.numbers || []).length){
+      var nums = el('div', '', 'br-numbers');
+      b.numbers.forEach(function(n){ var t = el('div', '', 'br-num'); t.appendChild(el('b', n.value)); t.appendChild(el('span', n.label)); if (n.note) t.appendChild(el('small', n.note)); nums.appendChild(t); });
+      root.appendChild(nums);
+    }
+
+    // 3. problem and background, with the architecture to click into
+    if (b.problem || (b.background || []).length || (b.context || []).length){
+      var pb = bsec('Problem and background', 'br-problem'), cols = el('div', '', 'br-cols'), left = el('div');
+      if (b.problem) left.appendChild(el('p', b.problem, 'br-lead'));
+      if ((b.background || []).length){ var bl = el('ul'); b.background.slice(0, 3).forEach(function(t){ bl.appendChild(el('li', t)); }); left.appendChild(bl); }
+      cols.appendChild(left);
+      if ((b.context || []).length){
+        var right = el('div', '', 'br-context'); right.appendChild(el('span', 'Where it sits', 'br-eyebrow'));
+        b.context.forEach(function(c){ right.appendChild(refLink(r.pid, c)); });
+        cols.appendChild(right);
+      }
+      pb.appendChild(cols); root.appendChild(pb);
+    }
+
+    // 4. the key chart, large
+    if (b.key_view){
+      var kv = lastViews.filter(function(v){ return v.file === b.key_view; })[0] || {title: b.key_view, highlight: []};
+      var kc = bsec('Key chart: ' + (kv.title || b.key_view), 'br-chart');
+      var openFull = el('a', 'Open full page ›', 'ws-link'); openFull.href = hashOf({name: 'doc', pid: r.pid, path: b.key_view});
+      kc.querySelector('h3').appendChild(openFull);
+      var frameBox = el('div', '', 'br-frame'); kc.appendChild(frameBox); root.appendChild(kc);
+      DeskDoc.embed(r.pid, b.key_view, frameBox, kv.highlight || [], true).catch(function(e){ frameBox.appendChild(el('p', e.message, 'err')); });
+    }
+
+    // 5. the decisions, each option with what follows from it
+    if (st.decisions.length && window.DeskFeature && DeskFeature.decisionCard){
+      if (waiting.length){
+        var ds = bsec('Decide', 'br-decide');
+        waiting.forEach(function(d){
+          var c = DeskFeature.decisionCard(r.pid, r.fid, d, null, function(){ render(route); loadNotices(); });
+          c.id = 'dec-' + d.id; ds.appendChild(c);
+        });
+        root.appendChild(ds);
+      }
+      var taken = st.decisions.filter(function(d){ return answers[d.id]; });
+      if (taken.length){                                 // already decided: one line each, details on the Status tab
+        var ts = bsec('Already decided', 'br-taken'), tl = el('ul');
+        taken.forEach(function(d){
+          var a = answers[d.id], o = d.options.filter(function(x){ return x.id === a.choice; })[0];
+          var li = el('li'); li.appendChild(el('span', d.question + ' ')); li.appendChild(el('b', o ? o.label : a.choice));
+          if (a.note) li.appendChild(el('span', ' · ' + a.note, 'ws-muted'));
+          tl.appendChild(li);
+        });
+        ts.appendChild(tl); root.appendChild(ts);
+      }
+    }
+
+    // 6. what the personas say
+    var roles = op.personas.length ? op.personas : Object.keys(op.opinions || {}).map(function(k){ return {role: k, label: (op.opinions[k] || {}).label || k}; });
+    if (roles.length){
+      var tally = {};
+      roles.forEach(function(p){ var o = op.opinions[p.role]; var v = o ? (o.verdict || 'Unclear') : 'Not yet'; tally[v] = (tally[v] || 0) + 1; });
+      var ps = bsec('What the personas say', 'br-personas');
+      ps.querySelector('h3').appendChild(el('span', Object.keys(tally).map(function(k){ return tally[k] + ' ' + k.toLowerCase(); }).join(' · '), 'br-tally'));
+      var grid = el('div', '', 'br-pgrid');
+      roles.forEach(function(p){
+        var o = op.opinions[p.role], c = el('button', '', 'br-pcard'); c.type = 'button';
+        var h = el('span', '', 'br-phead');
+        h.appendChild(el('b', p.label));
+        h.appendChild(el('span', o ? (o.verdict || 'Unclear') : 'not yet', 'ws-verdict v-' + (o ? String(o.verdict || 'unclear').toLowerCase() : 'unclear')));
+        c.appendChild(h);
+        c.appendChild(el('span', o ? (o.why || '') : 'Writes by itself at the next stage change.', 'br-pwhy'));
+        if (o && (o.concerns || []).length){
+          var more = el('ul', '', 'br-pmore'); more.hidden = true;
+          o.concerns.forEach(function(x){ more.appendChild(el('li', typeof x === 'string' ? x : x.text + (x.fix ? ' Fix: ' + x.fix : ''))); });
+          c.appendChild(more);
+          c.appendChild(el('span', 'Tap for concerns and fixes', 'br-more'));
+          c.addEventListener('click', function(){ more.hidden = !more.hidden; c.classList.toggle('open', !more.hidden); });
+        }
+        grid.appendChild(c);
+      });
+      ps.appendChild(grid); root.appendChild(ps);
+    }
+
+    // 7. impact, three hats
+    var imp = b.impact || {};
+    if (imp.product || imp.engineering || imp.business){
+      var is = bsec('Impact', 'br-impact'), ig = el('div', '', 'br-hats');
+      [['Product', imp.product], ['Engineering', imp.engineering], ['Business', imp.business]].forEach(function(h){
+        if (!h[1]) return;
+        var d = el('div', '', 'br-hat'); d.appendChild(el('span', h[0], 'br-eyebrow')); d.appendChild(el('p', h[1])); ig.appendChild(d);
+      });
+      is.appendChild(ig); root.appendChild(is);
+    }
+
+    // 8. risks: the brief's own, then each worried persona's first concern
+    var risks = (b.risks || []).map(function(t){ return [t, '']; });
+    roles.forEach(function(p){
+      var o = op.opinions[p.role];
+      if (o && /concern|block/i.test(o.verdict || '') && (o.concerns || [])[0]){ var x = o.concerns[0]; risks.push([typeof x === 'string' ? x : x.text, p.label]); }
+    });
+    if (risks.length){
+      var rs = bsec('Risks', 'br-risks'), rl = el('ul');
+      risks.slice(0, 5).forEach(function(x){ var li = el('li', x[0]); if (x[1]) li.appendChild(el('span', ' · ' + x[1], 'ws-muted')); rl.appendChild(li); });
+      rs.appendChild(rl); root.appendChild(rs);
+    }
+
+    // 9. dive deeper
+    var dd = bsec('Dive deeper', 'br-deeper'), chips = el('div', '', 'br-chips');
+    [['summary', 'Full status'], ['prd', 'PRD'], ['views', 'All views'], ['screens', 'Screens'], ['opinions', 'Opinions in full'], ['notes', 'Notes']].forEach(function(t){
+      if (t[0] === 'prd' && !papers.prd) return;
+      if (t[0] === 'views' && !lastViews.length) return;
+      if (t[0] === 'screens' && !(st.shots || []).length) return;
+      chips.appendChild(btn(t[1], 'br-chip', function(){ go({name: 'feature', pid: r.pid, fid: r.fid, tab: t[0]}); }));
+    });
+    (st.links || []).forEach(function(l){ chips.appendChild(refLink(r.pid, l)); });
+    dd.appendChild(chips); root.appendChild(dd);
+    if ((b.filled_from_prd || []).length) root.appendChild(el('p', 'Problem, background and impact come from the PRD until Claude writes this feature’s brief.', 'ws-muted ws-small'));
+    body.appendChild(root);
+  }
+
   function docTab(body, pid, path, highlight, label){
     var open = el('a', 'Open full page ›', 'ws-link'); open.href = hashOf({name: 'doc', pid: pid, path: path});
     var top = el('div', '', 'ws-doctop'); top.appendChild(el('code', path)); top.appendChild(open);
@@ -426,7 +618,7 @@
       if (first) return;                                 // the first screen is drawn below, whatever loads first
       go({name: 'project', pid: pid});
     },
-    feature: function(pid, fid){ go({name: 'feature', pid: pid, fid: fid, tab: 'summary'}); },
+    feature: function(pid, fid){ go({name: 'feature', pid: pid, fid: fid, tab: 'brief'}); },
     about: function(){ return aboutFid; },
     go: go, parse: parse
   };

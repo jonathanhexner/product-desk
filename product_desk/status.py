@@ -58,6 +58,7 @@ class Option(BaseModel):
     label: str
     detail: str = ""
     recommended: bool = False
+    implications: List[str] = Field(default_factory=list)  # spec-009 R11: what follows if the owner picks it
 
 
 class Decision(BaseModel):
@@ -127,6 +128,40 @@ class Event(BaseModel):
     what: str
 
 
+class Ref(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    label: str
+    file: str = ""
+    href: str = ""
+
+
+class Number(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    label: str
+    value: str
+    note: str = ""
+
+
+class Impact(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    product: str = ""
+    engineering: str = ""
+    business: str = ""
+
+
+class Brief(BaseModel):
+    """The decision brief on top of the feature page (spec-009 R11): what a CEO or head of engineering reads first."""
+    model_config = ConfigDict(extra="ignore")
+    ask: str = ""                              # one line: what the owner is asked to decide or approve
+    problem: str = ""                          # one or two sentences
+    background: List[str] = Field(default_factory=list)      # at most three bullets
+    context: List[Ref] = Field(default_factory=list)         # architecture docs to click into
+    numbers: List[Number] = Field(default_factory=list)      # the few numbers the decision rests on
+    impact: Impact = Field(default_factory=Impact)
+    risks: List[str] = Field(default_factory=list)
+    key_view: str = ""                         # the one chart to show large (a file of `views`)
+
+
 class FeatureStatus(BaseModel):
     """The contract the agent writes (schema version 1)."""
 
@@ -143,7 +178,17 @@ class FeatureStatus(BaseModel):
     details: List[Detail] = Field(default_factory=list)
     links: List[Link] = Field(default_factory=list)
     prd: str = ""                              # spec-009: the PRD file, project-relative
+    brief: Optional[Brief] = None
     views: List[FeatureView] = Field(default_factory=list)
+
+    @field_validator("brief", mode="before")
+    @classmethod
+    def _brief_or_none(cls, value: Any) -> Any:
+        try:
+            return Brief.model_validate(value) if value else None
+        except ValidationError:
+            logger.info("feature page: dropped a bad brief")
+            return None
 
     @field_validator("views", "shots", "history", mode="before")
     @classmethod

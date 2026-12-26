@@ -69,12 +69,12 @@
     docFrame = f; askReady = false;
     return f;
   }
-  function markdownPage(text, picker, highlight){
+  function markdownPage(text, picker, highlight, startFit){
     var data = JSON.stringify(text).replace(/</g, '\\u003c');
     var marks = JSON.stringify(highlight || []).replace(/</g, '\\u003c');
-    return '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:15px/1.6 system-ui,sans-serif;max-width:920px;margin:24px auto;padding:0 16px;color:#1c1b19}' +
+    return '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:15px/1.6 system-ui,sans-serif;max-width:' + (startFit ? 'none;margin:8px' : '1180px;margin:24px auto') + ';padding:0 16px;color:#1c1b19}' +
       'table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%}td,th{border:1px solid #ddd;padding:4px 8px}pre{background:#f5f4f0;padding:10px;overflow:auto}' +
-      '.mermaid{overflow-x:auto;-webkit-overflow-scrolling:touch}.mermaid .node.mark rect,.mermaid .node.mark polygon,.mermaid .node.mark circle,.mermaid .node.mark path{fill:#fbe9e1!important;stroke:#b4461f!important;stroke-width:2.5px!important}.zoom{display:block;margin:12px 0 4px;font:inherit;font-size:13px;border:1px solid #ccc;border-radius:8px;background:#fff;padding:4px 10px}</style>' +
+      '.mermaid{overflow:auto;-webkit-overflow-scrolling:touch;max-height:85vh;border:1px solid #eee;border-radius:8px;padding:6px;background:#fff}.zoombar{display:flex;gap:6px;align-items:center;margin:14px 0 4px;font-size:13px;color:#615c54}.zoombar button{font:inherit;font-size:13px;border:1px solid #ccc;border-radius:7px;background:#fff;padding:3px 10px;cursor:pointer}.mermaid .node.mark rect,.mermaid .node.mark polygon,.mermaid .node.mark circle,.mermaid .node.mark path{fill:#fbe9e1!important;stroke:#b4461f!important;stroke-width:2.5px!important}.zoom{display:block;margin:12px 0 4px;font:inherit;font-size:13px;border:1px solid #ccc;border-radius:8px;background:#fff;padding:4px 10px}</style>' +
       MD_LIBS + '<div id="out"></div><script>var md=' + data + ';' +
       'document.getElementById("out").innerHTML = window.marked ? marked.parse(md) : "<pre>" + md.replace(/&/g,"&amp;").replace(/</g,"&lt;") + "</pre>";' +
       'var seen={};document.querySelectorAll("#out h1,#out h2,#out h3,#out h4,#out h5,#out h6").forEach(function(h){if(h.id)return;' +
@@ -84,10 +84,14 @@
       'if (window.mermaid){mermaid.initialize({startOnLoad:false});mermaid.run().then(function(){var marks=' + marks + ';' +
       // spec-009 R6: boxes this feature changes are marked in orange.
       'if(marks.length)document.querySelectorAll(".mermaid .node").forEach(function(n){var t=n.textContent.toLowerCase();if(marks.some(function(m){return t.indexOf(m.toLowerCase())>=0;}))n.classList.add("mark");});' +
-      'if(innerWidth>700)return;' +
-      // Phones: diagrams fit the width; a button shows one at full size, scrolling sideways (spec-005).
-      'document.querySelectorAll(".mermaid svg").forEach(function(svg){var fit=svg.style.maxWidth,b=document.createElement("button");b.className="zoom";b.textContent="Enlarge diagram";' +
-      'b.onclick=function(){var big=b.textContent==="Enlarge diagram",box=svg.parentNode;svg.style.maxWidth=big?"none":fit;svg.style.width=big?Math.min(parseFloat(fit)||9999,box.clientWidth*2.5)+"px":"";b.textContent=big?"Fit to screen":"Enlarge diagram";box.scrollLeft=(box.scrollWidth-box.clientWidth)/2;};svg.parentNode.before(b);});});}<\/script>' +
+      // spec-009: every diagram starts at a readable size (at least 80% of its natural size; scroll to pan) with Fit, -, 100%, +.
+      'document.querySelectorAll(".mermaid svg").forEach(function(svg){var box=svg.parentNode,W=parseFloat(svg.style.maxWidth)||(svg.viewBox&&svg.viewBox.baseVal.width)||svg.getBoundingClientRect().width;' +
+      'var bar=document.createElement("div");bar.className="zoombar";var label=document.createElement("span");' +
+      'function fit(){return Math.min(1,(box.clientWidth-4)/W);}function set(z){z=Math.max(0.2,Math.min(3,z));svg.style.maxWidth="none";svg.style.width=Math.round(W*z)+"px";svg.style.height="auto";label.textContent=Math.round(z*100)+"%";svg.dataset.z=z;}' +
+      '[["Fit",function(){set(fit());}],["−",function(){set(+svg.dataset.z/1.25);}],["100%",function(){set(1);}],["+",function(){set(+svg.dataset.z*1.25);}]].forEach(function(b){var e=document.createElement("button");e.type="button";e.textContent=b[0];e.onclick=b[1];bar.appendChild(e);});' +
+      'bar.appendChild(label);box.before(bar);set(Math.max(fit(),0.8));});' +
+      // spec-009: tell the page how tall this document is, so an embedded frame needs no inner scroll.
+      'function tell(){parent.postMessage({deskFrameHeight:Math.ceil(document.body.getBoundingClientRect().height)+60},"*");}tell();setTimeout(tell,300);addEventListener("resize",tell);document.addEventListener("click",function(){setTimeout(tell,50);});});}<\/script>' +
       (picker ? '<script>' + picker.replace(/<\/(script)/gi, '<\\/$1') + '<\/script>' : '');
   }
   var ASK_NOTE = 'Ask mode on: click a heading, row or diagram box (Esc leaves)';
@@ -390,14 +394,25 @@
   });
   stopBtn.addEventListener('click', function(){ if (send('stop', {})) setState('stopping'); });
   /** A document inside another page (spec-009 feature tabs): no Ask bar, no navigator highlight. */
-  async function embed(pid, path, into, highlight){
+  async function embed(pid, path, into, highlight, diagramOnly){
     var body = await json('/api/doc?project=' + encodeURIComponent(pid) + '&path=' + encodeURIComponent(path));
+    if (diagramOnly && body.kind === 'markdown'){                 // the brief's key chart: the first diagram alone
+      var m = /```mermaid[\s\S]*?```/.exec(body.text);
+      if (m) body.text = m[0];
+    }
     var f = el('iframe', '', 'embedded'); f.title = path; f.setAttribute('sandbox', 'allow-scripts allow-popups');
     if (body.kind === 'html') f.src = '/doc/' + encodeURIComponent(pid) + '/' + body.shown.split('/').map(encodeURIComponent).join('/');
-    else if (body.kind === 'markdown') f.srcdoc = markdownPage(body.text, '', highlight);
+    else if (body.kind === 'markdown') f.srcdoc = markdownPage(body.text, '', highlight, !!diagramOnly);
     else { into.appendChild(el('pre', body.text, 'text')); return; }
     into.appendChild(f);
   }
+  window.addEventListener('message', function(e){                // embedded frames say how tall they are
+    var h = e.data && e.data.deskFrameHeight;
+    if (!h) return;
+    document.querySelectorAll('iframe.embedded').forEach(function(f){
+      if (f.contentWindow === e.source) f.style.height = Math.min(Math.max(h + 8, 160), window.innerHeight * 1.6) + 'px';
+    });
+  });
   window.DeskDoc = {open: function(path){ if (sel.value) openDoc(sel.value, path); }, home: showHome,   // review.js (spec-002)
     openIn: openDoc, embed: embed, switchProject: switchProject, project: function(){ return sel.value; }};
   loadProjects().catch(function(e){ msg.textContent = e.message; });

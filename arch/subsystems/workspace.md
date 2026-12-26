@@ -8,7 +8,7 @@ breadcrumb trail; the browser's back works. "Needs you" sits on top of the navig
 ```mermaid
 flowchart LR
   P["#/ Projects<br/>what's left · needs you"] --> T["#/p/id Timeline<br/>needs you · in flight · coming up · done by day"]
-  T --> F["#/p/id/f/fid/tab Feature<br/>Summary · PRD · views · Screens · Opinions · Notes"]
+  T --> F["#/p/id/f/fid/tab Feature<br/>Brief · Status · PRD · Views · Screens · Opinions · Notes"]
   T --> E["#/p/id/all Everything<br/>(spec-004 lists and boards)"]
   F --> D["#/p/id/doc/path Document"]
   N["Needs you (side bar / tab)"] --> F
@@ -26,6 +26,8 @@ flowchart TB
   GIT["git log, 14 days"] --> TL
   SJ --> FP["feature_papers(): prd + views<br/>(status first, else prds/n*/prd.md,<br/>views.yaml features, system + subsystems)"]
   VY["arch/views.yaml"] --> FP
+  PRD["PRD sections: purpose, background, user impact, risks"] --> BR["feature_brief(): the ask, problem,<br/>background, context, key chart, impact, risks"]
+  SJ --> BR
   SJ --> OR["OpinionRunner: every 120 s, one feature<br/>whose opinions are older than its step"]
   OR -- "each persona, read-only, $2 cap" --> OJ[".desk/opinions/fid.json"]
   FP & OJ & NT[".desk/notes/fid.json"] --> CTX["feature_context(): first lines<br/>of a feature chat message"]

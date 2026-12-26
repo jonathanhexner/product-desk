@@ -13,19 +13,26 @@ def test_feature_page_on_a_phone_saves_an_answer(desk, page, sample_project):
     card.wait_for()
     assert "2 for you" in card.inner_text()
     card.click()
-    page.wait_for_selector("#feature")
+    page.wait_for_selector("#brief .br-ask")                          # spec-009 R11: the brief comes first
     assert page.locator(".ws-title").inner_text() == "Search the notes"
+    assert "2 decisions for you" in page.locator(".br-ask .br-eyebrow").text_content()
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+    shot(page, "31-brief-phone")
+    page.locator(".ft-dec[data-decision=d1] .ft-opt[data-option=live]").click()      # decide on the brief
+    page.wait_for_selector(".br-taken li:has-text('Show results as you type?')")
+    saved = json.loads((sample_project / ".desk/status/002-search.answers.json").read_text(encoding="utf-8"))
+    assert saved["d1"]["choice"] == "live"
+
+    page.locator(".ws-tab", has_text="Status").click()                # the full status page is one tab away
+    page.wait_for_selector("#feature")
     assert page.locator(".ft-next .who-you").count() == 2 and page.locator(".ft-next .who-claude").count() == 1
     assert page.locator(".ft-life li.now").inner_text().startswith("Code reviewed")    # step 4 of the default lifecycle
     assert page.locator(".ft-stages li.st-now", has_text="you are here").count() == 1
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
     shot(page, "30-feature-phone")
 
-    page.locator(".ft-dec[data-decision=d1] .ft-opt[data-option=live]").click()
-    page.wait_for_selector(".ft-dec.done[data-decision=d1] .ft-opt.sel[data-option=live]")
-    saved = json.loads((sample_project / ".desk/status/002-search.answers.json").read_text(encoding="utf-8"))
-    assert saved["d1"]["choice"] == "live"
-
+    page.locator(".ws-back").click()                                  # Status -> Brief
+    page.wait_for_selector("#brief")
     page.locator(".ws-back").click()                                  # back to the timeline: one left for you
     page.wait_for_selector(".ws-feature:has-text('1 for you')")
     assert page.errors == []
@@ -35,6 +42,7 @@ def test_feature_page_follows_the_status_file(desk, page, sample_project):
     open_desk(page, desk)
     page.locator(".ws-project", has_text="Sample").click()
     page.locator(".ws-feature").click()
+    page.locator(".ws-tab", has_text="Status").click()
     page.wait_for_selector("#feature")
     path = sample_project / ".desk/status/002-search.json"
     data = json.loads(path.read_text(encoding="utf-8"))

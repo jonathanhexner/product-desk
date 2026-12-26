@@ -2,6 +2,11 @@
 
 Every change, newest first: date, tag ([FEATURE]/[BUGFIX]/[REFACTOR]/[DOCS]/[TEST]/[CONFIG]/[PERF]), files, change, reason.
 
+### 2026-12-27 [FEATURE] A feature opens as a decision brief (spec-009 R11)
+**Files**: `status.py` (Brief, Option.implications), `workspace.py` (prd_sections, feature_brief), `agent_context.py`, `static/{workspace,feature,desk}.js`, `static/workspace.css`, `arch/subsystems/workspace.md`, tests.
+**Change**: the first tab of a feature is a one-page brief, built like a management presentation: the ask (with the recommended option and the decision's own brief), key numbers, problem and background with links into the architecture, one large key chart, the decisions with each option's implications, the seven personas at a glance (tap for concerns and fixes), impact (product, engineering, business), risks (the brief's and each worried persona's), and "dive deeper" links. Until the agent writes `brief`, problem, background and impact come from the PRD. Views are grouped under one tab. A "Full width" button hides the navigator and chat. Diagrams start at a readable size (at least 80%) with Fit / − / 100% / +, and embedded documents grow to their own height.
+**Reason**: owner, 2026-12-27: text didn't use the screen, charts too small, and the page wasn't built like a document brought to a CEO or head of engineering for approval.
+
 ### 2026-12-27 [BUGFIX] The first screen could be the old home on a fast machine
 **Files**: `static/desk.js`, `static/workspace.js`, `tests/e2e/test_home_e2e.py`.
 **Change**: the workspace draws the first screen itself when its script loads; desk.js's first-load call no longer decides it. Before, if the projects list arrived before workspace.js ran (CI), the old home showed instead of the projects.

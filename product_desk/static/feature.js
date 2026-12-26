@@ -79,11 +79,18 @@
     return w;
   }
 
-  function decisionCard(pid, fid, d, ans){
+  function decisionCard(pid, fid, d, ans, onSaved){
     var card = el('section', '', 'ft-dec' + (ans ? ' done' : ''));
     card.dataset.decision = d.id;
     card.appendChild(el('b', d.question, 'ft-q'));
-    if (d.why) card.appendChild(el('p', d.why, 'ft-why'));
+    if (d.why){
+      var why = el('p', '', 'ft-why');
+      d.why.split(/(https?:\/\/[^\s)]+)/).forEach(function(part, i){
+        if (i % 2){ var a = el('a', /artifact/.test(part) ? 'the decision brief ↗' : part); a.href = part; a.target = '_blank'; a.rel = 'noopener'; why.appendChild(a); }
+        else if (part) why.appendChild(document.createTextNode(part.replace(/\s+\.\s/, '. ')));
+      });
+      card.appendChild(why);
+    }
     var opts = el('div', '', 'ft-opts');
     var chosen = ans ? ans.choice : '';
     var known = d.options.some(function(o){ return o.id === chosen; });
@@ -94,7 +101,7 @@
       try {
         await json('/api/status/' + encodeURIComponent(fid) + '/answer', {method: 'POST', headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({project: pid, decision: d.id, choice: choice, note: note.value})});
-        render(pid, fid);
+        if (onSaved) onSaved(); else render(pid, fid);
       } catch (e){ msg.textContent = e.message; }
     }
     d.options.forEach(function(o){
@@ -103,6 +110,11 @@
       if (o.recommended) l.appendChild(el('span', 'recommended', 'ft-rec'));
       b.appendChild(l);
       if (o.detail) b.appendChild(el('small', o.detail));
+      if (o.implications && o.implications.length){      // spec-009 R11: what follows from this choice
+        var ul = el('ul', '', 'ft-impl');
+        o.implications.forEach(function(t){ ul.appendChild(el('li', t)); });
+        b.appendChild(ul);
+      }
       b.addEventListener('click', function(){ save(o.id); });
       opts.appendChild(b);
     });
@@ -224,7 +236,7 @@
   });
   document.addEventListener('desk:doc', function(){ open = null; });
   window.DeskFeature = {
-    section: section, show: show,
+    section: section, show: show, decisionCard: decisionCard,
     close: function(){ open = null; },
     current: function(){ return open; }
   };

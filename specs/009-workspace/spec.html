@@ -356,7 +356,7 @@ id="toc-decisions-risks-non-goals">Decisions, risks, non-goals</a></li>
 id="spec-009--the-owners-workspace-what-needs-you-timelines-feature-views-and-opinions">spec-009
 — The owner's workspace: what needs you, timelines, feature views and
 opinions</h1>
-<p><strong>Status:</strong> Built 2026-12-27 (R1-R10 ●) · owner's mock
+<p><strong>Status:</strong> Built 2026-12-27 (R1-R12 ●) · owner's mock
 answers r1-r6, 2026-12-26 · mock: claude.ai artifact "Desk Redesign
 Mock"</p>
 <h2 id="1-objective">1. Objective</h2>
@@ -453,6 +453,24 @@ decision without one says so</td>
 <td><code>tests/e2e/test_workspace_e2e.py::test_projects_timeline_feature_and_back</code></td>
 </tr>
 <tr>
+<td>R11</td>
+<td>●</td>
+<td>A feature opens as a decision brief: the ask, numbers, problem and
+background (linked to the architecture), one readable key chart,
+decisions with implications, personas at a glance, impact, risks, dive
+deeper; PRD fills it until the agent writes <code>brief</code> (owner
+2026-12-27)</td>
+<td><code>tests/test_workspace.py::test_brief_filled_from_prd_until_the_agent_writes_one</code>,
+<code>tests/e2e/test_workspace_e2e.py::test_projects_timeline_feature_and_back</code></td>
+</tr>
+<tr>
+<td>R12</td>
+<td>●</td>
+<td>Full width on the PC; diagrams start readable with Fit / − / 100% /
++</td>
+<td>real: brief screenshots at 1500 px</td>
+</tr>
+<tr>
 <td>R10</td>
 <td>●</td>
 <td>A malformed view, shot or event in a status file is dropped, not the
@@ -461,7 +479,7 @@ whole page; views may be links (<code>href</code>)</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Definition of done:</strong> R1-R10 ●, the owner used it from
+<p><strong>Definition of done:</strong> R1-R12 ●, the owner used it from
 the phone and the PC.</p>
 <h2 id="3-plan">3. Plan</h2>
 <pre class="mermaid"><code>flowchart LR

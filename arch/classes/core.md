@@ -23,6 +23,7 @@ classDiagram
     +label
     +detail
     +recommended
+    +implications
   }
   class Decision {
     +id
@@ -62,6 +63,31 @@ classDiagram
     +at
     +what
   }
+  class Ref {
+    +label
+    +file
+    +href
+  }
+  class Number {
+    +label
+    +value
+    +note
+  }
+  class Impact {
+    +product
+    +engineering
+    +business
+  }
+  class Brief {
+    +ask
+    +problem
+    +background
+    +context
+    +numbers
+    +impact
+    +risks
+    +key_view
+  }
   class FeatureStatus {
     +id
     +title
@@ -75,6 +101,7 @@ classDiagram
     +details
     +links
     +prd
+    +brief
     +views
     +shots
     +history

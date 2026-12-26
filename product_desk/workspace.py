@@ -320,6 +320,94 @@ def feature_papers(project: Project, s: FeatureStatus, fid: str) -> Dict[str, An
     return {"prd": prd, "views": views}
 
 
+_SECTION = {"problem": r"purpose|problem|why|objective|goal|summary",
+            "background": r"background|context|how it works|what we know",
+            "product": r"user impact|impact|what users see",
+            "risks": r"risks?|what could go wrong"}
+
+
+def _plain_md(text: str) -> str:
+    text = re.sub(r"`([^`]*)`", r"\1", text)
+    text = re.sub(r"\*\*([^*]*)\*\*|__([^_]*)__", lambda m: m.group(1) or m.group(2), text)
+    text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text)
+    return " ".join(text.split())
+
+
+def prd_sections(text: str) -> Dict[str, Dict[str, Any]]:
+    """The first paragraph and up to three bullets under each heading the brief can use."""
+    out: Dict[str, Dict[str, Any]] = {}
+    current, para, bullets = None, [], []
+
+    def close() -> None:
+        if current and current not in out and (para or bullets):
+            out[current] = {"text": _plain_md(" ".join(para)), "bullets": [_plain_md(b) for b in bullets[:3]]}
+
+    fence = False
+    for line in text.splitlines():
+        if line.lstrip().startswith("```"):
+            fence = not fence
+            continue
+        if fence or line.lstrip().startswith("<!--"):
+            continue
+        h = re.match(r"^#{2,4}\s+(.*)", line)
+        if h:
+            close()
+            title = h.group(1).strip().lower()
+            current = next((k for k, rx in _SECTION.items() if re.search(rx, title)), None)
+            para, bullets = [], []
+            continue
+        if current is None:
+            continue
+        b = re.match(r"^\s*(?:[-*]|\d+[.)])\s+(.*)", line)
+        if b:
+            bullets.append(b.group(1))
+        elif bullets and line.startswith((" ", "	")) and line.strip():
+            bullets[-1] += " " + line.strip()          # a bullet wrapped onto the next line
+        elif line.strip() and not bullets and not line.startswith(("|", "```", ">")):
+            para.append(line.strip())
+    close()
+    return out
+
+
+def feature_brief(project: Project, s: FeatureStatus, papers: Dict[str, Any]) -> Dict[str, Any]:
+    """The decision brief (spec-009 R11): what the status file says, filled from the PRD where it is silent."""
+    brief = s.brief.model_dump() if s.brief else {"ask": "", "problem": "", "background": [], "context": [],
+                                                   "numbers": [], "impact": {"product": "", "engineering": "", "business": ""},
+                                                   "risks": [], "key_view": ""}
+    filled: List[str] = []
+    prd = papers.get("prd") or ""
+    sections: Dict[str, Dict[str, Any]] = {}
+    if prd and (project.root / prd).is_file():
+        try:
+            sections = prd_sections((project.root / prd).read_text(encoding="utf-8"))
+        except OSError:
+            sections = {}
+    if not brief["problem"] and "problem" in sections:
+        brief["problem"] = sections["problem"]["text"] or "; ".join(sections["problem"]["bullets"])
+        filled.append("problem")
+    if not brief["background"] and "background" in sections:
+        bg = sections["background"]
+        brief["background"] = bg["bullets"] or ([bg["text"]] if bg["text"] else [])
+        filled.append("background")
+    if not brief["impact"]["product"] and "product" in sections:
+        brief["impact"]["product"] = sections["product"]["text"] or "; ".join(sections["product"]["bullets"])
+        filled.append("impact")
+    if not brief["risks"] and "risks" in sections:
+        brief["risks"] = sections["risks"]["bullets"] or [sections["risks"]["text"]]
+        filled.append("risks")
+    if not brief["context"]:
+        refs = [{"label": "PRD", "file": prd, "href": ""}] if prd else []
+        refs += [{"label": v["title"], "file": v["file"], "href": ""} for v in papers["views"]
+                 if v.get("file") and v["kind"] in ("system", "subsystem")][:5]
+        brief["context"] = refs
+    if not brief["key_view"]:
+        own = [v for v in papers["views"] if v.get("file") and v.get("new")]
+        system = [v for v in papers["views"] if v.get("file") and v["kind"] == "system"]
+        brief["key_view"] = (own or system or [{"file": ""}])[0]["file"]
+    brief["filled_from_prd"] = filled
+    return brief
+
+
 def opinion_question(s: FeatureStatus, lifecycle: List[str]) -> str:
     stage = lifecycle[s.step] if s.step is not None and s.step < len(lifecycle) else "not set"
     views = ", ".join(v.file for v in s.views)
@@ -438,7 +526,10 @@ def workspace_router(registry: ProjectRegistry, mark_own: Callable[[Project], Ca
     def get_papers(fid: str, project: str) -> Dict[str, Any]:
         p = load(project)
         try:
-            return feature_papers(p, StatusStore(p.root, p.config.status_dir).load(fid), fid)
+            status = StatusStore(p.root, p.config.status_dir).load(fid)
+            papers = feature_papers(p, status, fid)
+            papers["brief"] = feature_brief(p, status, papers)
+            return papers
         except StatusError as exc:
             raise HTTPException(status_code=404, detail=str(exc)) from exc
 

@@ -213,3 +213,62 @@ def test_link_views_kept_and_bad_entries_dropped(sample_project):
                                                            ("", "", "docs/search-flow.md"),
                                                            ("Brief", "https://claude.ai/artifact/y", "")]
     assert s.shots == [] and s.title == "Search the notes"
+
+
+PRD = """# PRD 7 — Faster search
+
+## Purpose
+Search must answer in under a second on the phone.
+
+## How it works
+```mermaid
+flowchart LR
+  A --> B
+```
+- An index is built at save time,
+  so a search reads one file.
+- Results come back ranked.
+
+### User impact
+Typing shows results as you go.
+"""
+
+
+def test_prd_sections_skip_code_and_join_wrapped_bullets():
+    from product_desk.workspace import prd_sections
+    got = prd_sections(PRD)
+    assert got["problem"]["text"] == "Search must answer in under a second on the phone."
+    assert got["background"]["bullets"] == ["An index is built at save time, so a search reads one file.",
+                                            "Results come back ranked."]
+    assert got["product"]["text"] == "Typing shows results as you go."
+
+
+def test_brief_filled_from_prd_until_the_agent_writes_one(registry, sample_project):
+    from product_desk.status import StatusStore
+    from product_desk.workspace import feature_brief, feature_papers
+    (sample_project / "specs/002-beta/spec.md").write_text(PRD, encoding="utf-8")
+    s = StatusStore(sample_project, ".desk/status").load("002-search")
+    b = feature_brief(registry.selected, s, feature_papers(registry.selected, s, "002-search"))
+    assert b["problem"].startswith("Search must answer") and len(b["background"]) == 2
+    assert b["context"][0] == {"label": "PRD", "file": "specs/002-beta/spec.md", "href": ""}
+    assert b["key_view"] == "docs/search-flow.md" and b["filled_from_prd"] == ["problem", "background", "impact"]
+
+    path = sample_project / ".desk/status/002-search.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["brief"] = {"ask": "Pick live search?", "problem": "Search is slow.", "numbers": [{"label": "p95", "value": "2.4 s"}]}
+    data["decisions"][0]["options"][0]["implications"] = ["More load on the PC"]
+    path.write_text(json.dumps(data), encoding="utf-8")
+    s = StatusStore(sample_project, ".desk/status").load("002-search")
+    b = feature_brief(registry.selected, s, feature_papers(registry.selected, s, "002-search"))
+    assert b["ask"] == "Pick live search?" and b["problem"] == "Search is slow." and b["numbers"][0]["value"] == "2.4 s"
+    assert "problem" not in b["filled_from_prd"] and s.decisions[0].options[0].implications == ["More load on the PC"]
+
+
+def test_bad_brief_is_dropped_not_the_page(sample_project):
+    from product_desk.status import StatusStore
+    path = sample_project / ".desk/status/002-search.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["brief"] = {"numbers": "lots"}
+    path.write_text(json.dumps(data), encoding="utf-8")
+    s = StatusStore(sample_project, ".desk/status").load("002-search")
+    assert s.brief is None and s.title == "Search the notes"

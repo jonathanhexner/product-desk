@@ -15,11 +15,18 @@ def test_projects_timeline_feature_and_back(desk, page, sample_project):
     assert page.locator(".ws-crumbs [aria-current]").inner_text() == "Sample"
     shot(page, "40-timeline")
     page.locator(".ws-feature", has_text="Search the notes").click()
-    page.wait_for_selector("#feature")
+    page.wait_for_selector("#brief")
     tabs = page.locator(".ws-tab").all_inner_texts()
-    assert tabs[:4] == ["Summary", "PRD", "A search, step by step", "System"] and "Opinions" in tabs[-2]
-    assert page.locator(".ft-guide", has_text="Spec").count() == 1                 # decisions link their guide
-    page.locator(".ws-tab", has_text="A search").click()
+    assert tabs[:4] == ["Brief", "Status", "PRD", "Views · 2"] and "Opinions" in tabs[-2]
+    brief = page.locator("#brief")
+    assert brief.locator(".br-ask h3").inner_text() == "Show results as you type?"   # the ask comes first
+    assert "Recommended: As you type" in brief.inner_text()
+    assert brief.locator(".br-sec.br-chart h3").text_content().startswith("Key chart: A search, step by step")
+    assert brief.locator(".br-personas .br-pcard").count() == 7
+    assert brief.locator(".br-deeper .br-chip", has_text="PRD").count() == 1
+    shot(page, "41-brief")
+    page.locator(".ws-tab", has_text="Views").click()
+    page.locator(".ws-vchip", has_text="A search").click()
     page.wait_for_selector(".ws-tabbody iframe.embedded")
     assert page.url.endswith("/f/002-search/v0")
     page.frame_locator(".ws-tabbody iframe.embedded").locator(".mermaid svg").wait_for(timeout=15000)
@@ -29,7 +36,9 @@ def test_projects_timeline_feature_and_back(desk, page, sample_project):
     notes = json.loads((sample_project / ".desk/notes/002-search.json").read_text(encoding="utf-8"))
     assert notes[0]["about"] == "A search, step by step"
     page.go_back()                                                                 # the browser's back works
-    page.wait_for_selector(".ws-tab[aria-selected=true]:has-text('Summary')")
+    page.wait_for_selector(".ws-tab[aria-selected=true]:has-text('Views')")
+    page.locator(".ws-back").click()
+    page.wait_for_selector("#brief")
     page.locator(".ws-back").click()
     page.wait_for_selector(".ws-feature")
     page.locator(".ws-crumbs a", has_text="Projects").click()
@@ -40,7 +49,7 @@ def test_projects_timeline_feature_and_back(desk, page, sample_project):
 def test_chat_about_a_feature_sends_its_id(desk, page):
     open_desk(page, desk)
     page.goto(desk["url"] + "#/p/" + page.evaluate("document.getElementById('proj').value") + "/f/002-search")
-    page.wait_for_selector("#feature")
+    page.wait_for_selector("#brief")
     page.locator(".ws-chat").click()
     assert "002-search" in page.locator("#aboutfeature").inner_text()
     assert page.evaluate("DeskWorkspace.about()") == "002-search"
