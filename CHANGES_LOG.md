@@ -285,3 +285,8 @@ Every change, newest first: date, tag ([FEATURE]/[BUGFIX]/[REFACTOR]/[DOCS]/[TES
 - Files: docs/DECISION_GUIDES.md, TODO.md
 - Change: the decision-guide checklist (two maps, approve-means box, no internal IDs, one answer place, three pre-owner checks, one open-asks list, notify on change).
 - Reason: lessons from two projects approval rounds, owner request.
+
+## 2026-12-26 [DOCS]
+- Files: CLAUDE.md, docs/DECISION_GUIDES.md
+- Change: the guide rule becomes "Every ask comes with a decision brief": written for the owner as head of engineering, CEO and product lead; product/engineering/business sections, verdict first, full checklist mandatory.
+- Reason: owner approval and reframing, 2026-12-26.

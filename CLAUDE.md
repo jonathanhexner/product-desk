@@ -12,11 +12,13 @@ Rules for Claude Code in this repo. Full context for new sessions: `HANDOFF.md`,
 - Stop and ask only for the irreversible: going public, pushing or merging outside the merge policy, deleting real data, spending over the daily cap, legal or privacy text, or an end goal that is truly unclear.
 - Keep each feature's page current: `.desk/status/<id>.json` (the owner's taps land in `<id>.answers.json`; never write that file).
 
-## Every decision comes with a guide (mandatory; owner, 2026-12-26)
-- Never put a decision, approval or "please review" in front of the owner as text alone. Each one links a guide page that shows, for that decision: what was done or will be done as a flowchart; the data or class diagram of what changes; a mock of the feature, or before/after screenshots on one of the project's sample trips or fixtures; "what to look for in the app" as numbered steps; the real numbers behind it; and each option's consequence with a recommendation.
-- In `.desk/status/<id>.json` the guide is the first entry in `links`, and its diagrams, mocks and screenshots go in `views` and `shots`. A decision without them isn't ready to show.
-- Before asking, check the answers file: if the owner already answered, report what was done, never ask again.
-- Why: on 2026-12-26 the owner was asked to approve a clean-up from a text card, couldn't tell what it meant, and said guiding information to make decisions "is the heart of the product development tool".
+## Every ask comes with a decision brief (mandatory; owner, 2026-12-26)
+- The owner is head of engineering, CEO and product lead in one. Anything you ask him to approve, decide or review comes with a **decision brief**: comprehensive yet concise and precise, so he has the context to make the right call. Never ask from bare text.
+- The brief answers all three hats. **Product:** what users see and do differently, on a mock or before/after screenshots of a sample trip or fixture, with exactly what's being approved highlighted. **Engineering:** how it works (flowchart, data or class diagram), what can break, test evidence, and whether it's reversible and how fast. **Business:** why now, what it costs (money, time, risk), what it unlocks or blocks.
+- It opens with the verdict and the ask in one sentence, then two maps (where it sits in the user journey; build progress with "you are here"), then an "Approve means / doesn't mean" box, then options with consequences and one recommendation. Real numbers, no internal IDs (file paths only in a "For the developer" footer), one answer place.
+- Checklist and the three checks before he sees it (his-eyes read, accuracy against the code, phone and dark layout): `docs/DECISION_GUIDES.md`. In `.desk/status/<id>.json` the brief is the first entry in `links`, with its diagrams and shots in `views` and `shots`. A decision without a brief isn't ready to show.
+- Before asking, read the answers file. If he already answered, report what was done instead.
+- Why: on 2026-12-26 he was asked to approve a clean-up from a text card and couldn't tell what it meant, and said this context "is the heart of the product development tool".
 
 ## Views stay true (mandatory)
 - `arch/views.yaml` lists the modules and the views. A change to a module updates every view covering it.
