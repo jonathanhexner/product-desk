@@ -138,7 +138,7 @@ views:
   - status
   - views
   - page
-  checked: f5f67a18dc9a3aed74fe4b0c2a6fd60c621b2960
+  checked: 614f07e7feb7bacb52a2953657fbfa2a10456046
 - id: sub-server
   title: Server, guard and page
   kind: subsystem
@@ -148,7 +148,7 @@ views:
   - config
   - page
   - actions
-  checked: d71e1cc6bb7c9715f4e7f16bcf334ab545554a91
+  checked: 614f07e7feb7bacb52a2953657fbfa2a10456046
 - id: sub-documents
   title: Documents, navigator and views
   kind: subsystem
@@ -177,7 +177,7 @@ views:
   - personas
   features:
   - 009
-  checked: f5f67a18dc9a3aed74fe4b0c2a6fd60c621b2960
+  checked: 614f07e7feb7bacb52a2953657fbfa2a10456046
 - id: sub-phone
   title: Phone and feature pages
   kind: subsystem
