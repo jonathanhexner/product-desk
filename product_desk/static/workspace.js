@@ -420,11 +420,10 @@
     if (m.type === 'opinion' && route.name === 'feature' && route.tab === 'opinions') render(route);
   });
 
-  var started = false;
   window.DeskWorkspace = {
     /** desk.js's showHome: the project's timeline (first call: the address in the link wins). */
-    home: function(pid){
-      if (!started){ started = true; return render(parse(location.hash)); }     // owner r1: start on the projects
+    home: function(pid, first){
+      if (first) return;                                 // the first screen is drawn below, whatever loads first
       go({name: 'project', pid: pid});
     },
     feature: function(pid, fid){ go({name: 'feature', pid: pid, fid: fid, tab: 'summary'}); },
@@ -432,4 +431,5 @@
     go: go, parse: parse
   };
   var ready = loadNotices();
+  render(parse(location.hash));                          // owner r1: start on the projects (or the linked screen)
 })();

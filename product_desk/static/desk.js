@@ -29,7 +29,7 @@
     });
     loadNav(sel.value);
     connect(sel.value);
-    if (!current.path) showHome();
+    if (!current.path) showHome(true);          // first load: the workspace draws its own first screen
   }
   async function loadNav(pid){
     nav.textContent = '';
@@ -159,12 +159,13 @@
   window.DeskAsk = {state: function(){ return {target: askTarget, doc: current}; }};   // read by personas.js (spec-002)
   // Home screen (spec-004): shown in the document pane whenever no document is open.
   var homeBtn = document.getElementById('homebtn');
-  function showHome(){
+  function showHome(first){
     if (window.DeskFeature) DeskFeature.close();
     current = {pid: sel.value, path: '', shown: ''}; docFrame = null; askReady = false;
     nav.querySelectorAll('li.doc[aria-current]').forEach(function(li){ li.removeAttribute('aria-current'); });
     if (homeBtn) homeBtn.setAttribute('aria-pressed', 'true');
-    if (window.DeskWorkspace && sel.value){ DeskWorkspace.home(sel.value); return; }    // spec-009 timeline
+    if (window.DeskWorkspace && sel.value){ DeskWorkspace.home(sel.value, first === true); return; }    // spec-009 timeline
+    if (first === true && document.getElementById('crumbbar')) return;
     if (window.DeskHome && sel.value){ DeskHome.show(sel.value); return; }
     docPane.textContent = ''; docPane.appendChild(el('p', 'Pick a document in the navigator.'));
   }

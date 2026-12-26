@@ -7,8 +7,10 @@ from tests.e2e.test_desk_e2e import open_desk as open_projects
 def open_desk(pg, desk):
     """spec-009: the desk opens on the projects; the spec-004 home is a project's "Everything"."""
     open_projects(pg, desk)
+    pg.wait_for_selector("#ws .ws-project .ws-chips")              # the projects screen has finished drawing
     pg.locator(".ws-project").first.click()
     pg.locator(".ws-link", has_text="Everything").click()
+    pg.wait_for_selector("#home")
 from tests.helpers.fake_sdk import delta, init, result
 
 

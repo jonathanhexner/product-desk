@@ -2,6 +2,11 @@
 
 Every change, newest first: date, tag ([FEATURE]/[BUGFIX]/[REFACTOR]/[DOCS]/[TEST]/[CONFIG]/[PERF]), files, change, reason.
 
+### 2026-12-27 [BUGFIX] The first screen could be the old home on a fast machine
+**Files**: `static/desk.js`, `static/workspace.js`, `tests/e2e/test_home_e2e.py`.
+**Change**: the workspace draws the first screen itself when its script loads; desk.js's first-load call no longer decides it. Before, if the projects list arrived before workspace.js ran (CI), the old home showed instead of the projects.
+**Reason**: CI failed on `test_home_shows_board_lists_and_actions`.
+
 ### 2026-12-27 [DOCS] Decision cards say "decision brief"
 **Files**: `static/feature.js`.
 **Change**: the card's first link reads "Read the decision brief first" (and "No decision brief linked yet").
