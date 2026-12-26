@@ -280,3 +280,8 @@ Every change, newest first: date, tag ([FEATURE]/[BUGFIX]/[REFACTOR]/[DOCS]/[TES
 - Files: CLAUDE.md, TODO.md
 - Change: new mandatory rule "Every decision comes with a guide"; TODO item for the desk to require and show guiding information on decision cards.
 - Reason: owner feedback; a clean-up approval was asked as bare text (trip-notebook 0096).
+
+## 2026-12-26 [DOCS]
+- Files: docs/DECISION_GUIDES.md, TODO.md
+- Change: the decision-guide checklist (two maps, approve-means box, no internal IDs, one answer place, three pre-owner checks, one open-asks list, notify on change).
+- Reason: lessons from two projects approval rounds, owner request.
