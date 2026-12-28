@@ -30,3 +30,5 @@ erDiagram
   VIEWS_INDEX ||--o{ VIEW : lists
   VIEW }o--o{ MODULE : covers
 ```
+
+spec-012: status files add `answer`, `asked`, `priority` on decisions and `asked`, `priority` on next steps. The desk reads `specs/*/spec.md` and `prds/*/prd.md` plus `git log` for dates (never writes them), and lists `reports/`, `.desk/reports/` (written by the agent) in the library.

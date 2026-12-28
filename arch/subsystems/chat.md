@@ -22,3 +22,5 @@ New apps trust the desk's `check_app` command and plain git (add, commit, status
 spec-011: Claude's replies render as formatted text in the page (`desk.js` `mdRender` / `mdInline`): headings,
 lists, code, quotes, tables, http(s) links. Built from DOM nodes with `textContent`, never `innerHTML`, so HTML in a
 reply shows as text. The streaming bubble keeps the raw text and re-renders it whole on each chunk.
+
+spec-012: the conventions tell the agent to record `answer` when the owner answers anywhere, set `asked` and `priority`, ask once, close finished specs, and save a report per piece of work in `.desk/reports/`. A turn on the subscription is labelled "no charge" with the API-price estimate.

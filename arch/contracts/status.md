@@ -89,6 +89,23 @@ _Generated from the code by `python -m product_desk.views generate`; do not edit
           "default": true,
           "title": "Allow Other",
           "type": "boolean"
+        },
+        "answer": {
+          "default": "",
+          "title": "Answer",
+          "type": "string"
+        },
+        "asked": {
+          "default": "",
+          "title": "Asked",
+          "type": "string"
+        },
+        "priority": {
+          "default": 2,
+          "maximum": 3,
+          "minimum": 1,
+          "title": "Priority",
+          "type": "integer"
         }
       },
       "required": [
@@ -305,6 +322,18 @@ _Generated from the code by `python -m product_desk.views generate`; do not edit
           ],
           "title": "Ask",
           "type": "string"
+        },
+        "asked": {
+          "default": "",
+          "title": "Asked",
+          "type": "string"
+        },
+        "priority": {
+          "default": 2,
+          "maximum": 3,
+          "minimum": 1,
+          "title": "Priority",
+          "type": "integer"
         }
       },
       "required": [

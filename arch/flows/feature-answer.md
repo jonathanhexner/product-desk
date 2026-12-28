@@ -12,3 +12,5 @@ flowchart TD
   V -- yes --> AJ["002.answers.json"]
   AJ --> N["Claude reads it next turn,<br/>updates the status file"]
 ```
+
+spec-012: a decision may carry `answer` (the agent records an answer given in chat or by voice), `asked` and `priority`; `StatusStore.answered()` merges those with the answers file, so the page, notices and voice briefings agree.

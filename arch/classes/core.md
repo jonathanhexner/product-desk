@@ -17,6 +17,8 @@ classDiagram
     +what
     +when
     +ask
+    +asked
+    +priority
   }
   class Option {
     +id
@@ -31,6 +33,9 @@ classDiagram
     +why
     +options
     +allow_other
+    +answer
+    +asked
+    +priority
   }
   class Item {
     +text
@@ -122,6 +127,7 @@ classDiagram
     +ids()
     +load(fid)
     +answers(fid)
+    +answered(fid, status)
     +answer(fid, decision, choice, note)
   }
   class FeatureSummary {

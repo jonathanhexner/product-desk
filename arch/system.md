@@ -35,3 +35,5 @@ flowchart LR
   SRV -- "creates, serves files" --> APPS
   AG -- "builds" --> APPS
 ```
+
+spec-012: each project page also offers a library (how it works, roadmap, reports) and spec pages drawn from `specs_board`; see the workspace subsystem.
