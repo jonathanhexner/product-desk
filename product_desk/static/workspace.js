@@ -299,6 +299,12 @@
     });
     sp.active.forEach(function(i){ fl.appendChild(specCard(pid, i)); });
     s.appendChild(fl);
+    if (sp.planned.length){                                // drafts: written, not being built
+      var pl = section('Planned', 'next', sp.planned.length), pf = el('details', '', 'ws-fold');
+      pf.appendChild(el('summary', sp.planned.length + (sp.planned.length === 1 ? ' draft is' : ' drafts are') + ' written but not being built yet. Tap to see them.'));
+      sp.planned.forEach(function(i){ pf.appendChild(specCard(pid, i)); });
+      pl.appendChild(pf); s.appendChild(pl);
+    }
     if (sp.stalled.length){                                // spec-012 R5: says "in progress", hasn't moved
       var stl = section('Stalled', 'stalled', sp.stalled.length);
       var fold = el('details', '', 'ws-fold');
@@ -396,11 +402,13 @@
 
   // --- specs (spec-012) ---------------------------------------------------------------------------------------
   function num(x){ var m = /(\d+)/.exec(x || ''); return m ? parseInt(m[1], 10) : null; }
-  /** Open specs not already shown as a feature page, split into moving and stalled. */
+  /** Open specs not already shown as a feature page: moving (in progress or review), planned (drafts), stalled. */
   function splitSpecs(t){
     var have = t.in_flight.map(function(f){ return num(f.feature); }).filter(function(n){ return n != null; });
     var specs = (t.specs || []).filter(function(i){ return !(i.number && have.indexOf(parseInt(i.number, 10)) >= 0); });
-    return {active: specs.filter(function(i){ return !i.stalled; }), stalled: specs.filter(function(i){ return i.stalled; })};
+    return {active: specs.filter(function(i){ return !i.stalled && i.lane !== 'plan'; }),
+            planned: specs.filter(function(i){ return !i.stalled && i.lane === 'plan'; }),
+            stalled: specs.filter(function(i){ return i.stalled; })};
   }
   function reqBar(i){
     var bar = el('div', '', 'sp-bar'); bar.setAttribute('role', 'img');
