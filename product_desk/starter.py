@@ -63,8 +63,10 @@ CLAUDE_MD = """# {name}
 - Check your work with exactly this command (it runs without asking the owner; nothing else is needed, don't look
   for browsers or other tools): `{check}`
   It loads the page at phone size in light and dark and prints any problem. Fix problems and run it again.
-- Then save the work: `git add -A` and `git commit -m "<short message>"` (also without asking). Other shell
-  commands make the owner approve a card on the phone, so avoid them.
+- Then save the work with two separate commands, exactly in this form (they run without asking):
+  `git add -A`, then `git commit -m "<one-line message>" -m "Co-Authored-By: ..."` (more lines = more `-m`).
+  No `;`, no here-strings, no `$(...)`: those make the owner approve a card on the phone, as does any other
+  shell command, so avoid them.
 - Keep the feature page short: `.desk/status/<id>.json` with the steps above as its lifecycle.
 """
 
