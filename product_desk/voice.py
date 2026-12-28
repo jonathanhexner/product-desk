@@ -86,7 +86,7 @@ class VoiceDesk:
                 s = store.load(fid)
             except StatusError:
                 continue
-            answered = store.answers(fid)
+            answered = store.answered(fid, s)
             waiting = [d for d in s.decisions if d.id not in answered]
             step = f" Step {s.step + 1} of {len(cfg.lifecycle)}: {cfg.lifecycle[s.step]}." if s.step is not None and s.step < len(cfg.lifecycle) else ""
             lines.append(f"Feature {s.title}: {s.headline}{step}" + (f" Now: {s.now}" if s.now else ""))
@@ -130,7 +130,7 @@ class VoiceDesk:
                     s = store.load(fid)
                 except StatusError:
                     continue
-                answered = store.answers(fid)
+                answered = store.answered(fid, s)
                 for d in s.decisions:
                     if d.id in answered:
                         continue

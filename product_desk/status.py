@@ -50,6 +50,21 @@ class NextStep(BaseModel):
     what: str
     when: str = ""
     ask: Ask = ""
+    asked: str = ""                            # spec-012: when the owner was first asked (ISO date)
+    priority: int = Field(default=2, ge=1, le=3)   # spec-012: 1 = do first, 3 = whenever
+
+    @field_validator("priority", mode="before")
+    @classmethod
+    def _priority_in_range(cls, value: Any) -> Any:
+        return _priority(value)
+
+
+def _priority(value: Any) -> int:
+    """An odd priority becomes the nearest valid one, so one typo never hides the whole feature page."""
+    try:
+        return min(3, max(1, int(value)))
+    except (TypeError, ValueError):
+        return 2
 
 
 class Option(BaseModel):
@@ -68,6 +83,14 @@ class Decision(BaseModel):
     why: str = ""
     options: List[Option] = Field(default_factory=list)
     allow_other: bool = True
+    answer: str = ""                           # spec-012: the owner answered elsewhere (chat, voice); closes it
+    asked: str = ""
+    priority: int = Field(default=2, ge=1, le=3)
+
+    @field_validator("priority", mode="before")
+    @classmethod
+    def _priority_in_range(cls, value: Any) -> Any:
+        return _priority(value)
 
 
 class Item(BaseModel):
@@ -264,6 +287,15 @@ class StatusStore:
             logger.warning("%s unreadable; showing no answers", path)
             return {}
 
+    def answered(self, fid: str, status: Optional[FeatureStatus] = None) -> Dict[str, Answer]:
+        """The owner's taps plus answers the agent recorded in the status file (spec-012 R1: answered in chat)."""
+        out = dict(self.answers(fid))
+        s = status or self.load(fid)
+        for d in s.decisions:
+            if d.answer and d.id not in out:
+                out[d.id] = Answer(choice=d.answer[:2000], note="answered outside the desk", at=d.asked or s.updated)
+        return out
+
     def answer(self, fid: str, decision: str, choice: str, note: str) -> Path:
         status = self.load(fid)
         found = next((d for d in status.decisions if d.id == decision), None)
@@ -325,7 +357,7 @@ def status_router(registry: ProjectRegistry, mark_own: Callable[[Project], Calla
             except StatusError as exc:
                 out.append(FeatureSummary(id=fid, title=fid, headline="", updated="", step=None, waiting=0, error=str(exc)))
                 continue
-            answered = store.answers(fid)
+            answered = store.answered(fid, s)
             out.append(FeatureSummary(id=fid, title=s.title, headline=s.headline, updated=s.updated, step=s.step,
                                       waiting=sum(1 for d in s.decisions if d.id not in answered)))
         return StatusList(features=sorted(out, key=lambda f: f.updated, reverse=True), lifecycle=proj.config.lifecycle)
@@ -334,7 +366,8 @@ def status_router(registry: ProjectRegistry, mark_own: Callable[[Project], Calla
     def get_status(fid: str, project: str) -> FeaturePage:
         proj, store = store_for(project)
         try:
-            return FeaturePage(status=store.load(fid), answers=store.answers(fid), lifecycle=proj.config.lifecycle)
+            s = store.load(fid)
+            return FeaturePage(status=s, answers=store.answered(fid, s), lifecycle=proj.config.lifecycle)
         except StatusError as exc:
             raise HTTPException(status_code=404, detail=str(exc)) from exc
 

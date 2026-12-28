@@ -189,3 +189,28 @@ body.phone .br-frame iframe.embedded{height:65vh}
 .ws-act{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);text-decoration:none;font:inherit;font-weight:600;cursor:pointer}
 .ws-act.primary{background:var(--accent);border-color:var(--accent);color:var(--bg)}
 .ws-title,.ws-crumbs li,.ws-feature b{overflow-wrap:anywhere;min-width:0}
+/* spec-012: dates, Do first, stalled specs, spec page */
+.ws-when{font-size:12px;color:var(--muted)}
+.ws-old{color:var(--warn)}
+p.ws-old{background:var(--warn-bg);border-radius:8px;padding:8px 12px;margin:0}
+.ws-chip.first{background:var(--ws-you);border-color:transparent;color:var(--surface);font-weight:700}
+.ws-chip.stalled{color:var(--warn);background:var(--warn-bg);border-color:transparent}
+.ws-sec.stalled h3{color:var(--warn)}
+.ws-fold>summary{cursor:pointer;color:var(--muted);padding:6px 0;min-height:32px}
+.ws-fold[open]{display:flex;flex-direction:column;gap:8px}
+.sp-card.is-stalled{opacity:.85}
+.sp-bar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--line);gap:2px;max-width:420px}
+.sp-bar i{display:block;min-width:4px}
+.sp-bar .done{background:var(--ws-ok)}.sp-bar .part{background:var(--warn)}.sp-bar .todo{background:var(--line)}
+.sp-list{display:flex;flex-direction:column;gap:4px;padding:0;margin:0}
+.sp-list li{display:grid;grid-template-columns:auto auto 1fr;gap:4px 10px;align-items:baseline;justify-content:start;padding:4px 0;border-radius:0}
+.sp-list li:hover{background:none}
+.sp-list li>span:last-child{min-width:0;overflow-wrap:anywhere}
+.sp-dot{font-size:14px}.st-done .sp-dot{color:var(--ws-ok)}.st-part .sp-dot{color:var(--warn)}.st-todo .sp-dot{color:var(--muted)}
+.ws-lib{display:flex;flex-wrap:wrap;gap:8px}
+.ws-lib-btn{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);display:inline-flex;align-items:center;gap:8px;font-weight:600}
+.ws-lib-btn[aria-current]{border-color:var(--accent);color:var(--accent)}
+.ws-docs{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+.ws-doc{display:flex;flex-direction:column;gap:2px;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--fg);text-decoration:none;min-height:44px}
+.ws-doc:hover{border-color:var(--accent)}
+.ws-doc span{overflow-wrap:anywhere}

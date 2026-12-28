@@ -269,7 +269,7 @@
   var log = document.getElementById('log'), cards = document.getElementById('cards');
   var promptBox = document.getElementById('prompt'), sendBtn = document.getElementById('send');
   var stopBtn = document.getElementById('stop'), stateChip = document.getElementById('state');
-  var bubble = null, tools = {}, defaultPlaceholder = promptBox.placeholder;
+  var credential = 'none', bubble = null, tools = {}, defaultPlaceholder = promptBox.placeholder;
   var lastState = 'idle';
   function setState(s){
     lastState = s;
@@ -436,7 +436,7 @@
     if (m.type === 'approval'){ card(m); return; }
     if (m.type === 'approval_done' || m.type === 'answered'){ dropCard(m.request_id); return; }
     if (m.type === 'warning'){ line(m.message, 'flag'); return; }
-    if (m.type === 'session'){ return; }
+    if (m.type === 'session'){ credential = m.credential || 'none'; return; }   // spec-012: who pays for turns
     if (m.type === 'session_switched'){                 // R12: a saved session continues, or a new one starts
       clearChat();
       (m.history || []).forEach(function(h){ if (h.role === 'user') line(h.text, 'you'); else reply(h.text); });
@@ -447,7 +447,9 @@
       cards.textContent = '';
       var bits = [m.stopped ? 'Stopped' : (m.is_error ? 'Failed' : 'Done')];
       if (m.error) bits.push(m.error);
-      if (m.cost_usd != null) bits.push('$' + m.cost_usd.toFixed(2) + ' this turn (estimate)');
+      if (m.cost_usd != null) bits.push(credential === 'none'
+        ? 'on your subscription, no charge (~$' + m.cost_usd.toFixed(2) + ' at API prices)'
+        : '$' + m.cost_usd.toFixed(2) + ' this turn, billed to ' + credential);
       if (m.context_pct != null) bits.push('context ~' + m.context_pct + '% (estimate)');
       line(bits.join(' - '), m.is_error ? 'err' : 'summary');
       setState('idle'); return;
@@ -500,6 +502,11 @@
     else { into.appendChild(el('pre', body.text, 'text')); return; }
     into.appendChild(f);
   }
+  // spec-012: draw a markdown snippet (one spec diagram) in a frame, the same way as a key chart.
+  function embedText(text, into, title){
+    var f = el('iframe', '', 'embedded'); f.title = title || 'diagram'; f.setAttribute('sandbox', 'allow-scripts allow-popups');
+    f.srcdoc = markdownPage(text, '', [], true); into.appendChild(f); return f;
+  }
   window.addEventListener('message', function(e){                // embedded frames say how tall they are
     var h = e.data && e.data.deskFrameHeight;
     if (!h) return;
@@ -517,7 +524,7 @@
     })();
   }};
   window.DeskDoc = {open: function(path){ if (sel.value) openDoc(sel.value, path); }, home: showHome,   // review.js (spec-002)
-    openIn: openDoc, embed: embed, switchProject: switchProject, project: function(){ return sel.value; },
+    openIn: openDoc, embed: embed, embedText: embedText, switchProject: switchProject, project: function(){ return sel.value; },
     reloadProjects: async function(){                   // spec-010: a new app joins the switcher without a reconnect
       var keep = sel.value, list = await json('/api/projects');
       sel.textContent = '';

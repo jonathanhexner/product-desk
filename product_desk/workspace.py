@@ -24,6 +24,7 @@ from product_desk.ask import AskTarget
 from product_desk.config import DeskConfigError
 from product_desk.personas import Persona, PersonaError, PersonaRegistry, PersonaService
 from product_desk.projects import Project, ProjectError, ProjectRegistry
+from product_desk.specs_board import OPEN_LANES, SpecItem, spec_items
 from product_desk.status import ID, FeatureStatus, NextStep, StatusError, StatusStore
 
 __all__ = ["ask_kind", "notices", "timeline", "OpinionStore", "NoteStore", "feature_context", "workspace_router",
@@ -69,7 +70,8 @@ def _features(project: Project) -> List[tuple[FeatureStatus, Dict[str, Any], str
     out = []
     for fid in store.ids():
         try:
-            out.append((store.load(fid), store.answers(fid), fid))
+            s = store.load(fid)
+            out.append((s, store.answered(fid, s), fid))
         except StatusError:
             continue
     return out
@@ -83,6 +85,8 @@ class Notice(BaseModel):
     kind: str                          # decision | look | try | merge | stuck | prd | approval | other
     title: str
     why: str = ""
+    since: str = ""                    # spec-012: when it was asked (else the feature's last update)
+    priority: int = 2                  # 1 = do first; chat approvals are 0
 
 
 def notices(registry: ProjectRegistry) -> List[Notice]:
@@ -96,18 +100,21 @@ def notices(registry: ProjectRegistry) -> List[Notice]:
             continue
         waiting = registry.pending_count(p.id)
         if waiting:
-            out.append(Notice(project=p.id, project_name=p.name, kind="approval",
+            out.append(Notice(project=p.id, project_name=p.name, kind="approval", priority=0, since=_now(),
                               title=f"{waiting} chat request(s) wait for your OK", why="Claude paused until you answer."))
         for s, answers, fid in _features(p):
             for d in s.decisions:
                 if d.id not in answers:
                     out.append(Notice(project=p.id, project_name=p.name, feature=fid, feature_title=s.title,
-                                      kind="decision", title=d.question, why=d.why))
+                                      kind="decision", title=d.question, why=d.why, since=d.asked or s.updated,
+                                      priority=d.priority))
             for n in s.next:
                 if n.who == "you" and n.when.strip().lower() in NOW_WORDS:
                     out.append(Notice(project=p.id, project_name=p.name, feature=fid, feature_title=s.title,
-                                      kind=ask_kind(n), title=n.what, why=s.headline))
-    return out
+                                      kind=ask_kind(n), title=n.what, why=s.headline, since=n.asked or s.updated,
+                                      priority=n.priority))
+    # spec-012 R3: chat approvals, then what the agent marked "do first", then the oldest ask.
+    return sorted(out, key=lambda n: (n.priority, n.since or "9999"))
 
 
 class Upcoming(BaseModel):
@@ -149,6 +156,8 @@ class Timeline(BaseModel):
     upcoming: List[Upcoming] = Field(default_factory=list)
     past: List[PastDay] = Field(default_factory=list)
     lifecycle: List[str] = Field(default_factory=list)
+    specs: List[SpecItem] = Field(default_factory=list)      # spec-012: open specs, newest change first
+    last_change: str = ""                                    # spec-012: the newest commit in the project
 
 
 def timeline(registry: ProjectRegistry, project: Project, days: int = PAST_DAYS) -> Timeline:
@@ -180,6 +189,8 @@ def timeline(registry: ProjectRegistry, project: Project, days: int = PAST_DAYS)
         date, _, subject = line.partition("\t")
         add(date, PastItem(kind="commit", text=subject))
     t.past = [PastDay(date=d, items=items[:12]) for d, items in sorted(days_map.items(), reverse=True)]
+    t.specs = [i for i in spec_items(project) if i.lane in OPEN_LANES]
+    t.last_change = _git(project.root, "log", "-1", "--date=short", "--format=%ad")
     t.in_flight.sort(key=lambda f: f.updated, reverse=True)
     return t
 

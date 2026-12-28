@@ -4,6 +4,8 @@
      #/p/<pid>                  one project's timeline: needs you, in flight, coming up, done by day
      #/p/<pid>/f/<fid>/<tab>    a feature: summary, PRD, its views, screens, persona opinions, notes
      #/p/<pid>/doc/<path>       a document (desk.js draws it)
+     #/p/<pid>/s/<folder>       a spec as numbers and diagrams (spec-012)
+     #/p/<pid>/lib/<shelf>      the library: how it works (arch), roadmap and plans (plans), reports (spec-012)
      #/p/<pid>/all              every list of the project (the spec-004 home screen)
    "Needs you" sits on top of the navigator (the Needs you tab on a phone). A feature's "Chat about this" sends
    the next chat messages with the feature's id, so the agent starts from its PRD, views and opinions. */
@@ -14,6 +16,8 @@
               approval: 'Approve', other: 'For you'};
   var VIEW = {mock: 'Mock', system: 'System', subsystem: 'Subsystem', flow: 'Flow', sequence: 'Sequence',
               classes: 'Classes', tests: 'Tests', state: 'States', data: 'Data', contract: 'Contracts', other: 'View'};
+  var SHELF = {arch: 'How it works', plans: 'Roadmap and plans', reports: 'Reports'};
+  var STALE_DAYS = 30;                                   // spec-012: open but untouched this long = stalled
   var route = {name: ''}, aboutFid = '', aboutTitle = '', notices = [], seq = 0, apps = {};
 
   function el(tag, text, cls){ var e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; }
@@ -30,6 +34,22 @@
     var d = new Date(iso.length <= 10 ? iso + 'T12:00:00' : iso);
     return isNaN(d) ? iso : d.toLocaleDateString(undefined, {weekday: 'short', day: 'numeric', month: 'short'});
   }
+  // spec-012: every date says how long ago, so an old "in progress" reads as old.
+  function daysAgo(iso){
+    if (!iso) return null;
+    var d = new Date(iso.length <= 10 ? iso + 'T12:00:00' : iso);
+    return isNaN(d) ? null : Math.max(0, Math.round((Date.now() - d.getTime()) / 864e5));
+  }
+  function ago(iso){
+    var n = daysAgo(iso);
+    if (n == null) return '';
+    if (n === 0) return 'today';
+    if (n === 1) return 'yesterday';
+    if (n < 14) return n + ' days ago';
+    if (n < 61) return Math.round(n / 7) + ' weeks ago';
+    return Math.round(n / 30) + ' months ago';
+  }
+  function when(iso){ return iso ? day(iso) + ' · ' + ago(iso) : ''; }
   function lifeBar(step, total){
     var bar = el('div', '', 'ft-life-bar');
     for (var i = 0; i < total; i++) bar.appendChild(el('span', '', step == null ? '' : i < step ? 'y' : i === step ? 'now' : ''));
@@ -49,6 +69,8 @@
     var r = {pid: parts[1], name: 'project'};
     if (parts[2] === 'f' && parts[3]) { r.name = 'feature'; r.fid = parts[3]; r.tab = parts[4] || 'brief'; }
     else if (parts[2] === 'doc' && parts[3]) { r.name = 'doc'; r.path = parts.slice(3).join('/'); }
+    else if (parts[2] === 's' && parts[3]) { r.name = 'spec'; r.folder = parts.slice(3).join('/'); }
+    else if (parts[2] === 'lib') { r.name = 'lib'; r.shelf = parts[3] || 'arch'; }
     else if (parts[2] === 'all') r.name = 'all';
     return r;
   }
@@ -58,6 +80,8 @@
     var h = '#/p/' + e(r.pid);
     if (r.name === 'feature') return h + '/f/' + e(r.fid) + (r.tab && r.tab !== 'brief' ? '/' + e(r.tab) : '');
     if (r.name === 'doc') return h + '/doc/' + r.path.split('/').map(e).join('/');
+    if (r.name === 'spec') return h + '/s/' + r.folder.split('/').map(e).join('/');
+    if (r.name === 'lib') return h + '/lib/' + e(r.shelf || 'arch');
     if (r.name === 'all') return h + '/all';
     return h;
   }
@@ -72,7 +96,7 @@
   var depth = 0;                                         // screens visited inside the desk, so Back stays inside
   function up(r){
     if (r.name === 'feature' && r.tab !== 'brief') return {name: 'feature', pid: r.pid, fid: r.fid, tab: 'brief'};
-    if (r.name === 'feature' || r.name === 'doc' || r.name === 'all') return {name: 'project', pid: r.pid};
+    if (r.name === 'feature' || r.name === 'doc' || r.name === 'all' || r.name === 'spec' || r.name === 'lib') return {name: 'project', pid: r.pid};
     return {name: 'projects'};
   }
   function trail(r){
@@ -83,6 +107,8 @@
       t.push([r.fid, {name: 'feature', pid: r.pid, fid: r.fid, tab: 'brief'}]);
       if (r.tab !== 'brief') t.push([tabLabel(r.tab), r]);
     } else if (r.name === 'doc') t.push([r.path.split('/').pop(), r]);
+    else if (r.name === 'spec') t.push([r.folder.split('/').pop(), r]);
+    else if (r.name === 'lib') t.push([SHELF[r.shelf] || 'Library', r]);
     else if (r.name === 'all') t.push(['Everything', r]);
     return t;
   }
@@ -128,7 +154,7 @@
   function placeNeeds(){ if (nav.firstChild !== needs) nav.insertBefore(needs, nav.firstChild); }
   new MutationObserver(function(){ if (!nav.contains(needs) || nav.firstChild !== needs) placeNeeds(); })
     .observe(nav, {childList: true});
-  function noticeCard(n){
+  function noticeCard(n, first){
     var c = btn('', 'ws-notice k-' + n.kind, function(){
       if (n.kind === 'approval'){ if (window.DeskPhone && document.body.classList.contains('phone')) DeskPhone.show('chat'); return; }
       if (n.feature) go({name: 'feature', pid: n.project, fid: n.feature, tab: 'brief'});
@@ -136,10 +162,12 @@
     });
     var top = el('span', '', 'ws-notice-top');
     top.appendChild(el('span', KIND[n.kind] || 'For you', 'ws-kind'));
+    if (first || n.priority <= 1) top.appendChild(el('span', 'Do first', 'ws-chip first'));   // spec-012 R3
     top.appendChild(el('span', n.project_name + (n.feature ? ' · ' + n.feature : ''), 'ws-where'));
     c.appendChild(top);
     c.appendChild(el('b', n.title));
     if (n.why) c.appendChild(el('span', n.why, 'ws-why'));
+    if (n.since) c.appendChild(el('span', n.kind === 'approval' ? 'Waiting now' : 'Asked ' + when(n.since), 'ws-when'));
     return c;
   }
   async function loadNotices(){
@@ -148,7 +176,7 @@
     var h = el('h2', 'Needs you'); h.appendChild(el('span', String(notices.length), 'ws-count'));
     needs.appendChild(h);
     if (!notices.length) needs.appendChild(el('p', 'Nothing waits for you right now.', 'ws-empty'));
-    notices.forEach(function(n){ needs.appendChild(noticeCard(n)); });
+    notices.forEach(function(n, i){ needs.appendChild(noticeCard(n, i === 0)); });
     placeNeeds();
     if (window.DeskPhone && DeskPhone.needs) DeskPhone.needs(notices.length);
   }
@@ -173,10 +201,11 @@
         if (mine !== seq) return;
         var chips = el('span', '', 'ws-chips');
         if (t.needs_you) chips.appendChild(el('span', t.needs_you + ' need you', 'ws-chip you'));
-        chips.appendChild(el('span', t.in_flight.length + ' in flight', 'ws-chip'));
-        var left = t.in_flight.reduce(function(a, f){ return a + (f.steps_left || 0); }, 0);
-        if (left) chips.appendChild(el('span', left + ' steps left', 'ws-chip'));
+        var sp = splitSpecs(t);
+        chips.appendChild(el('span', (t.in_flight.length + sp.active.length) + ' in flight', 'ws-chip'));
+        if (sp.stalled.length) chips.appendChild(el('span', sp.stalled.length + ' stalled', 'ws-chip stalled'));
         c.appendChild(chips);
+        if (t.last_change) c.appendChild(el('span', 'Last change: ' + when(t.last_change), 'ws-line ' + (daysAgo(t.last_change) > STALE_DAYS ? 'ws-old' : 'ws-muted')));
         var f = t.in_flight[0];
         if (f) c.appendChild(el('span', 'Now: ' + f.title + (f.headline ? ' · ' + f.headline : ''), 'ws-line'));
         var last = t.past[0];
@@ -235,19 +264,26 @@
     head.appendChild(el('h2', t.name, 'ws-title'));
     head.appendChild(btn('Everything ›', 'ws-link', function(){ go({name: 'all', pid: pid}); }));
     s.appendChild(head);
+    if (t.last_change){
+      var old = daysAgo(t.last_change) > STALE_DAYS;
+      s.appendChild(el('p', (old ? '⚠ Nothing changed in this folder since ' : 'Last change: ') + when(t.last_change)
+        + (old ? '. Is the work happening in another copy?' : ''), old ? 'ws-old' : 'ws-sub'));
+    }
     var acts = el('div', '', 'ws-acts'), appUrl = await appOf(pid);
     if (appUrl){ var a = el('a', 'Open app ↗', 'ws-act primary'); a.href = appUrl; a.target = '_blank'; a.rel = 'noopener'; acts.appendChild(a); }
     acts.appendChild(btn('💬 Chat', 'ws-act', function(){ setAbout(''); openChat(); }));
     s.appendChild(acts);
+    s.appendChild(libraryRow(pid));
     await ready;
     var mineN = notices.filter(function(n){ return n.project === pid; });
     if (mineN.length){
       var ny = section('Needs you', 'you', mineN.length);
-      mineN.forEach(function(n){ ny.appendChild(noticeCard(n)); });
+      mineN.forEach(function(n, i){ ny.appendChild(noticeCard(n, i === 0)); });
       s.appendChild(ny);
     }
-    var fl = section('In flight', 'move', t.in_flight.length);
-    if (!t.in_flight.length) fl.appendChild(el('p', 'No feature pages yet. Claude adds one per feature in ' + '.desk/status/.', 'ws-empty'));
+    var sp = splitSpecs(t);
+    var fl = section('In flight', 'move', t.in_flight.length + sp.active.length);
+    if (!t.in_flight.length && !sp.active.length) fl.appendChild(el('p', sp.stalled.length ? 'Nothing is moving: no open spec changed in the last ' + STALE_DAYS + ' days.' : 'Nothing in flight.', 'ws-empty'));
     t.in_flight.forEach(function(f){
       var c = btn('', 'ws-feature', function(){ go({name: 'feature', pid: pid, fid: f.feature, tab: 'brief'}); });
       var top = el('span', '', 'ws-notice-top');
@@ -258,9 +294,19 @@
       var where = f.step != null && t.lifecycle[f.step] ? 'Step ' + (f.step + 1) + ' of ' + t.lifecycle.length + ': ' + t.lifecycle[f.step] : '';
       if (where) c.appendChild(el('span', where + (f.steps_left != null ? ' · ' + f.steps_left + ' left' : ''), 'ws-muted ws-small'));
       if (f.headline) c.appendChild(el('span', f.headline, 'ws-line'));
+      if (f.updated) c.appendChild(el('span', 'Updated ' + when(f.updated), 'ws-when'));
       fl.appendChild(c);
     });
+    sp.active.forEach(function(i){ fl.appendChild(specCard(pid, i)); });
     s.appendChild(fl);
+    if (sp.stalled.length){                                // spec-012 R5: says "in progress", hasn't moved
+      var stl = section('Stalled', 'stalled', sp.stalled.length);
+      var fold = el('details', '', 'ws-fold');
+      fold.appendChild(el('summary', sp.stalled.length + (sp.stalled.length === 1 ? ' spec says' : ' specs say') + ' open but had no change in over '
+        + STALE_DAYS + ' days. Newest: ' + day(sp.stalled[0].changed) + '. Tap to see them.'));
+      sp.stalled.forEach(function(i){ fold.appendChild(specCard(pid, i)); });
+      stl.appendChild(fold); s.appendChild(stl);
+    }
     if (t.upcoming.length){
       var up = section('Coming up', 'next', t.upcoming.length), ul = el('ul', '', 'ws-steps');
       t.upcoming.forEach(function(u){
@@ -298,6 +344,124 @@
       past.appendChild(g);
     });
     s.appendChild(past);
+  }
+
+  // --- library (spec-012): the system as it is, not only what waits for approval ---------------------------------
+  function libraryRow(pid){
+    var row = el('div', '', 'ws-lib'); row.setAttribute('role', 'navigation'); row.setAttribute('aria-label', 'Library');
+    [['arch', '🏛 How it works'], ['plans', '🗺 Roadmap'], ['reports', '📄 Reports']].forEach(function(x){
+      var b = btn(x[1], 'ws-lib-btn', function(){ go({name: 'lib', pid: pid, shelf: x[0]}); }); b.dataset.shelf = x[0]; row.appendChild(b);
+    });
+    json('/api/library' + q(pid)).then(function(L){                 // counts arrive after the page is drawn
+      var n = {arch: L.architecture.reduce(function(a, g){ return a + g.docs.length; }, 0), plans: L.plans.length, reports: L.reports.length};
+      row.querySelectorAll('button').forEach(function(b){ b.appendChild(el('span', String(n[b.dataset.shelf]), 'ws-count')); });
+    }).catch(function(){});
+    return row;
+  }
+  function docCard(pid, d){
+    var a = el('a', '', 'ws-doc'); a.href = hashOf({name: 'doc', pid: pid, path: d.file});
+    a.appendChild(el('b', d.title));
+    a.appendChild(el('span', (d.date ? day(d.date) + ' · ' : '') + d.file, 'ws-muted ws-small'));
+    if (d.fresh) a.appendChild(el('span', d.fresh === 'unchecked' ? '○ not checked against the code yet' : '⚠ may be out of date: ' + d.fresh.replace(/^stale: /, ''), 'ws-when ws-old'));
+    return a;
+  }
+  async function renderLibrary(r, mine){
+    var L = await json('/api/library' + q(r.pid));
+    if (mine !== seq) return;
+    var s = screen();
+    s.appendChild(el('h2', SHELF[r.shelf] || 'Library', 'ws-title'));
+    var tabs = libraryRow(r.pid); s.appendChild(tabs);
+    tabs.querySelectorAll('button').forEach(function(b){ if (b.dataset.shelf === r.shelf) b.setAttribute('aria-current', 'page'); });
+    if (r.shelf === 'arch'){
+      if (L.key_view){
+        var kc = bsec('The system at a glance', 'br-chart'), box = el('div', '', 'br-frame');
+        var openFull = el('a', 'Open full page ›', 'ws-link'); openFull.href = hashOf({name: 'doc', pid: r.pid, path: L.key_view});
+        kc.querySelector('h3').appendChild(openFull); kc.appendChild(box); s.appendChild(kc);
+        DeskDoc.embed(r.pid, L.key_view, box, [], true).catch(function(e){ box.appendChild(el('p', e.message, 'err')); });
+      }
+      if (!L.architecture.length) s.appendChild(el('p', 'No architecture documents found in this project yet.', 'ws-empty'));
+      L.architecture.forEach(function(g){
+        var sec = section(g.title, '', g.docs.length), grid = el('div', '', 'ws-docs');
+        g.docs.forEach(function(d){ grid.appendChild(docCard(r.pid, d)); });
+        sec.appendChild(grid); s.appendChild(sec);
+      });
+    } else {
+      var list = r.shelf === 'plans' ? L.plans : L.reports;
+      var sec2 = section(SHELF[r.shelf], '', list.length), grid2 = el('div', '', 'ws-docs');
+      if (!list.length) sec2.appendChild(el('p', r.shelf === 'plans' ? 'No roadmap found (ROADMAP.md).' : 'No reports yet. Claude saves one per piece of work in .desk/reports/.', 'ws-empty'));
+      list.forEach(function(d){ grid2.appendChild(docCard(r.pid, d)); });
+      sec2.appendChild(grid2); s.appendChild(sec2);
+    }
+  }
+
+  // --- specs (spec-012) ---------------------------------------------------------------------------------------
+  function num(x){ var m = /(\d+)/.exec(x || ''); return m ? parseInt(m[1], 10) : null; }
+  /** Open specs not already shown as a feature page, split into moving and stalled. */
+  function splitSpecs(t){
+    var have = t.in_flight.map(function(f){ return num(f.feature); }).filter(function(n){ return n != null; });
+    var specs = (t.specs || []).filter(function(i){ return !(i.number && have.indexOf(parseInt(i.number, 10)) >= 0); });
+    return {active: specs.filter(function(i){ return !i.stalled; }), stalled: specs.filter(function(i){ return i.stalled; })};
+  }
+  function reqBar(i){
+    var bar = el('div', '', 'sp-bar'); bar.setAttribute('role', 'img');
+    bar.setAttribute('aria-label', i.req_done + ' of ' + i.req_total + ' requirements done');
+    var todo = i.req_total - i.req_done - i.req_part;
+    [['done', i.req_done], ['part', i.req_part], ['todo', todo]].forEach(function(p){
+      if (p[1] > 0){ var x = el('i', '', p[0]); x.style.flexGrow = p[1]; bar.appendChild(x); }
+    });
+    return bar;
+  }
+  function specCard(pid, i){
+    var c = btn('', 'ws-feature sp-card' + (i.stalled ? ' is-stalled' : ''), function(){ go({name: 'spec', pid: pid, folder: i.folder}); });
+    var top = el('span', '', 'ws-notice-top');
+    top.appendChild(el('b', i.title));
+    top.appendChild(el('span', i.short || i.lane, 'ws-chip'));
+    c.appendChild(top);
+    if (i.req_total){
+      c.appendChild(reqBar(i));
+      c.appendChild(el('span', i.req_done + ' of ' + i.req_total + ' requirements done' + (i.req_part ? ', ' + i.req_part + ' partly' : ''), 'ws-muted ws-small'));
+    }
+    c.appendChild(el('span', 'Last change ' + when(i.changed), i.stalled ? 'ws-when ws-old' : 'ws-when'));
+    return c;
+  }
+  async function renderSpec(r, mine){
+    var p = await json('/api/spec' + q(r.pid) + '&folder=' + encodeURIComponent(r.folder));
+    if (mine !== seq) return;
+    var i = p.item, s = screen(), root = el('div', '', 'br'); root.id = 'spec';
+    var head = el('section', '', 'br-ask' + (i.stalled ? ' needs' : ''));
+    head.appendChild(el('span', (i.short || i.lane) + (i.stalled ? ' · stalled' : ''), 'br-eyebrow'));
+    head.appendChild(el('h3', i.title));
+    if (i.status && i.status !== i.short) head.appendChild(el('p', i.status));
+    var full = el('a', 'Read the full spec ›', 'ws-link'); full.href = hashOf({name: 'doc', pid: r.pid, path: i.path});
+    head.appendChild(full);
+    root.appendChild(head);
+    var nums = el('div', '', 'br-numbers');
+    function tile(v, label, note){ var t = el('div', '', 'br-num'); t.appendChild(el('b', v)); t.appendChild(el('span', label)); if (note) t.appendChild(el('small', note)); nums.appendChild(t); }
+    if (i.req_total) tile(i.req_done + ' / ' + i.req_total, 'requirements done', i.req_part ? i.req_part + ' partly done' : '');
+    tile(ago(i.changed) || '–', 'last change', day(i.changed) + (i.stalled ? ' · stalled (over ' + STALE_DAYS + ' days)' : ''));
+    tile(String(p.diagrams.length), p.diagrams.length === 1 ? 'diagram' : 'diagrams');
+    root.appendChild(nums);
+    var rs = null;
+    if (i.req_total){
+      rs = bsec('Requirements', 'sp-reqs'); rs.appendChild(reqBar(i));
+      var ul = el('ul', '', 'sp-list');
+      p.requirements.forEach(function(x){
+        var li = el('li', '', 'st-' + x.state);
+        li.appendChild(el('span', x.state === 'done' ? '●' : x.state === 'part' ? '◐' : '○', 'sp-dot'));
+        li.appendChild(el('b', x.id));
+        li.appendChild(el('span', x.text));
+        ul.appendChild(li);
+      });
+      rs.appendChild(ul);
+    }
+    if (p.objective){ var ob = bsec('What it is for', 'br-problem'); ob.appendChild(el('p', p.objective, 'br-lead')); root.appendChild(ob); }
+    s.appendChild(root);
+    p.diagrams.forEach(function(d){
+      var ds = bsec(d.title, 'br-chart'), box = el('div', '', 'br-frame'); ds.appendChild(box); root.appendChild(ds);
+      DeskDoc.embedText('```mermaid\n' + d.code + '\n```', box, d.title);
+    });
+    if (!p.diagrams.length) root.appendChild(el('p', 'This spec has no diagrams yet.', 'ws-empty'));
+    if (rs) root.appendChild(rs);                          // the full list after the pictures
   }
 
   var lastViews = [];
@@ -637,6 +801,8 @@
       if (r.name === 'projects') await renderProjects(mine);
       else if (r.name === 'project') await renderProject(r.pid, mine);
       else if (r.name === 'feature') await renderFeature(r, mine);
+      else if (r.name === 'spec') await renderSpec(r, mine);
+      else if (r.name === 'lib') await renderLibrary(r, mine);
       else if (r.name === 'doc') await DeskDoc.openIn(r.pid, r.path);
       else if (r.name === 'all' && window.DeskHome) DeskHome.show(r.pid);
     } catch (e){

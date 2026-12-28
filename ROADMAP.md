@@ -143,6 +143,7 @@ flowchart TB
 | [009](specs/009-workspace/spec.html) | The owner's workspace: start on the projects, what needs you, timelines, back + breadcrumbs, feature tabs (PRD, views, screens, opinions, notes), personas' opinions at every stage, feature chat | 3 | Built 2026-12-27 from the owner's mock answers; open: the owner's try on phone and PC | [spec](specs/009-workspace/spec.html) |
 | [010](specs/010-start-from-phone/spec.md) | Start and ship an app from the phone: + New app, Open app, Chat on every project; fewer approval cards; built apps can't touch the desk | 3 | Built 2026-12-28; 3 apps built through it, 10 testers, fixes in; open: the owner's own try from the phone | [spec](specs/010-start-from-phone/spec.md) |
 | [011](specs/011-chat-markdown/spec.md) | Claude's chat replies show as formatted text (bold, lists, code, tables, links), never running HTML | 3 | Built 2026-12-28 | [spec](specs/011-chat-markdown/spec.md) |
+| [012](specs/012-honest-workspace/spec.md) | An honest workspace: answered questions stop counting, dates and priority on every ask, stalled specs by git date, specs as diagrams, a library (architecture, roadmap, reports) | 3 | Built 2026-12-28 | [spec](specs/012-honest-workspace/spec.md) |
 
 **Code:** `main` (created 2026-12-18 from `poc/persona-pipeline`, which contains `spec/001-w1`), pushed to the public repo github.com/jonathanhexner/product-desk. 287 tests pass (42 in a browser), 2026-12-18 on `feat/home-screen`.
 

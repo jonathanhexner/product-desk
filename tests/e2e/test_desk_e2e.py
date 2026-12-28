@@ -119,7 +119,7 @@ def test_chat_stream_and_approval(desk, page):
     page.wait_for_selector("#log .summary")
     assert page.locator(".card").count() == 0
     assert "decision=allow" in page.locator("#log").inner_text()
-    assert "Done - $0.02 this turn (estimate)" in page.locator("#log .summary").inner_text()
+    assert "Done - on your subscription, no charge (~$0.02 at API prices)" in page.locator("#log .summary").inner_text()
     assert page.locator("#state").inner_text() == "ready"
     shot(page, "4-done")
     assert page.errors == []

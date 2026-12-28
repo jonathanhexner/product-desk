@@ -10,10 +10,27 @@
     {id: 'plan', title: 'Planned', words: ['draft', 'proposed', 'planned', 'todo', 'to do', 'idea', 'awaiting', 'not started', 'backlog']},
     {id: 'doing', title: 'In progress', words: ['in progress', 'progress', 'partial', 'building', 'wip', 'started', 'active', 'ongoing']},
     {id: 'review', title: 'In review', words: ['review', 'testing', 'verify']},
+    {id: 'stalled', title: 'Stalled (no change in 30+ days)', words: []},     // spec-012: open, but nothing moved
     {id: 'done', title: 'Done', words: ['implemented', 'shipped', 'done', 'complete', 'merged', 'live', 'released', 'accepted']},
     {id: 'parked', title: 'Parked', words: ['parked', 'superseded', 'dropped', 'waived', 'cancel', 'rejected', 'on hold', 'deferred']}
   ];
-  var FOLDED = {done: 4, parked: 3};                     // long lanes show their newest few, the rest on click
+  var FOLDED = {done: 4, parked: 3, stalled: 4};                     // long lanes show their newest few, the rest on click
+  // spec-012: the desk's own reading of specs (git dates), per project, so an old "In progress" lands in Stalled
+  // and a spec listed in the roadmap and in specs/ counts once.
+  var specs = {};
+  function folderOf(path){ var m = /^((?:specs|prds)\/[^/]+)\//.exec(path || ''); return m ? m[1] : ''; }
+  function specOf(pid, item){ var f = folderOf(item.path); return f && specs[pid] ? specs[pid][f] : null; }
+  function laneOf(pid, item){
+    var l = lane(item.status), sp = specOf(pid, item);
+    return sp && sp.stalled && (l === 'plan' || l === 'doing' || l === 'review') ? 'stalled' : l;
+  }
+  async function loadSpecs(pid){
+    try {
+      var body = await json('/api/specs?project=' + encodeURIComponent(pid)), map = {};
+      (body.items || []).forEach(function(i){ map[i.folder] = i; });
+      specs[pid] = map;
+    } catch (e){ specs[pid] = {}; }
+  }
   function el(tag, text, cls){ var e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; }
   function lane(status){
     var s = String(status || '').toLowerCase().replace(/[*_`]/g, ''), best = null, at = Infinity;
@@ -38,15 +55,20 @@
     });
     return {boards: boards, lists: lists};
   }
-  function tally(boards){
-    var t = {plan: 0, doing: 0, review: 0, done: 0, parked: 0, other: 0, total: 0};
-    boards.forEach(function(b){ b.items.forEach(function(i){ if (!i.status) return; t[lane(i.status)]++; t.total++; }); });
+  function tally(boards, pid){
+    var t = {plan: 0, doing: 0, review: 0, stalled: 0, done: 0, parked: 0, other: 0, total: 0}, seen = {};
+    boards.forEach(function(b){ b.items.forEach(function(i){
+      if (!i.status) return;
+      var f = folderOf(i.path);
+      if (f){ if (seen[f]) return; seen[f] = 1; }          // the same spec in two lists counts once
+      t[laneOf(pid, i)]++; t.total++;
+    }); });
     return t;
   }
   function meter(t){
     var m = el('div', '', 'hm-meter'); m.setAttribute('role', 'img');
-    m.setAttribute('aria-label', t.done + ' done, ' + t.review + ' in review, ' + t.doing + ' in progress, ' + t.plan + ' planned');
-    ['done', 'review', 'doing', 'plan', 'parked', 'other'].forEach(function(k){
+    m.setAttribute('aria-label', t.done + ' done, ' + t.review + ' in review, ' + t.doing + ' in progress, ' + t.stalled + ' stalled, ' + t.plan + ' planned');
+    ['done', 'review', 'doing', 'plan', 'stalled', 'parked', 'other'].forEach(function(k){
       if (!t[k]) return;
       var i = el('i', '', 'ln-' + k); i.style.flexGrow = t[k]; m.appendChild(i);
     });
@@ -59,8 +81,8 @@
       var t = el('button', '', 'hm-proj' + (p.id === pid ? ' on' : '')); t.type = 'button'; t.setAttribute('role', 'listitem');
       t.setAttribute('aria-current', p.id === pid ? 'true' : 'false');
       t.appendChild(el('b', p.name));
-      var nav = navs[n], tl = nav ? tally(split(nav).boards) : null;
-      t.appendChild(el('span', tl && tl.total ? tl.done + ' of ' + tl.total + ' done' : 'no status lists', 'hm-sub'));
+      var nav = navs[n], tl = nav ? tally(split(nav).boards, p.id) : null;
+      t.appendChild(el('span', tl && tl.total ? tl.done + ' of ' + tl.total + ' done' + (tl.stalled ? ' · ' + tl.stalled + ' stalled' : '') : 'no status lists', 'hm-sub'));
       if (tl && tl.total) t.appendChild(meter(tl));
       if (p.pending) t.appendChild(el('span', p.pending + ' waiting for you', 'hm-wait'));
       if (p.id !== pid) t.addEventListener('click', function(){ sel.value = p.id; sel.dispatchEvent(new Event('change')); });
@@ -69,17 +91,19 @@
     return row;
   }
 
-  function card(item, open){
+  function card(item, open, pid){
     var c = el('button', '', 'hm-card'); c.type = 'button';
     c.title = item.status + (item.path ? '\n' + item.path : '');
     c.appendChild(el('span', item.label, 'hm-title'));
     var st = String(item.status).replace(/[*_`]/g, '');
     c.appendChild(el('span', st.length > 70 ? st.slice(0, 68) + '…' : st, 'hm-st'));
+    var sp = pid ? specOf(pid, item) : null;
+    if (sp && sp.changed) c.appendChild(el('span', 'last change ' + new Date(sp.changed + 'T12:00:00').toLocaleDateString(undefined, {day: 'numeric', month: 'short', year: 'numeric'}), 'hm-st hm-date'));
     if (item.warning){ var w = el('span', /^stale/.test(item.warning) ? '⚠ stale' : /^unchecked/.test(item.warning) ? '○ unchecked' : '⚠ format', 'prdwarn'); w.title = item.warning; c.appendChild(w); }
     if (item.path) c.addEventListener('click', function(){ open(item.path); }); else c.disabled = true;
     return c;
   }
-  function board(section, open){
+  function board(section, open, pid){
     var box = el('section', '', 'hm-board');
     var head = el('div', '', 'hm-head');
     head.appendChild(el('h3', section.title));
@@ -88,19 +112,19 @@
     box.appendChild(head);
     var lanes = el('div', '', 'hm-lanes');
     LANES.concat([{id: 'other', title: 'Other'}]).forEach(function(l){
-      var mine = items.filter(function(i){ return lane(i.status) === l.id; });
-      if (!mine.length && (l.id === 'other' || l.id === 'parked')) return;
+      var mine = items.filter(function(i){ return laneOf(pid, i) === l.id; });
+      if (!mine.length && (l.id === 'other' || l.id === 'parked' || l.id === 'stalled')) return;
       var col = el('div', '', 'hm-lane ln-' + l.id);
       var h = el('div', '', 'hm-lanehead'); h.appendChild(el('span', l.title)); h.appendChild(el('b', String(mine.length)));
       col.appendChild(h);
       var keep = FOLDED[l.id], list = keep && mine.length > keep ? mine.slice(-keep) : mine;   // tables list oldest first
       if (!mine.length) col.appendChild(el('p', 'Nothing here', 'hm-empty'));
-      list.forEach(function(i){ col.appendChild(card(i, open)); });
+      list.forEach(function(i){ col.appendChild(card(i, open, pid)); });
       if (list.length < mine.length){
         var more = el('button', 'Show all ' + mine.length, 'hm-more'); more.type = 'button';
         more.addEventListener('click', function(){
           more.remove();
-          mine.slice(0, mine.length - list.length).reverse().forEach(function(i){ col.insertBefore(card(i, open), h.nextSibling); });
+          mine.slice(0, mine.length - list.length).reverse().forEach(function(i){ col.insertBefore(card(i, open, pid), h.nextSibling); });
         });
         col.appendChild(more);
       }
@@ -189,6 +213,7 @@
       var navs = await Promise.all(projects.map(function(p){
         return json('/api/nav?project=' + encodeURIComponent(p.id)).catch(function(){ return null; });
       }));
+      await Promise.all(projects.map(function(p){ return loadSpecs(p.id); }));
       var extra = await Promise.all([
         json('/api/sessions?project=' + encodeURIComponent(pid)).catch(function(){ return {sessions: []}; }),
         json('/api/actions?project=' + encodeURIComponent(pid)).catch(function(){ return []; }),
@@ -219,7 +244,7 @@
         home.appendChild(tiles);
         var main = el('div', '', 'hm-main');
         if (!parts.boards.length) main.appendChild(el('p', 'No list with a Status column yet. A roadmap table with a Status column, or specs/*/spec.md with a Status line, shows here as a board.', 'hm-empty'));
-        parts.boards.forEach(function(s){ main.appendChild(board(s, open)); });
+        parts.boards.forEach(function(s){ main.appendChild(board(s, open, pid)); });
         home.appendChild(main);
       }
       var old = document.getElementById('home');

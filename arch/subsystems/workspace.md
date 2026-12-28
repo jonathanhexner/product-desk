@@ -9,7 +9,9 @@ breadcrumb trail; the browser's back works. "Needs you" sits on top of the navig
 flowchart LR
   P["#/ Projects<br/>what's left · needs you · + New app"] --> T["#/p/id Timeline<br/>needs you · in flight · coming up · done by day"]
   T --> F["#/p/id/f/fid/tab Feature<br/>Brief · Status · PRD · Views · Screens · Opinions · Notes"]
-  T --> E["#/p/id/all Everything<br/>(spec-004 lists and boards)"]
+  T --> E["#/p/id/all Everything<br/>(spec-004 lists and boards, Stalled lane)"]
+  T --> S["#/p/id/s/folder Spec (spec-012)<br/>numbers · requirements bar · diagrams"]
+  T --> L["#/p/id/lib/shelf Library (spec-012)<br/>How it works · Roadmap · Reports"]
   F --> D["#/p/id/doc/path Document"]
   N["Needs you (side bar / tab)"] --> F
   F -- "Chat about this feature" --> C["Chat: messages carry about=fid"]
@@ -31,6 +33,10 @@ flowchart TB
   VY["arch/views.yaml"] --> FP
   PRD["PRD sections: purpose, background, user impact, risks"] --> BR["feature_brief(): the ask, problem,<br/>background, context, key chart, impact, risks"]
   SJ --> BR
+  SP["specs/*/spec.md, prds/*/prd.md"] --> SB["specs_board: status, requirements,<br/>diagrams; git date per folder;<br/>open + 30 days unchanged = stalled"]
+  GIT --> SB
+  SB --> TL
+  VY --> LB["library: views grouped, roadmap,<br/>reports/ + .desk/reports/ (dated)"]
   SJ --> OR["OpinionRunner: every 120 s, one feature<br/>whose opinions are older than its step"]
   OR -- "each persona, read-only, $2 cap" --> OJ[".desk/opinions/fid.json"]
   FP & OJ & NT[".desk/notes/fid.json"] --> CTX["feature_context(): first lines<br/>of a feature chat message"]
@@ -46,3 +52,7 @@ flowchart TB
 | `GET /api/opinions/{fid}`, `POST .../refresh` | persona opinions; ask again now |
 | `GET/POST /api/notes/{fid}` | the owner's quick notes |
 | WebSocket `prompt` with `about` | a chat message about one feature |
+
+spec-012: `notices()` skips decisions the agent marked `answer` (answered in chat), dates each ask (`asked`, else the
+feature's `updated`) and sorts chat approvals, then `priority` 1-3, then oldest. The timeline adds the project's open
+specs from `specs_board` and the folder's newest commit (`last_change`); the page warns when it is over 30 days old.

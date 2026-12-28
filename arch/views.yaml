@@ -98,6 +98,8 @@ modules:
   paths:
   - product_desk/workspace.py
   - product_desk/static/workspace.*
+  - product_desk/specs_board.py
+  - product_desk/library.py
   subsystem: workspace
 - id: pipeline
   title: Persona pipeline

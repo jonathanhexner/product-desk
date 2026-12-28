@@ -1,6 +1,6 @@
 /* Home screen (spec-004): project tiles, status board, lists, sessions, actions. */
-:root{--ln-plan:#8a8478;--ln-doing:#c98a1b;--ln-review:#2f6db4;--ln-done:#3e8a4b;--ln-parked:#b9b3a8;--ln-other:#a59e92;--hm-tint:#efede7}
-@media (prefers-color-scheme:dark){:root{--ln-plan:#9a9488;--ln-doing:#e0a93c;--ln-review:#6fa0e0;--ln-done:#62b471;--ln-parked:#5a5650;--ln-other:#7a756c;--hm-tint:#262521}}
+:root{--ln-plan:#8a8478;--ln-stalled:#b4461f;--ln-doing:#c98a1b;--ln-review:#2f6db4;--ln-done:#3e8a4b;--ln-parked:#b9b3a8;--ln-other:#a59e92;--hm-tint:#efede7}
+@media (prefers-color-scheme:dark){:root{--ln-plan:#9a9488;--ln-stalled:#f0a07f;--ln-doing:#e0a93c;--ln-review:#6fa0e0;--ln-done:#62b471;--ln-parked:#5a5650;--ln-other:#7a756c;--hm-tint:#262521}}
 #doc .hm > *,.hm-lane > *,.hm-main > *{flex-shrink:0}
 #doc .hm{display:flex;flex-direction:column;gap:18px;color:var(--fg);overflow-y:auto;min-height:0;padding:4px 2px 24px}
 .hm h2.hm-name{font-size:22px;letter-spacing:0;text-transform:none;color:var(--fg);margin:0}
@@ -23,6 +23,8 @@
 .hm-meter .ln-done,.hm-lane.ln-done .hm-lanehead b{background:var(--ln-done)}
 .hm-meter .ln-parked,.hm-lane.ln-parked .hm-lanehead b{background:var(--ln-parked)}
 .hm-meter .ln-other,.hm-lane.ln-other .hm-lanehead b{background:var(--ln-other)}
+.hm-meter .ln-stalled,.hm-lane.ln-stalled .hm-lanehead b{background:var(--ln-stalled)}
+.hm-date{font-size:11px;color:var(--muted)}
 
 .hm-list{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
 .hm-list .hm-head{display:flex;align-items:baseline;gap:8px}

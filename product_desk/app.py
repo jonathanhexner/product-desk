@@ -25,6 +25,8 @@ from product_desk.review_api import review_router
 from product_desk.routes.chat import chat_router
 from product_desk.routes.documents import DOC_SANDBOX, documents_factory, documents_router
 from product_desk.routes.guard import LocalOnly
+from product_desk.library import library_router
+from product_desk.specs_board import specs_router
 from product_desk.starter import starter_router
 from product_desk.status import status_router
 from product_desk.workspace import OpinionRunner, workspace_router
@@ -139,6 +141,8 @@ def create_app(registry: ProjectRegistry, launch_token: str, watch_interval: flo
     app.include_router(sessions_router(registry, store))                              # W4, R12
     app.include_router(projects_router(registry))                                     # R4, R14
     app.include_router(starter_router(registry, apps_dir))                            # spec-010 new app + Open app
+    app.include_router(specs_router(registry))                                        # spec-012 specs board and spec page
+    app.include_router(library_router(registry))                                      # spec-012 architecture, roadmap, reports
     app.include_router(documents_router(registry, hub_for, documents_for))            # R3, R5, R6, spec-003 R4
     app.include_router(chat_router(registry, hub_for, documents_for, answer_any))     # R6, R8-R11, spec-003
     app.include_router(actions_router(registry))                                      # one-click actions (W5, R13)
