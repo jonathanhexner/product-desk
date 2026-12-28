@@ -13,3 +13,8 @@ flowchart LR
 ```
 
 **Feature chat (spec-009).** A `prompt` message may carry `about: <feature id>`; the server puts `feature_context()` in front of the text (PRD, views, opinions and notes to read), so the same project session answers as that feature's agent.
+
+spec-010: a project's desk.yaml can set `permission_mode` (wins over the owner's prefs, never bypass) and
+`allow_commands` (`permissions.trusted_command`: quote-aware, every `&&` part must start with a trusted prefix or
+`cd` into the project; `;`, pipes, redirects, `$(`, backticks and backslashes outside quotes always ask).
+New apps trust the desk's `check_app` command and plain git (add, commit, status, log, diff, show); push still asks.
