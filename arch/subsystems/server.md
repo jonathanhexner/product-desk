@@ -12,3 +12,5 @@ flowchart TB
   CFG["config: desk.yaml<br/>projects · prefs"] --> APP
   PAGE["static page: desk.js, home.js,<br/>layout.js, phone.js, feature.js"] -- "fetch /api/*, /ws" --> G
 ```
+
+spec-011: desk.js formats Claude's chat replies itself (no library, DOM nodes only); see the chat subsystem view.
