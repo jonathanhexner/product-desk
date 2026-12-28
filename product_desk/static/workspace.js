@@ -197,7 +197,10 @@
     var row = el('span', '', 'ws-new-row'); row.appendChild(go1); row.appendChild(cancel);
     [name, idea, row, msgEl].forEach(function(x){ form.appendChild(x); });
     form.addEventListener('submit', async function(e){
-      e.preventDefault(); go1.disabled = true; msgEl.textContent = '';
+      e.preventDefault();
+      if (form.busy) return;                            // a double tap makes one app, no error
+      if (!name.value.trim()){ msgEl.textContent = 'Give the app a name.'; return; }
+      form.busy = true; go1.disabled = true; msgEl.textContent = '';
       try {
         var p = await json('/api/projects/new', {method: 'POST', headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({name: name.value.trim(), idea: idea.value.trim()})});
@@ -209,6 +212,7 @@
           DeskChat.send(idea.value.trim(), p.id);              // the owner's own words; CLAUDE.md says how to build
         }
       } catch (x){ msgEl.textContent = x.message; go1.disabled = false; }
+      form.busy = false;
     });
     c.appendChild(open); c.appendChild(form);
     return c;
@@ -311,6 +315,8 @@
     head.appendChild(lifeBar(st.step, page.lifecycle.length));
     if (st.step != null && page.lifecycle[st.step]) head.appendChild(el('span', 'Step ' + (st.step + 1) + ' of ' + page.lifecycle.length + ': ' + page.lifecycle[st.step], 'ws-muted ws-small'));
     s.appendChild(head);
+    var fApp = await appOf(r.pid);                        // spec-010: try it straight from the feature
+    if (fApp){ var fa = el('a', 'Open app ↗', 'ws-act primary'); fa.href = fApp; fa.target = '_blank'; fa.rel = 'noopener'; var fr = el('div', '', 'ws-acts'); fr.appendChild(fa); s.appendChild(fr); }
     var opinionCount = Object.keys(op.opinions || {}).length;
     var tabs = [['brief', 'Brief'], ['summary', 'Status']];
     if (papers.prd) tabs.push(['prd', 'PRD']);

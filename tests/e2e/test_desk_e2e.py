@@ -113,7 +113,7 @@ def test_chat_stream_and_approval(desk, page):
     assert page.locator("#log .claude").first.inner_text() == "Let me tidy the TODO."
     card = page.locator(".card")
     assert "Claude wants to use Edit" in card.inner_text() and "TODO.md" in card.inner_text()
-    assert page.locator("#state").inner_text() == "working"
+    assert page.locator("#state").inner_text() == "waiting for you"        # spec-010: an approval waits
     shot(page, "3-approval")
     card.get_by_role("button", name="Approve").click()
     page.wait_for_selector("#log .summary")

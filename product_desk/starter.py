@@ -97,7 +97,7 @@ def apps_root() -> Path:
 def create_project(root: Path, name: str, idea: str = "") -> Path:
     folder = root / slug(name)
     if folder.exists():
-        raise ProjectError(f"a project called {folder.name} already exists ({folder})")
+        raise ProjectError(f"you already have an app called {folder.name}; pick another name")
     title = " ".join(name.split())                       # no newlines or tabs in the name
     try:
         (folder / ".desk").mkdir(parents=True)

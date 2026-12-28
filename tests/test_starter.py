@@ -53,7 +53,7 @@ def test_new_project_refuses_a_taken_name_and_a_blank_one(tmp_path):
     _, apps, c = make(tmp_path)
     assert c.post("/api/projects/new", json={"name": "Tip calc"}).status_code == 200
     again = c.post("/api/projects/new", json={"name": "tip  calc!"})
-    assert again.status_code == 400 and "already exists" in again.json()["detail"]
+    assert again.status_code == 400 and "already have an app" in again.json()["detail"] and "\\" not in again.json()["detail"]
     assert c.post("/api/projects/new", json={"name": "!!!"}).status_code == 400
     with pytest.raises(ProjectError):
         slug("   ")

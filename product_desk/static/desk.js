@@ -270,8 +270,11 @@
   var promptBox = document.getElementById('prompt'), sendBtn = document.getElementById('send');
   var stopBtn = document.getElementById('stop'), stateChip = document.getElementById('state');
   var bubble = null, tools = {}, defaultPlaceholder = promptBox.placeholder;
+  var lastState = 'idle';
   function setState(s){
-    stateChip.textContent = s === 'running' ? 'working' : (s === 'stopping' ? 'stopping' : 'ready');
+    lastState = s;
+    var waits = s === 'running' && cards && cards.querySelector('.card');      // an approval waits: say so
+    stateChip.textContent = waits ? 'waiting for you' : (s === 'running' ? 'working' : (s === 'stopping' ? 'stopping' : 'ready'));
     stateChip.className = 'chip ' + s;
     stopBtn.disabled = s !== 'running';
   }
@@ -330,10 +333,10 @@
     });
     no.addEventListener('click', function(){ send('deny', {request_id: m.request_id}); });
     row.appendChild(yes); row.appendChild(no); c.appendChild(row);
-    cards.appendChild(c);
+    cards.appendChild(c); setState(lastState);
     yes.focus();
   }
-  function dropCard(id){ var c = document.getElementById('card-' + id); if (c) c.remove(); }
+  function dropCard(id){ var c = document.getElementById('card-' + id); if (c) c.remove(); setState(lastState); }
   function chatEvent(m){
     if (m.type === 'hello'){ clearChat(); setState(m.state || 'idle'); return; }
     if (m.type === 'turn_start'){ setState('running'); line(m.prompt, 'you'); return; }
@@ -386,6 +389,10 @@
     var text = promptBox.value.trim();
     if (!text) return;
     var about = window.DeskWorkspace ? DeskWorkspace.about() : '';      // spec-009 R8: a feature chat
+    if (lastState === 'running'){                   // spec-010: never drop the owner's words
+      line('Claude is still working. Your message stays in the box: send it when Claude is ready, or press Stop first.', 'muted');
+      return;
+    }
     if (send('prompt', about ? {text: text, about: about} : {text: text})) promptBox.value = '';
   }
   // Ask / Edit about the picked target (R6, R7): the server builds the prompt; a pick alone never sends (R5).
