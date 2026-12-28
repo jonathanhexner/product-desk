@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import secrets
 import shutil
 import subprocess
@@ -19,7 +20,7 @@ __all__ = ["PhoneError", "Tailnet", "find_tailscale", "read_tailnet", "stable_to
 
 logger = logging.getLogger(__name__)
 
-SECRETS = Path.home() / ".product_desk" / "secrets.json"
+SECRETS = Path(os.environ.get("PRODUCT_DESK_HOME") or (Path.home() / ".product_desk")) / "secrets.json"
 WINDOWS_PATH = Path("C:/Program Files/Tailscale/tailscale.exe")
 
 Runner = Callable[[List[str]], subprocess.CompletedProcess]

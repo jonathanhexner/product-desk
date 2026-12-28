@@ -43,6 +43,26 @@ def _header(scope: dict, name: bytes) -> str:
     return ""
 
 
+APP_PREFIX = "/app/"
+OPEN_TO_APPS = ("/app/", "/static/")
+
+
+def from_app_page(scope: dict) -> bool:
+    """spec-010: a built app is served at /app/<id>/ on the desk's own origin, so its scripts must not reach the
+    desk's API, documents or chat. A browser marks every request with Sec-Fetch-Site; the desk's own requests carry
+    a Referer from the desk page. Refuse a browser request (not a page navigation) that comes from an /app/ page
+    or hides its Referer. Clients without Sec-Fetch-* (tests, tools on this PC) are judged by the other checks."""
+    path = scope.get("path", "")
+    if path.startswith(OPEN_TO_APPS) or path == "/app":
+        return False
+    if not _header(scope, b"sec-fetch-site"):
+        return False
+    if scope["type"] == "http" and _header(scope, b"sec-fetch-mode") == "navigate":
+        return False
+    referer = _header(scope, b"referer")
+    return not referer or urlsplit(referer).path.startswith(APP_PREFIX)
+
+
 class LocalOnly:
     """ASGI guard in front of every route, HTTP and WebSocket alike.
 
@@ -76,6 +96,8 @@ class LocalOnly:
             return "wrong host"
         elif origin and urlsplit(origin).netloc != host:
             return "foreign origin"
+        if from_app_page(scope):
+            return "app page"
         if scope["type"] == "websocket":
             query = parse_qs(scope.get("query_string", b"").decode("latin-1"))
             if not secrets.compare_digest(query.get("t", [""])[0], self.token):

@@ -80,6 +80,13 @@ def default_actions() -> List[ActionSpec]:
     ]
 
 
+class AppSpec(BaseModel):
+    """spec-010: the folder holding the project's web app; the desk serves it at /app/<project id>/."""
+    model_config = ConfigDict(extra="forbid")
+
+    dir: str = "."
+
+
 class DeskConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -96,6 +103,10 @@ class DeskConfig(BaseModel):
     lifecycle: List[str] = Field(default_factory=default_lifecycle)
     # spec-009: personas write their opinion of each feature by themselves when its stage changes ("manual": only on a tap).
     opinions: Literal["auto", "manual"] = "auto"
+    # spec-010: a web app the desk can open ("Open app"), and this project's own permission mode (never bypass).
+    app: Optional[AppSpec] = None
+    permission_mode: Optional[Literal["default", "acceptEdits", "plan"]] = None
+    allow_commands: List[str] = Field(default_factory=list)    # shell commands that run without a card
 
     @classmethod
     def load(cls, project_root: Path) -> "DeskConfig":

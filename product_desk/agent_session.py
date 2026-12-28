@@ -65,7 +65,8 @@ class AgentSession:
     def __init__(self, project_root: Path, project_name: str, emit: Emit,
                  watcher: Optional[FileWatcher] = None, permission_mode: str = "default",
                  client_factory: ClientFactory = ClaudeSDKClient, timeout_s: float = 600.0,
-                 cli_path: Optional[str] = None, append_prompt: str = "") -> None:
+                 cli_path: Optional[str] = None, append_prompt: str = "",
+                 allow_commands: Tuple[str, ...] = ()) -> None:
         self.cli_path = cli_path                       # None: the SDK's bundled CLI
         self.append_prompt = append_prompt             # desk conventions for this project (spec-005)
         self.project_root = project_root
@@ -74,6 +75,7 @@ class AgentSession:
         self.permission_mode = refuse_bypass(permission_mode)
         self.client_factory = client_factory
         self.broker = PermissionBroker(project_name, self._announce, timeout_s, on_resolved=self._resolved, root=project_root)
+        self.broker.trusted = tuple(allow_commands)
         self.session_id: Optional[str] = None
         self.state: Literal["idle", "running", "stopping"] = "idle"
         self.last_prompt = ""

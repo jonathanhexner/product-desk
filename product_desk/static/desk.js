@@ -27,6 +27,9 @@
       var o = el('option', p.name + (p.pending ? ' - ' + p.pending + ' waiting' : ''));
       o.value = p.id; o.selected = p.selected; sel.appendChild(o);
     });
+    // The project in the link wins over the last one selected anywhere (the phone and the PC share the desk).
+    var linked = (location.hash.match(/^#\/p\/([^/]+)/) || [])[1];
+    if (linked && list.some(function(p){ return p.id === decodeURIComponent(linked); })) sel.value = decodeURIComponent(linked);
     loadNav(sel.value);
     connect(sel.value);
     if (!current.path) showHome(true);          // first load: the workspace draws its own first screen
@@ -224,6 +227,7 @@
     if (window.DeskLayout) DeskLayout.setProject(pid);                 // W6: this project's roles
     if (socket){ socket.onclose = null; socket.close(); }
     socket = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws/' + encodeURIComponent(pid) + '?t=' + encodeURIComponent(token));
+    socket.pid = pid;
     socket.onmessage = function(ev){
       var m = JSON.parse(ev.data);
       document.dispatchEvent(new CustomEvent('desk:event', {detail: m}));   // for sessions.js and other add-ons
@@ -282,10 +286,16 @@
   function card(m){
     if (document.getElementById('card-' + m.request_id)) return;
     var c = el('div', '', 'card'); c.id = 'card-' + m.request_id;
-    var title = m.kind === 'question' ? 'Claude asks' : (m.kind === 'plan' ? "Claude's plan is ready" : 'Claude wants to use ' + m.tool_name);
+    var shell = m.tool_name === 'Bash' || m.tool_name === 'PowerShell';
+    var title = m.kind === 'question' ? 'Claude asks' : (m.kind === 'plan' ? "Claude's plan is ready" : (shell ? 'Claude wants to run a command' : 'Claude wants to use ' + m.tool_name));
     c.appendChild(el('b', title));
-    if (m.target) c.appendChild(el('code', m.target));
-    if (m.summary) c.appendChild(el('div', m.summary, 'muted'));
+    if (shell && m.summary){                        // spec-010: the plain sentence first, the command one tap away
+      c.appendChild(el('div', m.summary, 'card-what'));
+      if (m.target){ var more = el('details'); more.appendChild(el('summary', 'Show command')); more.appendChild(el('code', m.target)); c.appendChild(more); }
+    } else {
+      if (m.target) c.appendChild(el('code', m.target));
+      if (m.summary) c.appendChild(el('div', m.summary, 'muted'));
+    }
     if (m.reason) c.appendChild(el('div', 'Why it asks: ' + m.reason, 'muted'));
     if (m.plan) c.appendChild(el('pre', m.plan, 'plan'));
     var picks = [];
@@ -413,7 +423,22 @@
       if (f.contentWindow === e.source) f.style.height = Math.min(Math.max(h + 8, 160), window.innerHeight * 1.6) + 'px';
     });
   });
+  // spec-010: send a first message once the project's socket is open (a new app's idea).
+  // Wait for THIS project's socket: right after a switch the old project's socket may still be open.
+  window.DeskChat = {send: function(text, pid){
+    var tries = 0;
+    (function attempt(){
+      if (socket && socket.readyState === 1 && (!pid || socket.pid === pid)){ send('prompt', {text: text}); return; }
+      if (++tries < 60) setTimeout(attempt, 250); else line('Not connected; send the idea again from the chat box.', 'err');
+    })();
+  }};
   window.DeskDoc = {open: function(path){ if (sel.value) openDoc(sel.value, path); }, home: showHome,   // review.js (spec-002)
-    openIn: openDoc, embed: embed, switchProject: switchProject, project: function(){ return sel.value; }};
+    openIn: openDoc, embed: embed, switchProject: switchProject, project: function(){ return sel.value; },
+    reloadProjects: async function(){                   // spec-010: a new app joins the switcher without a reconnect
+      var keep = sel.value, list = await json('/api/projects');
+      sel.textContent = '';
+      list.forEach(function(p){ var o = el('option', p.name); o.value = p.id; sel.appendChild(o); });
+      sel.value = keep;
+    }};
   loadProjects().catch(function(e){ msg.textContent = e.message; });
 })();

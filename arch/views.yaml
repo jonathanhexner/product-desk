@@ -9,6 +9,7 @@ modules:
   - product_desk/routes/guard.py
   - product_desk/routes/hub.py
   - product_desk/routes/projects.py
+  - product_desk/starter.py
   subsystem: server
 - id: phone
   title: Phone access

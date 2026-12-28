@@ -34,7 +34,7 @@
 .ws-projects{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
 .ws-project,.ws-feature,.ws-notice{display:flex;flex-direction:column;align-items:stretch;gap:6px;text-align:left;width:100%;min-height:0;height:auto;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);cursor:pointer;color:var(--fg)}
 .ws-project:hover,.ws-feature:hover,.ws-notice:hover{border-color:var(--accent)}
-.ws-project b{font-size:16px}
+.ws-project b{font-size:16px;overflow-wrap:anywhere}
 .ws-feature{border-left:4px solid var(--ws-move)}
 .ws-notice{border-left:4px solid var(--ws-you)}
 .ws-notice b{font-size:14px;line-height:1.35}
@@ -177,3 +177,15 @@ body.phone .br-frame iframe.embedded{height:65vh}
 .br-taken ul{display:block;padding-left:20px;margin:0;list-style:disc;font-size:14px}
 .br-taken li{display:list-item;padding:2px 0}
 .br-taken li:hover{background:none}
+
+/* spec-010: new app card, project actions */
+.ws-new{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px dashed var(--line)}
+.ws-new-open{min-height:44px;font-size:16px;font-weight:600;background:none;border:0;color:var(--accent);text-align:left;padding:4px 0;cursor:pointer}
+.ws-new-form{display:flex;flex-direction:column;gap:8px}
+.ws-new-form input,.ws-new-form textarea{font:inherit;font-size:16px;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);width:100%;box-sizing:border-box}
+.ws-new-row{display:flex;gap:8px}
+.ws-new-row button{min-height:44px;padding:0 16px}
+.ws-acts{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 14px}
+.ws-act{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);text-decoration:none;font:inherit;font-weight:600;cursor:pointer}
+.ws-act.primary{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.ws-title,.ws-crumbs li,.ws-feature b{overflow-wrap:anywhere;min-width:0}

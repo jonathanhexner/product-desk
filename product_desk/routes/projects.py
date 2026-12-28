@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any, Dict, Iterable
+from typing import Any, Dict, Iterable, Optional
 
 from fastapi import APIRouter
 from pydantic import BaseModel, ConfigDict
@@ -28,6 +28,15 @@ class ProjectOut(BaseModel):
     root: str
     selected: bool
     pending: int
+    app: Optional[str] = None        # spec-010: where "Open app" goes, when desk.yaml has app:
+
+
+def app_url(project: Any) -> Optional[str]:
+    """spec-010: where "Open app" goes, once the app has an index.html (no button before there is anything)."""
+    app = project.config.app
+    if app is None or not (project.root / app.dir / "index.html").is_file():
+        return None
+    return f"/app/{project.id}/"
 
 
 def projects_router(registry: ProjectRegistry) -> APIRouter:
@@ -38,7 +47,8 @@ def projects_router(registry: ProjectRegistry) -> APIRouter:
         for p in registry.all():
             yield ProjectOut(id=p.id, name=p.name, root=str(p.root),
                              selected=current is not None and p.id == current.id,
-                             pending=registry.pending_count(p.id))
+                             pending=registry.pending_count(p.id),
+                             app=app_url(p))
 
     @router.get("/api/projects")
     def list_projects() -> list[ProjectOut]:

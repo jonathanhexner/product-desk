@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 from pathlib import Path
 from typing import Any, Dict, List, Literal, Optional
 
@@ -11,7 +12,8 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_PATH = Path.home() / ".product_desk" / "prefs.json"
+# PRODUCT_DESK_HOME moves the desk's own files (test copies use it so they never share the owner's bot).
+DEFAULT_PATH = Path(os.environ.get("PRODUCT_DESK_HOME") or (Path.home() / ".product_desk")) / "prefs.json"
 
 
 class PrefsError(ValueError):

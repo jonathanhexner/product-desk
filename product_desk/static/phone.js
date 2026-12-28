@@ -2,7 +2,7 @@
    Projects (the workspace: projects, timelines, features, documents), Needs you (what waits for the owner, then
    the navigator's lists), Chat. Approvals waiting in the chat show a badge on the Chat tab. Wider screens are untouched. */
 (function(){
-  var mq = window.matchMedia('(max-width: 700px)');
+  var mq = window.matchMedia('(max-width: 700px), (max-height: 500px) and (pointer: coarse)');   // a phone on its side too
   var bar = document.createElement('div'), badge = document.createElement('span');
   bar.id = 'tabbar'; bar.setAttribute('role', 'navigation'); bar.setAttribute('aria-label', 'Phone tabs');
   var TABS = [['home', 'Projects'], ['browse', 'Needs you'], ['chat', 'Chat']];

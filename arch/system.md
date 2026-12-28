@@ -21,6 +21,7 @@ flowchart LR
       OP[".desk/opinions, .desk/notes<br/>written by the desk"]
       SPECS["specs, ROADMAP"]
     end
+    APPS["New apps (D:\desk-apps\&lt;name&gt;)<br/>made from the phone, served at /app/"]
   end
   TG["Telegram bot"]
   PH -- "HTTPS + WebSocket, owner's devices only" --> TS --> SRV
@@ -31,4 +32,6 @@ flowchart LR
   PL -- "subprocess" --> AG
   SRV -- "personas at each stage change (read-only agents)" --> OP
   SRV -- "approvals" --> TG
+  SRV -- "creates, serves files" --> APPS
+  AG -- "builds" --> APPS
 ```

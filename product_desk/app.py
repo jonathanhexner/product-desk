@@ -25,6 +25,7 @@ from product_desk.review_api import review_router
 from product_desk.routes.chat import chat_router
 from product_desk.routes.documents import DOC_SANDBOX, documents_factory, documents_router
 from product_desk.routes.guard import LocalOnly
+from product_desk.starter import starter_router
 from product_desk.status import status_router
 from product_desk.workspace import OpinionRunner, workspace_router
 from product_desk.agent_context import desk_context
@@ -42,7 +43,8 @@ STATIC = Path(__file__).parent / "static"
 
 def create_app(registry: ProjectRegistry, launch_token: str, watch_interval: float = 1.0,
                channel: Optional[MessageChannel] = None, session_factory=None,
-               persona_client_factory=None, opinions_every_s: float = 0.0) -> LocalOnly:
+               persona_client_factory=None, opinions_every_s: float = 0.0,
+               apps_dir: Optional[Path] = None) -> LocalOnly:
     hubs: Dict[str, ProjectHub] = {}
     state: Dict[str, Any] = {"channel": channel}
 
@@ -56,8 +58,9 @@ def create_app(registry: ProjectRegistry, launch_token: str, watch_interval: flo
         hub = hub_for(project)
         cli_path, _ = resolve_cli(registry.prefs.cli)
         return AgentSession(project.root, project.name, hub.emit, watcher=hub.watcher,
-                            permission_mode=registry.prefs.permission_mode, cli_path=cli_path,
-                            append_prompt=desk_context(project.root, project.config))
+                            permission_mode=project.config.permission_mode or registry.prefs.permission_mode, cli_path=cli_path,
+                            append_prompt=desk_context(project.root, project.config),
+                            allow_commands=tuple(project.config.allow_commands))
 
     store = TranscriptStore(registry.prefs.path.parent / "sessions")       # session list per project (R12)
     registry.set_session_factory(indexed(session_factory or make_session, store))
@@ -135,6 +138,7 @@ def create_app(registry: ProjectRegistry, launch_token: str, watch_interval: flo
 
     app.include_router(sessions_router(registry, store))                              # W4, R12
     app.include_router(projects_router(registry))                                     # R4, R14
+    app.include_router(starter_router(registry, apps_dir))                            # spec-010 new app + Open app
     app.include_router(documents_router(registry, hub_for, documents_for))            # R3, R5, R6, spec-003 R4
     app.include_router(chat_router(registry, hub_for, documents_for, answer_any))     # R6, R8-R11, spec-003
     app.include_router(actions_router(registry))                                      # one-click actions (W5, R13)

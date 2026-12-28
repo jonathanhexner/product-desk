@@ -14,7 +14,7 @@
               approval: 'Approve', other: 'For you'};
   var VIEW = {mock: 'Mock', system: 'System', subsystem: 'Subsystem', flow: 'Flow', sequence: 'Sequence',
               classes: 'Classes', tests: 'Tests', state: 'States', data: 'Data', contract: 'Contracts', other: 'View'};
-  var route = {name: ''}, aboutFid = '', aboutTitle = '', notices = [], seq = 0;
+  var route = {name: ''}, aboutFid = '', aboutTitle = '', notices = [], seq = 0, apps = {};
 
   function el(tag, text, cls){ var e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; }
   function btn(text, cls, fn){ var b = el('button', text, cls); b.type = 'button'; if (fn) b.addEventListener('click', fn); return b; }
@@ -162,8 +162,9 @@
     s.appendChild(el('p', 'What is left in each, and what waits for you. Tap one for its timeline.', 'ws-sub'));
     var list = await json('/api/projects');
     var grid = el('div', '', 'ws-projects'); s.appendChild(grid);
+    grid.appendChild(newProjectCard());
     await Promise.all(list.map(async function(p){
-      names[p.id] = p.name;
+      names[p.id] = p.name; apps[p.id] = p.app || '';
       var c = btn('', 'ws-project', function(){ go({name: 'project', pid: p.id}); });
       c.appendChild(el('b', p.name));
       grid.appendChild(c);
@@ -184,6 +185,43 @@
     }));
   }
 
+  // spec-010: start a new app from here (phone too): a name and what it should do; Claude starts on it at once.
+  function newProjectCard(){
+    var c = el('div', '', 'ws-new');
+    var open = btn('+ New app', 'ws-new-open', function(){ form.hidden = false; open.hidden = true; name.focus(); });
+    var form = el('form', '', 'ws-new-form'); form.hidden = true;
+    var name = el('input'); name.placeholder = 'Name, e.g. Shopping list'; name.maxLength = 60; name.required = true; name.setAttribute('aria-label', 'App name');
+    var idea = el('textarea'); idea.rows = 4; idea.placeholder = 'What should it do? Claude starts building right away.'; idea.setAttribute('aria-label', 'What the app should do');
+    var msgEl = el('span', '', 'err'), go1 = el('button', 'Create and start', 'primary'); go1.type = 'submit';
+    var cancel = btn('Cancel', '', function(){ form.hidden = true; open.hidden = false; });
+    var row = el('span', '', 'ws-new-row'); row.appendChild(go1); row.appendChild(cancel);
+    [name, idea, row, msgEl].forEach(function(x){ form.appendChild(x); });
+    form.addEventListener('submit', async function(e){
+      e.preventDefault(); go1.disabled = true; msgEl.textContent = '';
+      try {
+        var p = await json('/api/projects/new', {method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({name: name.value.trim(), idea: idea.value.trim()})});
+        names[p.id] = p.name;
+        if (window.DeskDoc && DeskDoc.reloadProjects) await DeskDoc.reloadProjects();
+        go({name: 'project', pid: p.id});
+        if (idea.value.trim() && window.DeskChat){
+          openChat();
+          DeskChat.send(idea.value.trim(), p.id);              // the owner's own words; CLAUDE.md says how to build
+        }
+      } catch (x){ msgEl.textContent = x.message; go1.disabled = false; }
+    });
+    c.appendChild(open); c.appendChild(form);
+    return c;
+  }
+  function openChat(){
+    if (window.DeskPhone && document.body.classList.contains('phone')) DeskPhone.show('chat');
+    var box = document.getElementById('prompt'); if (box) box.focus();
+  }
+  async function appOf(pid){                            // asked each time: "Open app" appears once index.html exists
+    try { (await json('/api/projects')).forEach(function(p){ apps[p.id] = p.app || ''; }); } catch (e){}
+    return apps[pid] || '';
+  }
+
   async function renderProject(pid, mine){
     var t = await json('/api/timeline' + q(pid));
     if (mine !== seq) return;
@@ -193,6 +231,10 @@
     head.appendChild(el('h2', t.name, 'ws-title'));
     head.appendChild(btn('Everything ›', 'ws-link', function(){ go({name: 'all', pid: pid}); }));
     s.appendChild(head);
+    var acts = el('div', '', 'ws-acts'), appUrl = await appOf(pid);
+    if (appUrl){ var a = el('a', 'Open app ↗', 'ws-act primary'); a.href = appUrl; a.target = '_blank'; a.rel = 'noopener'; acts.appendChild(a); }
+    acts.appendChild(btn('💬 Chat', 'ws-act', function(){ setAbout(''); openChat(); }));
+    s.appendChild(acts);
     await ready;
     var mineN = notices.filter(function(n){ return n.project === pid; });
     if (mineN.length){

@@ -54,6 +54,30 @@ def describe(tool_name: str, data: Dict[str, Any], root: Optional[Path] = None) 
     return target, summary
 
 
+SHELL_TOOLS = ("Bash", "PowerShell")
+CHAINING = re.compile(r"[;|<>`\r\n]|\$\(|(?<!&)&(?!&)")
+
+
+def trusted_command(command: str, trusted: Tuple[str, ...], root: Optional[Path]) -> bool:
+    """spec-010: a project's desk.yaml `allow_commands` lets plain commands run without a card. Every part of an
+    `a && b` chain must start with a trusted prefix (or be `cd` into the project); pipes, `;`, redirects and
+    command substitution always ask."""
+    if not trusted or not command.strip() or CHAINING.search(command):
+        return False
+    for part in (p.strip() for p in command.split("&&")):
+        if part.startswith("cd "):
+            where = part[3:].strip().strip('"').strip("'")
+            try:
+                if root is not None and Path(where).resolve() == root.resolve():
+                    continue
+            except OSError:
+                pass
+            return False
+        if not any(part == t or part.startswith(t + " ") for t in trusted):
+            return False
+    return True
+
+
 class PermissionBroker:
     def __init__(self, project: str, announce: Announce, timeout_s: float = TIMEOUT_S,
                  on_resolved: Optional[Resolved] = None, root: Optional[Path] = None) -> None:
@@ -65,6 +89,7 @@ class PermissionBroker:
         self._waiting: Dict[str, Tuple[asyncio.Future, ApprovalRequest]] = {}
         # Set for an Ask turn from the page (spec-003 L5): file-writing tools are denied without asking.
         self.read_only = False
+        self.trusted: Tuple[str, ...] = ()            # desk.yaml allow_commands (spec-010)
 
     def pending(self) -> List[ApprovalRequest]:
         return [req for _f, req in self._waiting.values()]
@@ -77,6 +102,9 @@ class PermissionBroker:
         if self.read_only and tool_name in WRITE_TOOLS:
             logger.info("%s denied: Ask turn", tool_name)
             return PermissionResultDeny(message=ASK_TURN_DENIAL.format(tool=tool_name))
+        if tool_name in SHELL_TOOLS and trusted_command(str(input_data.get("command", "")), self.trusted, self.root):
+            logger.info("%s allowed by desk.yaml allow_commands", tool_name)
+            return PermissionResultAllow(updated_input=input_data)
         request_id = uuid4().hex
         target, summary = describe(tool_name, input_data, self.root)
         kind = {"AskUserQuestion": "question", "ExitPlanMode": "plan"}.get(tool_name, "tool")
