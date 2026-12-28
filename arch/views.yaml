@@ -139,7 +139,7 @@ views:
   - status
   - views
   - page
-  checked: f81bd1a10ae8de7fce2439d21cdbeb226dd201d1
+  checked: 2be36511564843a69e9a730439a673e61073f060
 - id: sub-server
   title: Server, guard and page
   kind: subsystem
@@ -149,7 +149,7 @@ views:
   - config
   - page
   - actions
-  checked: f81bd1a10ae8de7fce2439d21cdbeb226dd201d1
+  checked: 2be36511564843a69e9a730439a673e61073f060
 - id: sub-documents
   title: Documents, navigator and views
   kind: subsystem
@@ -167,7 +167,7 @@ views:
   - chat
   - channels
   - actions
-  checked: f81bd1a10ae8de7fce2439d21cdbeb226dd201d1
+  checked: 2be36511564843a69e9a730439a673e61073f060
 - id: sub-workspace
   title: Owner's workspace (projects, timeline, needs you, feature tabs, opinions)
   kind: subsystem
