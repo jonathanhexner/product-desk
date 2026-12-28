@@ -17,8 +17,8 @@ and "Open app" shows the result through the same Tailscale address. Then the own
 | R5 | ● | A project's desk.yaml may set `permission_mode` (default / acceptEdits / plan, never bypass); new apps use acceptEdits so file edits don't need a tap, shell commands still ask | `tests/test_starter.py::test_project_permission_mode_wins_over_prefs` |
 | R6 | ● | "💬 Chat" on every project page opens the project's chat (the Chat tab on a phone) | real: owner run on 390 px |
 | R7 | ● | `PRODUCT_DESK_HOME` and `PRODUCT_DESK_APPS` move the desk's own files and the apps root, so a test copy never shares the owner's prefs, bot or apps | real: test desk on port 8790 with its own home |
-| R8 | ◐ | Three simple apps built end to end through the desk at phone size, each opened and checked | real: see updates.md |
-| R9 | ◐ | Ten testers (personas) used it at the same time; every blocker and major finding fixed or listed | real: see updates.md |
+| R8 | ● | Three simple apps built end to end through the desk at phone size, each opened and checked | real: see updates.md |
+| R9 | ● | Ten testers (personas) used it at the same time; every blocker and major finding fixed or listed | real: see updates.md |
 
 **Definition of done:** R1-R9 ●, all tests pass, the owner's live desk restarted with it and reached from the phone link.
 

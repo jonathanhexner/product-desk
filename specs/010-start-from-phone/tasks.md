@@ -9,4 +9,5 @@
 - [x] T7 `check_app`: one command Claude runs to check a new app at phone size, light and dark; trusted so it needs no card
 - [x] T8 shell cards lead with Claude's plain sentence; the command behind "Show command"
 - [x] T9 three apps built by the owner script; ten testers; fixes from their findings (R8, R9)
-- [ ] T10 round 2 on the fixed code; restart the live desk; owner tries it from the phone
+- [x] T10 round 2 on the fixed code; restart the live desk
+- [ ] T11 owner tries it from the phone
