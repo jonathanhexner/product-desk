@@ -280,6 +280,83 @@
   }
   function scrollEnd(){ log.scrollTop = log.scrollHeight; }
   function line(text, cls){ var p = el('div', text, cls); log.appendChild(p); bubble = null; scrollEnd(); return p; }
+  // spec-011: Claude's replies as formatted text. Built from DOM nodes with textContent (never innerHTML),
+  // so HTML in a reply shows as text and nothing in it runs.
+  var MD_INLINE = /(`+)([^`]+?)\1|\*\*([^*\n]+?)\*\*|\*([^*\s](?:[^*\n]*?[^*\s])?)\*|\[([^\]\n]+)\]\((https?:\/\/[^)\s]+)\)|(https?:\/\/[^\s<>()]*[^\s<>().,;:!?'"])/g;
+  function mdLink(parent, text, href){
+    var a = el('a', text); a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; parent.appendChild(a);
+  }
+  function mdInline(parent, s){
+    var at = 0, m, re = new RegExp(MD_INLINE.source, "g");     // its own copy: bold and italic recurse
+    while ((m = re.exec(s))){
+      if (m.index > at) parent.appendChild(document.createTextNode(s.slice(at, m.index)));
+      if (m[2] != null) parent.appendChild(el('code', m[2]));
+      else if (m[3] != null){ var b = el('strong'); mdInline(b, m[3]); parent.appendChild(b); }
+      else if (m[4] != null){ var i = el('em'); mdInline(i, m[4]); parent.appendChild(i); }
+      else if (m[5] != null) mdLink(parent, m[5], m[6]);
+      else mdLink(parent, m[7], m[7]);
+      at = re.lastIndex;
+    }
+    if (at < s.length) parent.appendChild(document.createTextNode(s.slice(at)));
+  }
+  function mdLines(parent, lines){                  // lines of one paragraph keep their breaks
+    lines.forEach(function(t, k){ if (k) parent.appendChild(el('br')); mdInline(parent, t); });
+  }
+  function mdCells(row){ return row.trim().replace(/^\||\|$/g, '').split('|').map(function(c){ return c.trim(); }); }
+  function mdRender(box, text){
+    box.textContent = '';
+    var lines = text.replace(/\r\n?/g, '\n').split('\n'), n = 0, para = [];
+    function flush(){ if (para.length){ var p = el('p'); mdLines(p, para); box.appendChild(p); para = []; } }
+    while (n < lines.length){
+      var ln = lines[n], m;
+      if ((m = /^\s*(```|~~~)/.exec(ln))){         // a code block; still open while the reply streams in
+        flush(); var code = [], fence = m[1]; n++;
+        while (n < lines.length && lines[n].trim().indexOf(fence) !== 0){ code.push(lines[n]); n++; }
+        n++; var pre = el('pre'); pre.appendChild(el('code', code.join('\n'))); box.appendChild(pre); continue;
+      }
+      if (!ln.trim()){ flush(); n++; continue; }
+      if ((m = /^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$/.exec(ln))){
+        flush(); var h = el('p', '', 'md-h md-h' + m[1].length); mdInline(h, m[2]); box.appendChild(h); n++; continue;
+      }
+      if (/^\s{0,3}([-*_])(\s*\1){2,}\s*$/.test(ln)){ flush(); box.appendChild(el('hr')); n++; continue; }
+      if (/^\s*\|.*\|\s*$/.test(ln) && n + 1 < lines.length && /^\s*\|?[\s:|-]*-[\s:|-]*\|?\s*$/.test(lines[n + 1])){
+        flush(); var wrap = el('div', '', 'md-table'), tbl = el('table'), tr = el('tr');
+        mdCells(ln).forEach(function(c){ var th = el('th'); mdInline(th, c); tr.appendChild(th); });
+        tbl.appendChild(tr); n += 2;
+        while (n < lines.length && /^\s*\|/.test(lines[n])){
+          tr = el('tr'); mdCells(lines[n]).forEach(function(c){ var td = el('td'); mdInline(td, c); tr.appendChild(td); });
+          tbl.appendChild(tr); n++;
+        }
+        wrap.appendChild(tbl); box.appendChild(wrap); continue;
+      }
+      if (/^\s*>/.test(ln)){
+        flush(); var quote = [];
+        while (n < lines.length && /^\s*>/.test(lines[n])){ quote.push(lines[n].replace(/^\s*>\s?/, '')); n++; }
+        var bq = el('blockquote'); mdRender(bq, quote.join('\n')); box.appendChild(bq); continue;
+      }
+      var LIST = /^(\s*)([-*+]|\d{1,9}[.)])\s+(.*)$/;
+      if ((m = LIST.exec(ln))){
+        flush(); var ordered = /\d/.test(m[2]), list = el(ordered ? 'ol' : 'ul'), li = null, base = m[1].length;
+        if (ordered && parseInt(m[2], 10) !== 1) list.start = parseInt(m[2], 10);
+        while (n < lines.length){
+          var lm = LIST.exec(lines[n]);
+          if (lm && lm[1].length <= base + 1 && /\d/.test(lm[2]) === ordered){
+            li = el('li'); mdInline(li, lm[3]); list.appendChild(li); n++;
+          } else if (lm && lm[1].length > base + 1 && li){            // one level of nesting
+            var sub = li.lastChild && /^(UL|OL)$/.test(li.lastChild.nodeName) ? li.lastChild : null;
+            if (!sub){ sub = el(/\d/.test(lm[2]) ? 'ol' : 'ul'); li.appendChild(sub); }
+            var sli = el('li'); mdInline(sli, lm[3]); sub.appendChild(sli); n++;
+          } else if (!lm && lines[n].trim() && /^\s+/.test(lines[n]) && li){   // an item's next line
+            li.appendChild(el('br')); mdInline(li, lines[n].trim()); n++;
+          } else break;
+        }
+        box.appendChild(list); continue;
+      }
+      para.push(ln); n++;
+    }
+    flush();
+  }
+  function reply(text){ var b = el('div', '', 'claude'); b.md = text; mdRender(b, text); log.appendChild(b); bubble = null; scrollEnd(); return b; }
   function clearChat(){ log.textContent = ''; cards.textContent = ''; bubble = null; tools = {}; setState('idle'); }
   function send(type, extra){
     if (!socket || socket.readyState !== 1){ line('Not connected yet; try again in a moment.', 'err'); return false; }
@@ -341,8 +418,8 @@
     if (m.type === 'hello'){ clearChat(); setState(m.state || 'idle'); return; }
     if (m.type === 'turn_start'){ setState('running'); line(m.prompt, 'you'); return; }
     if (m.type === 'text'){
-      if (!bubble){ bubble = el('div', '', 'claude'); log.appendChild(bubble); }
-      bubble.textContent += m.text; scrollEnd(); return;
+      if (!bubble){ bubble = el('div', '', 'claude'); bubble.md = ''; log.appendChild(bubble); }
+      bubble.md += m.text; mdRender(bubble, bubble.md); scrollEnd(); return;   // whole reply again: a mark may span chunks
     }
     if (m.type === 'tool'){
       var row = tools[m.id];
@@ -362,7 +439,7 @@
     if (m.type === 'session'){ return; }
     if (m.type === 'session_switched'){                 // R12: a saved session continues, or a new one starts
       clearChat();
-      (m.history || []).forEach(function(h){ line(h.text, h.role === 'user' ? 'you' : 'claude'); });
+      (m.history || []).forEach(function(h){ if (h.role === 'user') line(h.text, 'you'); else reply(h.text); });
       if (m.note) line(m.note, 'summary');
       return;
     }

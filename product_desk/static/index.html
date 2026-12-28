@@ -47,7 +47,22 @@ pre.text{white-space:pre-wrap;margin:0;color:var(--fg)}
 .chip.running,.chip.stopping{color:var(--warn);background:var(--warn-bg)}
 #log{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;min-height:120px}
 #log .you{align-self:flex-end;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 10px;white-space:pre-wrap;max-width:90%}
-#log .claude{white-space:pre-wrap}
+#log .claude{overflow-wrap:anywhere;min-width:0}
+#log .claude>:first-child{margin-top:0}#log .claude>:last-child{margin-bottom:0}
+#log .claude p,#log .claude ul,#log .claude ol,#log .claude pre,#log .claude blockquote,#log .claude .md-table{margin:0 0 8px}
+#log .claude ul,#log .claude ol{display:block;padding-left:22px}#log .claude ul{list-style:disc}#log .claude ol{list-style:decimal}#log .claude ul ul{list-style:circle}
+#log .claude li{display:list-item;margin:2px 0;padding:0;border-radius:0}#log .claude li:hover{background:none}#log .claude li>ul,#log .claude li>ol{margin:2px 0}
+#log .claude .md-h{font-weight:700;margin:12px 0 4px}#log .claude .md-h1,#log .claude .md-h2{font-size:1.12em}
+#log .claude code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+#log .claude pre{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;overflow-x:auto;white-space:pre}
+#log .claude pre code{background:none;border:0;padding:0;overflow-wrap:normal}
+#log .claude blockquote{border-left:3px solid var(--line);padding-left:10px;color:var(--muted)}
+#log .claude hr{border:0;border-top:1px solid var(--line);margin:10px 0}
+#log .claude a{color:var(--accent,inherit);text-decoration:underline}
+#log .claude .md-table{overflow-x:auto;max-width:100%}
+#log .claude table{border-collapse:collapse;font-size:.92em;overflow-wrap:normal}
+#log .claude th,#log .claude td{border:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}
+#log .claude th{background:var(--bg)}
 #log .tool{display:flex;gap:6px;align-items:baseline;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 #log .tool>*{min-width:0}.card .card-what{font-size:15px;margin:4px 0}.card details{font-size:12px;color:var(--muted)}.card details code{display:block;white-space:pre-wrap;overflow-wrap:anywhere}#log .tool .dot,#log .tool b{flex:none;white-space:nowrap}#log .tool .dot{font-size:11px;border-radius:8px;padding:0 6px;background:var(--bg)}
 #log .tool[data-state=failed] .dot{color:var(--bad)}

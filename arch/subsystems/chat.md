@@ -18,3 +18,7 @@ spec-010: a project's desk.yaml can set `permission_mode` (wins over the owner's
 `allow_commands` (`permissions.trusted_command`: quote-aware, every `&&` part must start with a trusted prefix or
 `cd` into the project; `;`, pipes, redirects, `$(`, backticks and backslashes outside quotes always ask).
 New apps trust the desk's `check_app` command and plain git (add, commit, status, log, diff, show); push still asks.
+
+spec-011: Claude's replies render as formatted text in the page (`desk.js` `mdRender` / `mdInline`): headings,
+lists, code, quotes, tables, http(s) links. Built from DOM nodes with `textContent`, never `innerHTML`, so HTML in a
+reply shows as text. The streaming bubble keeps the raw text and re-renders it whole on each chunk.

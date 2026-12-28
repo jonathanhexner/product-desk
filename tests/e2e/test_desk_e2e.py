@@ -125,6 +125,54 @@ def test_chat_stream_and_approval(desk, page):
     assert page.errors == []
 
 
+REPLY_MD = ("## You can now\n"
+            "- split the **bill** by *people*\n"
+            "- add a `tip`\n"
+            "  - nested item\n"
+            "1. open [the app](https://example.com/app)\n"
+            "2. tap it\n\n"
+            "> a quote\n\n"
+            "| Item | Price | Notes that are long enough to need room on a phone screen |\n"
+            "|---|---:|---|\n"
+            "| Pizza | 12.50 | shared between everyone at the table tonight, with extra cheese |\n\n"
+            "```\nprint('hi')  # **not bold**\n```\n"
+            "<img src=x onerror=\"window.pwned=1\"> and javascript:alert(1) and [bad](javascript:alert(1))")
+
+
+def test_reply_markdown_is_formatted_and_safe(desk, page):
+    """spec-011 R1-R5: formatted while streaming (marks split across chunks), HTML stays text, table scrolls inside."""
+    pieces = [REPLY_MD[i:i + 7] for i in range(0, len(REPLY_MD), 7)]      # "**bi" + "ll**" etc.
+    desk["scripts"].append([init(), *[delta(p) for p in pieces], result()])
+    page.set_viewport_size({"width": 390, "height": 844})
+    open_desk(page, desk)
+    page.locator("#tabbar button[data-tab=chat]").click()
+    page.fill("#prompt", "what can it do")
+    page.click("#send")
+    page.wait_for_selector("#log .summary")
+    box = page.locator("#log .claude")
+    assert box.locator(".md-h").inner_text() == "You can now"
+    assert box.locator("ul > li strong").inner_text() == "bill"
+    assert box.locator("ul > li em").inner_text() == "people"
+    assert box.locator("ul > li > code").inner_text() == "tip"
+    assert box.locator("ul ul li").inner_text() == "nested item"
+    assert box.locator("ol > li").count() == 2
+    link = box.locator("ol a")
+    assert link.get_attribute("href") == "https://example.com/app" and link.get_attribute("target") == "_blank"
+    assert box.locator("blockquote").inner_text() == "a quote"
+    assert box.locator("table th").count() == 3 and box.locator("table td").first.inner_text() == "Pizza"
+    assert "**not bold**" in box.locator("pre code").inner_text()
+    text = box.inner_text()
+    assert "**" not in text.replace("**not bold**", "") and "## " not in text
+    assert '<img src=x onerror="window.pwned=1">' in text                     # R4: shown, never run
+    assert box.locator("img").count() == 0 and page.evaluate("window.pwned") is None
+    assert box.locator("a[href^=javascript]").count() == 0 and "[bad](javascript:alert(1))" in text
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")   # R2
+    assert page.evaluate("document.querySelector('#log .md-table').getBoundingClientRect().right"
+                         " <= window.innerWidth")                              # the table stays on screen
+    shot(page, "11-reply-markdown")
+    assert page.errors == []
+
+
 def test_question_card(desk, page):
     q = {"question": "Which layout?", "header": "Layout", "multiSelect": False,
          "options": [{"label": "Tabs", "description": "one at a time"}, {"label": "Split", "description": ""}]}

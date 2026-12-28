@@ -2,6 +2,11 @@
 
 Every change, newest first: date, tag ([FEATURE]/[BUGFIX]/[REFACTOR]/[DOCS]/[TEST]/[CONFIG]/[PERF]), files, change, reason.
 
+### 2026-12-28 [FEATURE] Claude's chat replies show as formatted text (spec-011)
+**Files**: `static/desk.js` (mdRender, mdInline, reply), `static/index.html` (chat reply styles), `arch/subsystems/chat.md`, `tests/e2e/test_desk_e2e.py`.
+**Change**: bold, italic, code, headings, lists (one level of nesting), quotes, rules, tables and http(s) links in Claude's replies show formatted, while streaming and in saved sessions. Built from DOM nodes only, so HTML in a reply shows as text and never runs; `javascript:` links stay text. Tables wrap to fit a phone; code blocks scroll inside the chat.
+**Reason**: owner, 2026-12-28: "fix the markdown in chat replies too" (replies showed raw `**bold**`).
+
 ### 2026-12-28 [FEATURE] Start and ship an app from the phone (spec-010)
 **Files**: `starter.py` (new), `check_app.py` (new), `config.py` (app, permission_mode, allow_commands), `app.py`, `agent_session.py`, `permissions.py` (trusted_command), `routes/projects.py` (app url), `routes/guard.py` (from_app_page), `prefs.py`, `phone.py` (PRODUCT_DESK_HOME), `static/{workspace,desk,phone}.js`, `static/workspace.css`, `static/index.html`, `arch/` views, tests `test_starter.py`, `e2e/test_starter_e2e.py`.
 **Change**: "+ New app" on the Projects screen (name + idea) makes `D:\desk-apps\<name>` with git, desk.yaml and a CLAUDE.md for a plain phone-friendly web app, and sends the idea to that project's chat. "Open app ↗" serves the built app at `/app/<id>/` once it has an index.html. New apps edit files without a card and run the desk's own check command and plain git commands without a card; everything else still asks, and shell cards now lead with a plain sentence. A built app's page is refused by the guard when it calls the desk's API. Phone layout also on a phone held sideways; long names wrap.
