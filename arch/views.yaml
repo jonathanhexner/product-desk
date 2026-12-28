@@ -141,7 +141,7 @@ views:
   - status
   - views
   - page
-  checked: 0101cc5a256afa243d510391401208495318f5ea
+  checked: 1f7828c12c38a9093cfea04a2cc23767bcc8d8bf
 - id: sub-server
   title: Server, guard and page
   kind: subsystem
@@ -180,7 +180,7 @@ views:
   - personas
   features:
   - 009
-  checked: 0101cc5a256afa243d510391401208495318f5ea
+  checked: 1f7828c12c38a9093cfea04a2cc23767bcc8d8bf
 - id: sub-phone
   title: Phone and feature pages
   kind: subsystem
