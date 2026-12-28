@@ -10,7 +10,7 @@ flowchart LR
   P["#/ Projects<br/>what's left · needs you · + New app"] --> T["#/p/id Timeline<br/>needs you · in flight · coming up · done by day"]
   T --> F["#/p/id/f/fid/tab Feature<br/>Brief · Status · PRD · Views · Screens · Opinions · Notes"]
   T --> E["#/p/id/all Everything<br/>(spec-004 lists and boards, Stalled lane)"]
-  T --> S["#/p/id/s/folder Spec (spec-012)<br/>numbers · requirements bar · diagrams"]
+  T --> S["#/p/id/s/folder Spec (spec-012)<br/>numbers · requirements bar · diagrams<br/>(timeline: in flight · planned · stalled)"]
   T --> L["#/p/id/lib/shelf Library (spec-012)<br/>How it works · Roadmap · Reports"]
   F --> D["#/p/id/doc/path Document"]
   N["Needs you (side bar / tab)"] --> F
