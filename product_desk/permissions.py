@@ -55,16 +55,52 @@ def describe(tool_name: str, data: Dict[str, Any], root: Optional[Path] = None) 
 
 
 SHELL_TOOLS = ("Bash", "PowerShell")
-CHAINING = re.compile(r"[;|<>`\r\n]|\$\(|(?<!&)&(?!&)")
+
+
+def _split_plain(command: str) -> Optional[List[str]]:
+    """Split `a && b` outside quotes. None when the command chains, pipes, redirects or substitutes anywhere
+    outside single quotes (`$` and backticks run inside double quotes too). Quoted text may span lines."""
+    parts: List[str] = []
+    buf: List[str] = []
+    quote = ""
+    i = 0
+    while i < len(command):
+        ch = command[i]
+        if quote:
+            if ch == quote:
+                quote = ""
+            elif quote == '"' and (ch in "`$" or command.startswith('\\"', i)):
+                return None                             # runs code, or hides where the quote really ends
+            buf.append(ch)
+        elif ch == "\\":
+            return None                                 # outside quotes a backslash could hide a quote or a ;
+        elif ch in "'\"":
+            quote = ch
+            buf.append(ch)
+        elif command.startswith("&&", i):
+            parts.append("".join(buf).strip())
+            buf = []
+            i += 2
+            continue
+        elif ch in ";|<>&`$\r\n":
+            return None
+        else:
+            buf.append(ch)
+        i += 1
+    if quote:
+        return None
+    parts.append("".join(buf).strip())
+    return parts
 
 
 def trusted_command(command: str, trusted: Tuple[str, ...], root: Optional[Path]) -> bool:
     """spec-010: a project's desk.yaml `allow_commands` lets plain commands run without a card. Every part of an
     `a && b` chain must start with a trusted prefix (or be `cd` into the project); pipes, `;`, redirects and
     command substitution always ask."""
-    if not trusted or not command.strip() or CHAINING.search(command):
+    parts = _split_plain(command) if trusted and command.strip() else None
+    if not parts:
         return False
-    for part in (p.strip() for p in command.split("&&")):
+    for part in parts:
         if part.startswith("cd "):
             where = part[3:].strip().strip('"').strip("'")
             try:

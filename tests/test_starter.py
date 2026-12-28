@@ -138,11 +138,16 @@ def test_trusted_commands_run_without_a_card_but_chains_and_pipes_still_ask(tmp_
     root.mkdir()
     trusted = (check_command(), *GIT_SAFE)
     ok = [check_command(), check_command() + " .", 'git add -A', 'git commit -m "Add streaks"',
-          f'cd "{root}" && git add -A && git commit -m "x"', "git status"]
+          f'cd "{root}" && git add -A && git commit -m "x"', "git status",
+          'git add -A && git commit -m "First version\n\nCo-Authored-By: Claude <noreply@anthropic.com>"',
+          "git commit -m 'it; is | fine'"]
     for cmd in ok:
         assert trusted_command(cmd, trusted, root), cmd
     ask = ["rm -rf .", "git push", "git add -A; rm x", "git log | head", "git add -A > out", "git commit -m $(whoami)",
-           "git add -A & del x", 'cd "C:/" && git add -A', "git statusx", "", "git add -A || rm x", "echo `id`"]
+           "git add -A & del x", 'cd "C:/" && git add -A', "git statusx", "", "git add -A || rm x", "echo `id`",
+           'git commit -m "$(whoami)"', 'git commit -m "`id`"', 'git commit -m "unclosed', 'git commit -m "a" ; rm x',
+           "git status \\' ; rm x '", 'git commit -m "a\\" ; rm x ; echo "',
+           "git commit -m \"$(cat <<'EOF'\nmsg\nEOF\n)\""]
     for cmd in ask:
         assert not trusted_command(cmd, trusted, root), cmd
     assert not trusted_command("git status", (), root)          # no allow_commands: everything asks as before
